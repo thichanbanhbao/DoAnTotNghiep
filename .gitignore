@@ -53,3 +53,13 @@ temp_tien_imgs/
 tien_*/
 ckeditor/
 ckfinder/
+
+# Các file không cần thiết cho runtime web trên GitHub
+.env.example
+/train_local_model.py
+/evaluate_model.py
+/seed_*.sql
+/database*.sql
+tests_ai/
+tests_e2e/
+docs/
