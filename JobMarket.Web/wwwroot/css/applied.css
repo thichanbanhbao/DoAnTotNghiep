@@ -1,0 +1,286 @@
+﻿/* applied.css - Applied Jobs Page Styles */
+
+.applied-page {
+    background-color: var(--bg-light, #f4f7f6);
+    padding-top: 40px;
+    padding-bottom: 80px;
+    min-height: 100vh;
+}
+
+/* Application Header */
+.applied-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 25px;
+    background: var(--bg-white, #fff);
+    padding: 20px 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+}
+
+.applied-header h1 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    color: var(--text-dark, #333);
+}
+
+.status-filter {
+    padding: 8px 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-body, #555);
+    outline: none;
+    cursor: pointer;
+    background: var(--bg-white, #fff);
+    max-width: 100%;
+}
+
+.applied-page .job-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.applied-page .job-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 20px;
+}
+
+.applied-page .job-logo {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid var(--border, #e5e7eb);
+    background: var(--bg-white, #fff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 6px;
+}
+
+.applied-page .job-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.applied-page .job-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.applied-page .job-top-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.applied-page .job-title-card {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-dark, #1e293b);
+    text-decoration: none;
+}
+
+.applied-page .job-title-card:hover { color: #00b14f; }
+.applied-page .job-salary { color: #00b14f; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.applied-page .job-company { font-size: 14px; color: var(--text-body, #475569); }
+.applied-page .job-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #64748b; }
+.applied-page .job-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.applied-page .job-tags .tag { padding: 3px 10px; border-radius: 14px; font-size: 12px; font-weight: 600; }
+.applied-page .job-actions { flex-shrink: 0; }
+
+@media (max-width: 992px) {
+    .applied-page .search-content-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .applied-page { padding-top: 20px; padding-bottom: 40px; }
+    .applied-header { flex-direction: column; align-items: stretch; padding: 16px; }
+    .status-filter { width: 100%; }
+    .applied-page .job-card { flex-direction: column; padding: 16px; gap: 12px; }
+    .applied-page .job-logo { width: 56px; height: 56px; }
+    .applied-page .job-actions { width: 100%; }
+}
+
+/* Empty State Styling (Matches User Image) */
+.applied-empty-container {
+    background: var(--bg-white, #fff);
+    border-radius: 12px;
+    padding: 60px 40px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.empty-illustration {
+    margin-bottom: 30px;
+}
+
+.empty-illustration img {
+    width: 140px;
+    filter: drop-shadow(0 10px 15px rgba(0,177,79,0.1));
+}
+
+.applied-empty-container h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text-dark, #333);
+    margin-bottom: 12px;
+}
+
+.applied-empty-container p {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 25px;
+    line-height: 1.6;
+}
+
+.btn-search-now {
+    background: #00b14f;
+    color: #fff;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-search-now:hover {
+    background: #008f3f;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0,177,79,0.2);
+}
+
+/* Sidebar Profile Management (Matches User Image) */
+.profile-manage-card {
+    background: var(--bg-white, #fff);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    margin-bottom: 20px;
+}
+
+.profile-manage-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-dark, #333);
+    margin-bottom: 20px;
+}
+
+.toggle-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.toggle-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #444;
+}
+
+/* Simple toggle switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+}
+
+.switch input { 
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 24px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: var(--bg-white, #fff);
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #00b14f;
+}
+
+input:checked + .slider:before {
+    transform: translateX(20px);
+}
+
+.profile-tip {
+    font-size: 13px;
+    color: var(--text-body, #666);
+    line-height: 1.6;
+    background: #f9f9f9;
+    padding: 12px;
+    border-radius: 8px;
+    border-left: 3px solid #00b14f;
+}
+
+/* Premium Upgrade Card */
+.upgrade-card {
+    background: linear-gradient(135deg, #1a1a1a 0%, #333 100%);
+    border-radius: 12px;
+    padding: 24px;
+    color: #fff;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.upgrade-card h3 {
+    font-size: 16px;
+    margin-bottom: 15px;
+    position: relative;
+    z-index: 2;
+}
+
+.btn-buy-now {
+    background: #ff9a00;
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+}

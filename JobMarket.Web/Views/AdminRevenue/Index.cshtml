@@ -1,0 +1,235 @@
+@model IEnumerable<JobMarket.Models.Entities.Transaction>
+@{
+    ViewData["Title"] = "Quản lý Doanh thu & Gói dịch vụ";
+    Layout = "_AdminLayout";
+    decimal totalRev = (decimal?)ViewBag.TotalRevenue ?? 0m;
+    int totalTx = (int?)ViewBag.TotalTransactions ?? 0;
+    int premUsers = (int?)ViewBag.PremiumUsers ?? 0;
+    decimal avgOrder = totalTx > 0 ? Math.Round(totalRev / totalTx, 0) : 0m;
+}
+
+<style>
+    .rev-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #064e3b 62%, #047857 100%);
+        color: #fff; border-radius: 16px; padding: 22px 26px; margin-bottom: 20px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+    .rev-hero h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .rev-hero p { margin: 0; font-size: 13.5px; color: rgba(255,255,255,0.85); }
+    .rev-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .rev-btn-glass {
+        background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+        padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+    }
+    .rev-btn-glass:hover { background: rgba(255,255,255,0.24); color: #fff; }
+    .rev-kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .rev-kpi-card {
+        background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 18px 20px;
+        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); position: relative; overflow: hidden;
+    }
+    .rev-kpi-card::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent, #00b14f); }
+    .rev-kpi-lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .rev-kpi-val { font-size: 22px; font-weight: 800; color: var(--text-strong); margin: 6px 0 4px; }
+    .rev-kpi-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+    .rev-kpi-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .rev-user-cell { display: flex; align-items: center; gap: 10px; }
+    .rev-avatar { width: 34px; height: 34px; border-radius: 50%; background: #ecfdf5; color: #059669; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    @@media (max-width: 1100px) { .rev-kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @@media (max-width: 576px) { .rev-kpi-4 { grid-template-columns: 1fr; } }
+</style>
+
+<div class="rev-hero">
+    <div>
+        <h3><i class="fas fa-chart-line"></i> Trung tâm Doanh thu &amp; Gói Premium</h3>
+        <p>Theo dõi dòng tiền VNPAY, hiệu suất từng gói dịch vụ và lịch sử nâng cấp hội viên theo thời gian thực.</p>
+    </div>
+    <div class="rev-hero-actions">
+        <a asp-controller="AdminExport" asp-action="Revenue" class="rev-btn-glass"><i class="fas fa-file-csv"></i> Xuất CSV Doanh thu</a>
+        <a asp-action="CreatePlan" class="btn-primary-round btn-sm-pad"><i class="fas fa-plus-circle"></i> Tạo gói mới</a>
+    </div>
+</div>
+
+<div class="rev-kpi-4">
+    <div class="rev-kpi-card" style="--accent:#00b14f;">
+        <div>
+            <div class="rev-kpi-lbl">Tổng Doanh thu</div>
+            <div class="rev-kpi-val" style="color:#059669;">@totalRev.ToString("N0") đ</div>
+            <div class="rev-kpi-sub"><i class="fas fa-arrow-up" style="color:#059669;"></i> Doanh thu tích lũy</div>
+        </div>
+        <div class="rev-kpi-icon" style="background:#ecfdf5; color:#059669;"><i class="fas fa-wallet"></i></div>
+    </div>
+    <div class="rev-kpi-card" style="--accent:#2563eb;">
+        <div>
+            <div class="rev-kpi-lbl">Số lượt Giao dịch</div>
+            <div class="rev-kpi-val">@totalTx</div>
+            <div class="rev-kpi-sub"><i class="fas fa-check-circle" style="color:#2563eb;"></i> Thanh toán thành công</div>
+        </div>
+        <div class="rev-kpi-icon" style="background:#eff6ff; color:#2563eb;"><i class="fas fa-receipt"></i></div>
+    </div>
+    <div class="rev-kpi-card" style="--accent:#7c3aed;">
+        <div>
+            <div class="rev-kpi-lbl">Hội viên Premium</div>
+            <div class="rev-kpi-val">@premUsers</div>
+            <div class="rev-kpi-sub"><i class="fas fa-crown" style="color:#7c3aed;"></i> Tài khoản trả phí</div>
+        </div>
+        <div class="rev-kpi-icon" style="background:#f5f3ff; color:#7c3aed;"><i class="fas fa-user-shield"></i></div>
+    </div>
+    <div class="rev-kpi-card" style="--accent:#d97706;">
+        <div>
+            <div class="rev-kpi-lbl">Trung bình / Đơn</div>
+            <div class="rev-kpi-val">@avgOrder.ToString("N0") đ</div>
+            <div class="rev-kpi-sub"><i class="fas fa-calculator" style="color:#d97706;"></i> Giá trị đơn trung bình</div>
+        </div>
+        <div class="rev-kpi-icon" style="background:#fef3c7; color:#d97706;"><i class="fas fa-coins"></i></div>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="panel col-8">
+        <div class="panel-head">
+            <h3><i class="fas fa-chart-line" style="color:var(--primary)"></i> Xu hướng Doanh thu (6 tháng gần nhất)</h3>
+            <span class="badge-soft blue">Đơn vị: VNĐ</span>
+        </div>
+        <div class="chart-box"><canvas id="monthlyRevenueChart"></canvas></div>
+    </div>
+    <div class="panel col-4">
+        <div class="panel-head">
+            <h3><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Tỷ trọng theo Gói dịch vụ</h3>
+        </div>
+        <div class="chart-box"><canvas id="planDistributionChart"></canvas></div>
+    </div>
+</div>
+
+<div class="admin-table-container">
+    <div class="panel-head">
+        <div>
+            <h3>Giao dịch gần đây</h3>
+            <p>Các lượt đăng ký gói vừa được thực hiện</p>
+        </div>
+        <div class="admin-toolbar-group">
+            <input type="search" id="revTxSearch" placeholder="Tìm tên, email, gói..." class="admin-input" style="width:210px; height:36px; padding:0 12px;" />
+            <a asp-action="Transactions" class="btn-outline-round btn-sm-pad"><i class="fas fa-list"></i> Xem toàn bộ</a>
+            <a asp-action="Plans" class="btn-primary-round btn-sm-pad"><i class="fas fa-crown"></i> Quản lý Gói</a>
+        </div>
+    </div>
+    <table class="admin-table" id="revTxTable">
+        <thead>
+            <tr>
+                <th>Mã GD</th>
+                <th>Khách hàng</th>
+                <th>Gói dịch vụ</th>
+                <th>Số tiền</th>
+                <th>Ngày tạo</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" style="text-align:center; padding: 25px; color:var(--muted);">Chưa có giao dịch nào</td></tr>
+            }
+            @foreach (var t in Model)
+            {
+                var initial = !string.IsNullOrWhiteSpace(t.User?.FullName) ? t.User.FullName.Trim().Substring(0, 1).ToUpperInvariant() : "U";
+                <tr>
+                    <td style="font-weight:700;">#@t.TransactionID</td>
+                    <td>
+                        <div class="rev-user-cell">
+                            <span class="rev-avatar">@initial</span>
+                            <div>
+                                <div style="font-weight:600; color:var(--text-strong);">@t.User?.FullName</div>
+                                <div class="admin-hint cell-wrap">@t.User?.Email</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge-soft @(t.Plan?.Price >= 500000 ? "amber" : "blue")">
+                            <i class="fas @(t.Plan?.Price >= 500000 ? "fa-briefcase" : "fa-user-tie")"></i> @t.Plan?.Name
+                        </span>
+                    </td>
+                    <td style="font-weight:700; color:#16a34a; white-space:nowrap;">+@String.Format("{0:N0}", t.Amount) VNĐ</td>
+                    <td class="admin-hint" style="white-space:nowrap;">@t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><span class="badge-soft">Thành công</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var qEl = document.getElementById('revTxSearch');
+            if (qEl) {
+                qEl.addEventListener('input', function () {
+                    var q = (qEl.value || '').trim().toLowerCase();
+                    document.querySelectorAll('#revTxTable tbody tr').forEach(function (tr) {
+                        tr.style.display = (!q || (tr.innerText || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
+                    });
+                });
+            }
+
+            var monthlyData = @Html.Raw(ViewBag.MonthlyRevenueJson ?? "[]");
+            var monthLabels = monthlyData.map(function (item) { return item.Month; });
+            var revenueValues = monthlyData.map(function (item) { return item.Revenue; });
+
+            var ctxBar = document.getElementById('monthlyRevenueChart').getContext('2d');
+            new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: monthLabels,
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: revenueValues,
+                        backgroundColor: 'rgba(0, 177, 79, 0.78)',
+                        borderColor: '#00b14f',
+                        borderWidth: 2,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, ticks: { callback: function (v) { return v.toLocaleString('vi-VN') + ' đ'; } } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: {
+                        tooltip: { callbacks: { label: function (c) { return ' ' + c.parsed.y.toLocaleString('vi-VN') + ' VNĐ'; } } },
+                        legend: { display: false }
+                    }
+                }
+            });
+
+            var planData = @Html.Raw(ViewBag.PlanDistributionJson ?? "[]");
+            var planLabels = planData.map(function (item) { return item.PlanName; });
+            var planAmounts = planData.map(function (item) { return item.TotalAmount; });
+
+            var ctxPie = document.getElementById('planDistributionChart').getContext('2d');
+            new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: planLabels.length > 0 ? planLabels : ['Chưa có dữ liệu'],
+                    datasets: [{
+                        data: planAmounts.length > 0 ? planAmounts : [1],
+                        backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#ef4444', '#00b14f'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } },
+                        tooltip: { callbacks: { label: function (c) { return ' ' + c.label + ': ' + c.parsed.toLocaleString('vi-VN') + ' VNĐ'; } } }
+                    }
+                }
+            });
+        });
+    </script>
+}

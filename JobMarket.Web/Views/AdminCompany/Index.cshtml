@@ -1,0 +1,94 @@
+@model IEnumerable<JobMarket.Models.Entities.Company>
+@{
+    ViewData["Title"] = "Quản lý Công ty (KYC)";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-table-container">
+    <table class="admin-table" style="table-layout:fixed;width:100%;">
+        <thead>
+            <tr>
+                <th style="width:60px;">Logo</th>
+                <th style="width:20%;">Công ty</th>
+                <th style="width:17%;">Chủ sở hữu</th>
+                <th style="width:20%;">Thông tin liên hệ</th>
+                <th style="width:92px;">Ngày tạo</th>
+                <th style="width:86px;">Giấy phép</th>
+                <th style="width:108px;">Trạng thái</th>
+                <th style="width:110px;">Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8" style="text-align:center; color:var(--muted);">Chưa có dữ liệu</td></tr>
+            }
+            @foreach (var comp in Model)
+            {
+                <tr>
+                    <td>
+                        <img class="admin-logo-thumb"
+                             src="@(string.IsNullOrWhiteSpace(comp.LogoUrl) ? "/images/default-company.png" : comp.LogoUrl)"
+                             alt="@comp.CompanyName"
+                             onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                    </td>
+                    <td>
+                        <div class="cell-wrap" style="font-weight:600; color:var(--text-strong);">@comp.CompanyName</div>
+                        <div class="admin-hint">@comp.Industry</div>
+                    </td>
+                    <td>
+                        <div>@comp.User?.FullName</div>
+                        <div class="admin-hint cell-wrap">@comp.User?.Email</div>
+                    </td>
+                    <td class="cell-wrap" style="max-width:220px;">
+                        <div class="admin-hint"><i class="fas fa-map-marker-alt" style="color:#ef4444; width:14px;"></i> @comp.Address</div>
+                        @if (!string.IsNullOrWhiteSpace(comp.Website))
+                        {
+                            <div class="admin-hint"><i class="fas fa-globe" style="color:#3b82f6; width:14px;"></i> <a href="@comp.Website" target="_blank" rel="noopener noreferrer">@comp.Website</a></div>
+                        }
+                    </td>
+                    <td style="white-space:nowrap;">@comp.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td style="white-space:nowrap;">
+                        @if (!string.IsNullOrEmpty(comp.BusinessLicenseUrl))
+                        {
+                            <a href="@comp.BusinessLicenseUrl" target="_blank" rel="noopener noreferrer" class="btn-outline-round btn-sm-pad">
+                                <i class="fas fa-file-pdf"></i> Xem giấy phép
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="admin-hint">Chưa up</span>
+                        }
+                    </td>
+                    <td style="white-space:nowrap;">
+                        @if (comp.IsVerified)
+                        {
+                            <span class="badge-soft"><i class="fas fa-check-circle"></i> Đã kích hoạt</span>
+                        }
+                        else
+                        {
+                            <span class="badge-soft amber"><i class="fas fa-clock"></i> Chờ duyệt KYC</span>
+                        }
+                    </td>
+                    <td class="table-actions" style="white-space:nowrap;">
+                        <form asp-action="ToggleVerify" method="post" style="display:inline;" data-confirm="Xác nhận thay đổi trạng thái xác thực (KYC) của công ty này?">
+                            <input type="hidden" name="id" value="@comp.CompanyID" />
+                            @if (comp.IsVerified)
+                            {
+                                <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline" title="Hủy xác thực">
+                                    <i class="fas fa-times"></i> Rút quyền
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn-outline-round btn-sm-pad btn-success-outline" title="Xác thực (Verify)">
+                                    <i class="fas fa-check"></i> Xác thực
+                                </button>
+                            }
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

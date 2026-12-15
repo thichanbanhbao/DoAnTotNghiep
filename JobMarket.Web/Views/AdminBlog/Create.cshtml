@@ -1,0 +1,98 @@
+@model JobMarket.Models.Entities.Post
+@{
+    ViewData["Title"] = "Viết bài mới";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-card">
+    <div class="panel-head" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:22px;">
+        <div>
+            <h3>Viết bài Blog mới</h3>
+            <p>Soạn thảo bài viết cẩm nang nghề nghiệp và góc nhìn chuyên gia</p>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-round btn-sm">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+
+    <form asp-action="Create" method="post">
+        <div class="admin-split-7-5" style="align-items:start;">
+            <div>
+                <div class="admin-field">
+                    <label asp-for="Title" class="admin-label">Tiêu đề bài viết</label>
+                    <input asp-for="Title" class="admin-input" placeholder="Nhập tiêu đề hấp dẫn..." required />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="Summary" class="admin-label">Mô tả ngắn (Tóm tắt)</label>
+                    <textarea asp-for="Summary" class="admin-textarea" rows="3" placeholder="Tóm tắt nội dung bài viết trong 2-3 câu..."></textarea>
+                    <span asp-validation-for="Summary" class="text-danger"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="Content" class="admin-label">Nội dung chi tiết</label>
+                    <textarea asp-for="Content" id="editor" class="admin-textarea" rows="15" placeholder="Bắt đầu viết nội dung tại đây..."></textarea>
+                    <span asp-validation-for="Content" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="admin-card" style="background:var(--bg); border:1px solid var(--border); box-shadow:none;">
+                <div class="admin-field">
+                    <label asp-for="Category" class="admin-label">Chuyên mục</label>
+                    <select asp-for="Category" class="admin-select">
+                        <option value="Kỹ năng">Kỹ năng</option>
+                        <option value="Xu hướng">Xu hướng</option>
+                        <option value="Lương thưởng">Lương thưởng</option>
+                        <option value="Phỏng vấn">Phỏng vấn</option>
+                        <option value="Góc chuyên gia">Góc chuyên gia</option>
+                    </select>
+                    <span asp-validation-for="Category" class="text-danger"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="ImageUrl" class="admin-label">Ảnh đại diện bài viết</label>
+                    <div class="admin-input-group">
+                        <input asp-for="ImageUrl" id="blogCreateImageUrl" class="admin-input" placeholder="https://example.com/image.jpg hoặc chọn từ Thư viện Media..." />
+                        <button type="button" class="btn btn-outline-round btn-sm" onclick="JM_CK.openFinder('blogCreateImageUrl', 'blogCreateImgPreview', 'Images', 'Images:/blog/')" style="white-space:nowrap;">
+                            <i class="fas fa-folder-open"></i> Thư viện Media
+                        </button>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <img id="blogCreateImgPreview" src="" alt="Preview" style="display:none; width:100%; max-height:180px; object-fit:cover; border-radius:8px; border:1px solid var(--border);" />
+                    </div>
+                    <span asp-validation-for="ImageUrl" class="text-danger"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label asp-for="ExternalLink" class="admin-label">Link bài báo gốc (Nếu có)</label>
+                    <input asp-for="ExternalLink" class="admin-input" placeholder="Dán link bài báo tham khảo tại đây..." />
+                    <small style="color:var(--muted); display:block; margin-top:4px;">Người đọc có thể click để xem bài báo gốc.</small>
+                    <span asp-validation-for="ExternalLink" class="text-danger"></span>
+                </div>
+
+                <div class="admin-field">
+                    <label class="admin-switch-row" for="publishSwitch">
+                        <input asp-for="IsPublished" type="checkbox" id="publishSwitch" checked>
+                        <span style="font-weight:600;">Công khai ngay</span>
+                    </label>
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="submit" class="btn btn-primary-round" style="width:100%; justify-content:center; padding: 13px 18px;">
+                        <i class="fas fa-paper-plane"></i> Đăng bài viết
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    
+    
+    <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+    <script>
+        JM_CK.initEditor('editor', { height: 480 });
+    </script>
+}

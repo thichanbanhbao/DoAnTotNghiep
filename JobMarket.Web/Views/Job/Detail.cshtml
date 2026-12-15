@@ -1,0 +1,398 @@
+@model JobMarket.Models.ViewModels.JobDetailViewModel
+@{
+    ViewData["Title"] = $"{Model.Title} - {Model.CompanyName} | Job Market";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/job-detail.css" asp-append-version="true" />
+    <style>
+        .btn-report-job {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 10px 16px;
+            background: #fff;
+            color: #e74c3c;
+            border: 1.5px solid #e74c3c;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .btn-report-job:hover {
+            background: #e74c3c;
+            color: #fff;
+        }
+    </style>
+}
+
+<div class="job-detail-page">
+    @* ---------- Breadcrumb ---------- *@
+    <div class="detail-breadcrumb">
+        <div class="container">
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <i class="fas fa-chevron-right"></i>
+            <a asp-controller="Job" asp-action="Index">Việc làm</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>@Model.Title</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="detail-main">
+            @* ========== LEFT CONTENT ========== *@
+            <div class="detail-left">
+                @* --- Header Card --- *@
+                <div class="detail-header-card">
+                    <div class="detail-header-top">
+                        <div class="detail-company-logo">
+                            <img src="@Model.CompanyLogo" alt="@Model.CompanyName"  onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                        </div>
+                        <div class="detail-header-info">
+                            <h1 class="detail-job-title">@Model.Title</h1>
+                            <div class="detail-company-name">
+                                <i class="far fa-building"></i> @Model.CompanyName
+                            </div>
+                            <div class="detail-tags">
+                                @if (Model.IsHot)
+                                {
+                                    <span class="detail-tag hot"><i class="fas fa-fire"></i> HOT</span>
+                                }
+                                @if (Model.IsNew)
+                                {
+                                    <span class="detail-tag new"><i class="fas fa-bolt"></i> Mới</span>
+                                }
+                                <span class="detail-tag type"><i class="fas fa-briefcase"></i> @Model.JobType</span>
+                                @if (!string.IsNullOrEmpty(Model.CategoryName))
+                                {
+                                    <span class="detail-tag category"><i class="fas fa-layer-group"></i> @Model.CategoryName</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @* --- Meta Grid --- *@
+                    <div class="detail-meta-grid">
+                        <div class="detail-meta-item">
+                            <div class="detail-meta-icon"><i class="fas fa-money-bill-wave"></i></div>
+                            <div>
+                                <div class="detail-meta-label">Mức lương</div>
+                                <div class="detail-meta-value">@Model.Salary</div>
+                            </div>
+                        </div>
+                        <div class="detail-meta-item">
+                            <div class="detail-meta-icon"><i class="fas fa-map-marker-alt"></i></div>
+                            <div>
+                                <div class="detail-meta-label">Địa điểm</div>
+                                <div class="detail-meta-value">@Model.Location</div>
+                            </div>
+                        </div>
+                        <div class="detail-meta-item">
+                            <div class="detail-meta-icon"><i class="fas fa-hourglass-half"></i></div>
+                            <div>
+                                <div class="detail-meta-label">Hạn nộp hồ sơ</div>
+                                <div class="detail-meta-value">@(Model.ExpirationDate?.ToString("dd/MM/yyyy") ?? "Không giới hạn")</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    @* --- Actions --- *@
+                    <div class="detail-actions">
+                        @if (Model.IsAuthenticated)
+                        {
+                            if (Model.HasApplied)
+                            {
+                                <button class="btn-detail-apply applied" disabled>
+                                    <i class="fas fa-check-circle"></i> Đã ứng tuyển
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn-detail-apply btn-apply-trigger" data-jobid="@Model.JobId">
+                                    <i class="fas fa-paper-plane"></i> Ứng tuyển ngay
+                                </button>
+                            }
+                            <button class="btn-detail-save @(Model.IsSaved ? "saved" : "")" id="btnSaveDetail" data-jobid="@Model.JobId">
+                                <i class="@(Model.IsSaved ? "fas" : "far") fa-heart"></i>
+                                @(Model.IsSaved ? "Đã lưu" : "Lưu")
+                            </button>
+                        }
+                        else
+                        {
+                            <a href="/Account/Login" class="btn-detail-apply">
+                                <i class="fas fa-paper-plane"></i> Đăng nhập để ứng tuyển
+                            </a>
+                            <a href="/Account/Login" class="btn-detail-save">
+                                <i class="far fa-heart"></i> Lưu
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.Description))
+                {
+                    <div class="detail-content-card">
+                        <h2 class="detail-section-title">Mô tả công việc</h2>
+                        <div class="detail-section-content">@Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Description.Contains("<") ? Model.Description : Model.Description.Replace("\n", "<br/>")))</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Requirements))
+                {
+                    <div class="detail-content-card">
+                        <h2 class="detail-section-title">Yêu cầu ứng viên</h2>
+                        <div class="detail-section-content">@Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Requirements.Contains("<") ? Model.Requirements : Model.Requirements.Replace("\n", "<br/>")))</div>
+                    </div>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.Benefits))
+                {
+                    <div class="detail-content-card">
+                        <h2 class="detail-section-title">Quyền lợi</h2>
+                        <div class="detail-section-content">@Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Benefits.Contains("<") ? Model.Benefits : Model.Benefits.Replace("\n", "<br/>")))</div>
+                    </div>
+                }
+
+                @* --- Việc làm gợi ý cùng nhóm ngành --- *@
+                @if (Model.RecommendedJobs != null && Model.RecommendedJobs.Any())
+                {
+                    <div class="detail-content-card" style="border: 1px solid var(--border, #86efac); background: var(--bg-white, #fff);">
+                        <h2 class="detail-section-title" style="color: var(--text-dark, #166534); display:flex; align-items:center; justify-content:space-between;">
+                            <span><i class="fas fa-magic" style="color:#00b14f;"></i> Việc làm tương tự cùng nhóm ngành @(!string.IsNullOrEmpty(Model.CategoryName) ? $"({Model.CategoryName})" : "")</span>
+                            <span style="font-size:12px; font-weight:600; color:#10b981; background:rgba(0,177,79,0.14); padding:2px 8px; border-radius:10px;">Ưu tiên lương cao</span>
+                        </h2>
+                        <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; margin-top:14px;">
+                            @foreach (var rec in Model.RecommendedJobs)
+                            {
+                                <div style="border: 1px solid var(--border, #e2e8f0); border-radius: 8px; padding: 12px; background: var(--surface-2, #fff); display: flex; flex-direction: column; justify-content: space-between;">
+                                    <div style="display: flex; gap: 10px; align-items: flex-start;">
+                                        <div style="width: 40px; height: 40px; min-width: 40px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border, #eee); background: #fff;">
+                                            <img src="@rec.CompanyLogo" alt="@rec.CompanyName" style="width: 100%; height: 100%; object-fit: contain;"  onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                                        </div>
+                                        <div style="flex: 1; min-width: 0;">
+                                            <a asp-controller="Job" asp-action="Detail" asp-route-id="@rec.Id" style="font-size: 13px; font-weight: 700; color: var(--text-dark, #1e293b); text-decoration: none; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;">
+                                                @rec.Title
+                                            </a>
+                                            <div style="font-size: 11px; color: var(--text-muted, #64748b); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@rec.CompanyName</div>
+                                            <div style="font-size: 12px; font-weight: 700; color: #00b14f; margin-top: 4px;">@rec.Salary</div>
+                                        </div>
+                                    </div>
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border, #f1f5f9); font-size: 11px; color: var(--text-muted, #94a3b8);">
+                                        <span><i class="fas fa-map-marker-alt"></i> @rec.Location</span>
+                                        <a asp-controller="Job" asp-action="Detail" asp-route-id="@rec.Id" style="color: #00b14f; font-weight: 600; text-decoration: none;">Xem chi tiết &rarr;</a>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @* ========== SIDEBAR ========== *@
+            <aside class="detail-sidebar">
+                @* --- Premium: Số ứng viên --- *@
+                <div class="detail-sidebar-card">
+                    <h3><i class="fas fa-users"></i> Ứng viên</h3>
+                    @if (Model.IsCurrentUserPremium)
+                    {
+                        <div class="premium-applicants-badge">
+                            <div class="premium-icon">👑</div>
+                            <div class="premium-count">@Model.ApplicantsCount</div>
+                            <div class="premium-label">người đã ứng tuyển</div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="premium-locked">
+                            <i class="fas fa-lock"></i>
+                            <div>Nâng cấp Premium để xem số ứng viên</div>
+                            <a href="/Premium" class="badge-upgrade">
+                                <i class="fas fa-crown"></i> Nâng cấp
+                            </a>
+                        </div>
+                    }
+                </div>
+
+                @* --- Thông tin công ty --- *@
+                <div class="detail-sidebar-card">
+                    <div class="sidebar-company">
+                        <div class="sidebar-company-logo">
+                            <img src="@Model.CompanyLogo" alt="@Model.CompanyName"  onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                        </div>
+                        <div class="sidebar-company-name">@Model.CompanyName</div>
+                        <ul class="sidebar-company-info">
+                            <li>
+                                <i class="fas fa-industry"></i>
+                                <span>@Model.CompanyIndustry</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>@Model.CompanyAddress</span>
+                            </li>
+                            @if (!string.IsNullOrEmpty(Model.CompanyDescription))
+                            {
+                                <li>
+                                    <i class="fas fa-info-circle"></i>
+                                    <div>@Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.CompanyDescription.Contains("<") ? Model.CompanyDescription : Model.CompanyDescription.Replace("\n", "<br/>")))</div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                @* --- Thông tin chung --- *@
+                <div class="detail-sidebar-card">
+                    <h3><i class="fas fa-info-circle"></i> Thông tin chung</h3>
+                    <ul class="sidebar-company-info">
+                        <li>
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Ngày đăng: @Model.CreatedAt.ToString("dd/MM/yyyy")</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-briefcase"></i>
+                            <span>Loại: @Model.JobType</span>
+                        </li>
+                        <li>
+                            <i class="fas fa-layer-group"></i>
+                            <span>Ngành: @Model.CategoryName</span>
+                        </li>
+                    </ul>
+                </div>
+
+                @* --- Báo cáo tin xấu / lừa đảo --- *@
+                <div class="detail-sidebar-card" style="text-align:center;">
+                    <button type="button" class="btn-report-job" onclick="openReportModal()">
+                        <i class="fas fa-flag"></i> Báo cáo tin tuyển dụng
+                    </button>
+                    <small class="text-muted d-block mt-2" style="font-size:12px; color:#888;">Nếu bạn phát hiện tin lừa đảo hoặc thông tin không chính xác, hãy báo ngay cho chúng tôi.</small>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+@* --- Modal Báo cáo công việc (Tự chủ động quản lý popup độc lập) --- *@
+<div id="customReportModal" class="custom-modal-backdrop" style="display:none;">
+    <div class="custom-apply-modal" style="max-width: 520px;">
+        <div class="modal-header">
+            <h3 style="margin:0; font-size:18px; font-weight:700; color:#e74c3c; display:flex; align-items:center; gap:8px;">
+                <i class="fas fa-flag"></i> Báo cáo tin tuyển dụng
+            </h3>
+            <button type="button" class="btn-close-modal" onclick="closeReportModal()">&times;</button>
+        </div>
+        <form asp-action="Report" asp-controller="Job" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="jobId" value="@Model.JobId" />
+            <div class="modal-body" style="padding:20px;">
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; font-weight:600; margin-bottom:6px; font-size:14px;">Lý do báo cáo: <span style="color:#e74c3c;">*</span></label>
+                    <select name="reason" class="form-control" required style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #ddd; font-size:14px; outline:none;">
+                        <option value="">-- Chọn lý do --</option>
+                        <option value="Dấu hiệu lừa đảo / Thu phí ứng viên">Dấu hiệu lừa đảo / Thu phí ứng viên</option>
+                        <option value="Thông tin công việc không đúng thực tế">Thông tin công việc không đúng thực tế</option>
+                        <option value="Công ty mạo danh thương hiệu khác">Công ty mạo danh thương hiệu khác</option>
+                        <option value="Việc làm đã hết hạn hoặc đã tuyển đủ">Việc làm đã hết hạn hoặc đã tuyển đủ</option>
+                        <option value="Nội dung phản cảm, không phù hợp">Nội dung phản cảm, không phù hợp</option>
+                        <option value="Khác">Lý do khác</option>
+                    </select>
+                </div>
+                <div style="margin-bottom:16px;">
+                    <label style="display:block; font-weight:600; margin-bottom:6px; font-size:14px;">Mô tả chi tiết bằng chứng (tùy chọn):</label>
+                    <textarea name="details" class="form-control" rows="4" placeholder="Cung cấp thêm chi tiết để Admin xử lý nhanh hơn..." style="width:100%; padding:10px 12px; border-radius:8px; border:1px solid #ddd; font-size:14px; outline:none; resize:vertical;"></textarea>
+                </div>
+            </div>
+            <div style="padding:15px 20px; border-top:1px solid #eee; display:flex; justify-content:flex-end; gap:10px; background:#fafafa; border-radius: 0 0 12px 12px;">
+                <button type="button" onclick="closeReportModal()" style="padding:9px 18px; border:1px solid #ddd; background:#fff; border-radius:6px; cursor:pointer; font-weight:500;">Hủy</button>
+                <button type="submit" style="padding:9px 18px; border:none; background:#e74c3c; color:#fff; border-radius:6px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px;">
+                    <i class="fas fa-paper-plane"></i> Gửi báo cáo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@* --- Modal ứng tuyển --- *@
+<partial name="_ApplyModal" />
+
+@section Scripts {
+    <script>
+        // === LƯU VIỆC LÀM ===
+        var btnSave = document.getElementById('btnSaveDetail');
+        if (btnSave) {
+            btnSave.addEventListener('click', async function () {
+                var jobId = this.getAttribute('data-jobid');
+                try {
+                    const formData = new FormData();
+                    formData.append('id', jobId);
+
+                    const res = await fetch('/Job/ToggleSave', {
+                        method: 'POST',
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                        body: formData
+                    });
+
+                    if (res.redirected || (res.url && res.url.includes('/Account/Login'))) {
+                        window.location.href = '/Account/Login';
+                        return;
+                    }
+
+                    const data = await res.json();
+                    if (data.success) {
+                        if (data.saved) {
+                            btnSave.classList.add('saved');
+                            btnSave.querySelector('i').classList.remove('far');
+                            btnSave.querySelector('i').classList.add('fas');
+                            btnSave.innerHTML = '<i class="fas fa-heart"></i> Đã lưu';
+                        } else {
+                            btnSave.classList.remove('saved');
+                            btnSave.querySelector('i').classList.remove('fas');
+                            btnSave.querySelector('i').classList.add('far');
+                            btnSave.innerHTML = '<i class="far fa-heart"></i> Lưu';
+                        }
+                        showToast(data.message);
+                    } else {
+                        showToast(data.message || 'Không thể thực hiện');
+                    }
+                } catch (e) {
+                    console.error('Lỗi lưu:', e);
+                    showToast('Vui lòng đăng nhập để lưu việc làm');
+                }
+            });
+        }
+
+        // === MODAL BÁO CÁO VIỆC LÀM ===
+        function openReportModal() {
+            var modal = document.getElementById('customReportModal');
+            if (modal) {
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeReportModal() {
+            var modal = document.getElementById('customReportModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Đóng modal khi bấm ra ngoài phần nền tối
+        window.addEventListener('click', function(e) {
+            var reportModal = document.getElementById('customReportModal');
+            if (e.target === reportModal) {
+                closeReportModal();
+            }
+        });
+
+        // === TOAST NOTIFICATION ===
+        function showToast(msg) {
+            var toast = document.createElement('div');
+            toast.textContent = msg;
+            toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#00b14f;color:white;padding:12px 24px;border-radius:8px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:fadeIn .3s;';
+            document.body.appendChild(toast);
+            setTimeout(function () { toast.remove(); }, 3000);
+        }
+    </script>
+}

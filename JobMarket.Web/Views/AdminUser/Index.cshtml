@@ -1,0 +1,106 @@
+@model IEnumerable<JobMarket.Models.Entities.User>
+@{
+    ViewData["Title"] = ViewBag.CurrentRole == "Employer" ? "Nhà tuyển dụng (HR)" : "Danh sách Ứng viên";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-toolbar">
+    <div class="admin-toolbar-group">
+        <a asp-action="Index" asp-route-role="Candidate" class="@(ViewBag.CurrentRole == "Candidate" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Quản lý Ứng viên</a>
+        <a asp-action="Index" asp-route-role="Employer" class="@(ViewBag.CurrentRole == "Employer" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Quản lý Nhà Tuyển Dụng</a>
+    </div>
+    <form method="get" asp-action="Index" class="admin-toolbar-group" style="margin:0;">
+        <input type="hidden" name="role" value="@ViewBag.CurrentRole" />
+        <input type="text" name="q" value="@ViewBag.Q" class="admin-input" style="width:240px; padding:7px 12px;" placeholder="Tìm tên, email hoặc SĐT..." aria-label="Tìm người dùng" />
+        <button type="submit" class="btn-primary-round btn-sm-pad"><i class="fas fa-search"></i> Tìm</button>
+        @if (!string.IsNullOrWhiteSpace((string?)ViewBag.Q))
+        {
+            <a asp-action="Index" asp-route-role="@ViewBag.CurrentRole" class="btn-outline-round btn-sm-pad">Xóa lọc</a>
+        }
+    </form>
+</div>
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Người Dùng</th>
+                <th>Email</th>
+                @if (ViewBag.CurrentRole == "Employer")
+                {
+                    <th>Công ty</th>
+                }
+                <th>Ngày đăng ký</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="@(ViewBag.CurrentRole == "Employer" ? 7 : 6)" style="text-align:center; color:var(--muted);">Chưa có dữ liệu</td></tr>
+            }
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>#@user.UserID</td>
+                    <td style="min-width:150px;">
+                        <div style="font-weight:600; color:var(--text-strong);">@user.FullName</div>
+                        @if (user.IsPremium)
+                        {
+                            <span class="badge-soft amber" style="font-size:10px; padding:2px 6px;">PRO</span>
+                        }
+                    </td>
+                    <td class="cell-wrap" style="min-width:160px;">@user.Email</td>
+
+                    @if (ViewBag.CurrentRole == "Employer")
+                    {
+                        var comp = user.Companies.FirstOrDefault();
+                        if (comp != null)
+                        {
+                            <td style="min-width:150px;">
+                                <div style="font-weight:600;">@comp.CompanyName</div>
+                                @if (comp.IsVerified) { <span class="badge-soft">Đã xác thực KYC</span> }
+                                else { <span class="badge-soft amber">Chờ KYC</span> }
+                            </td>
+                        }
+                        else
+                        {
+                            <td><span class="admin-hint">Chưa lập công ty</span></td>
+                        }
+                    }
+
+                    <td style="white-space:nowrap;">@user.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td style="white-space:nowrap;">
+                        @if (user.IsLocked)
+                        {
+                            <span class="badge-soft red">Bị Khóa</span>
+                        }
+                        else
+                        {
+                            <span class="badge-soft">Hoạt động</span>
+                        }
+                    </td>
+                    <td class="table-actions" style="white-space:nowrap;">
+                        <form asp-action="ToggleLock" method="post" style="display:inline;" data-confirm="Xác nhận đổi trạng thái tài khoản này?">
+                            <input type="hidden" name="id" value="@user.UserID" />
+                            @if (user.IsLocked)
+                            {
+                                <button type="submit" class="btn-outline-round btn-sm-pad btn-success-outline" title="Mở khóa tài khoản">
+                                    <i class="fas fa-unlock"></i> Mở
+                                </button>
+                            }
+                            else
+                            {
+                                <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline" title="Khóa tài khoản">
+                                    <i class="fas fa-lock"></i> Khóa
+                                </button>
+                            }
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

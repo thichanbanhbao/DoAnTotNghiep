@@ -1,0 +1,258 @@
+/* --- EMPLOYER REGISTER PAGE --- */
+.employer-register-page {
+    background-color: #f8f9fa;
+    min-height: 100vh;
+}
+
+/* Layout 2 cột */
+.er-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.er-left-col {
+    flex: 1;
+    max-width: 60%;
+    padding: 0 40px 40px 40px;
+    background-color: #f8f9fa;
+}
+
+.er-right-col {
+    flex: 1;
+    max-width: 40%;
+    background: linear-gradient(135deg, #0f1c3f 0%, #054a29 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.er-right-col img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.9;
+}
+
+/* Header mỏng */
+.er-header {
+    padding: 20px 0;
+    margin-bottom: 20px;
+}
+
+.er-header .logo-wrapper {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.er-header .logo-topcv {
+    font-size: 28px;
+    font-weight: 800;
+    color: #333;
+    margin: 0;
+}
+
+.er-header .logo-cv {
+    color: #00b14f;
+}
+
+/* Title form đăng ký */
+.er-title {
+    color: #00b14f;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.er-subtitle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+/* Khung quy định */
+.er-rules-box {
+    border: 1px solid #c8e6c9;
+    border-radius: 8px;
+    padding: 20px;
+    background-color: #fff;
+    margin-bottom: 25px;
+    position: relative;
+}
+
+.er-rules-box::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background-color: #00b14f;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+}
+
+.er-rules-title {
+    color: #00b14f;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 15px;
+}
+.er-rules-box p {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 10px;
+    line-height: 1.5;
+}
+.er-hotline p {
+    font-size: 13px;
+    color: #555;
+    margin-bottom: 5px;
+}
+.er-hotline a {
+    color: #00b14f;
+    font-weight: 600;
+    text-decoration: none;
+    margin-right: 15px;
+}
+
+/* Section Title */
+.er-section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    padding-bottom: 10px;
+}
+
+/* Checkbox terms */
+.er-terms {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    font-size: 13px;
+    color: #555;
+}
+
+/* Form inputs */
+.er-form-group {
+    margin-bottom: 15px;
+    position: relative;
+}
+.er-form-group.row {
+    display: flex;
+    gap: 20px;
+}
+.er-form-group .col {
+    flex: 1;
+}
+
+.er-label {
+    display: block;
+    font-size: 13px;
+    color: #333;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.er-label span.req {
+    color: #dc3545;
+}
+
+.er-input-with-icon {
+    position: relative;
+}
+
+.er-input-with-icon i.input-icon {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #00b14f;
+    font-size: 14px;
+}
+
+.er-form-control {
+    width: 100%;
+    height: 40px;
+    padding: 10px 15px 10px 40px;
+    border: 1px solid #dcdcdc;
+    border-radius: 4px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.er-form-control:focus {
+    border-color: #00b14f;
+    box-shadow: 0 0 0 2px rgba(0, 177, 79, 0.1);
+}
+
+.er-form-control.no-icon {
+    padding-left: 15px;
+}
+
+.er-gender-group {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    height: 40px;
+}
+
+.er-radio-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.er-btn-submit {
+    width: 100%;
+    height: 45px;
+    background-color: #00b14f;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    margin-top: 10px;
+}
+.er-btn-submit:hover {
+    background-color: #009944;
+}
+
+.er-footer-links {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 14px;
+}
+.er-footer-links a {
+    color: #00b14f;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.er-copyright {
+    text-align: center;
+    font-size: 12px;
+    color: #888;
+    margin-top: 50px;
+}
+
+@media (max-width: 991px) {
+    .er-layout {
+        flex-direction: column;
+    }
+    .er-left-col, .er-right-col {
+        max-width: 100%;
+    }
+    .er-right-col {
+        display: none; /* Ẩn cột phải trên mobile */
+    }
+}

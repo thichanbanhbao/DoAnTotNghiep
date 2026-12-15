@@ -1,0 +1,192 @@
+@model JobMarket.Models.ViewModels.EmployerRegisterViewModel
+
+@{
+    ViewData["Title"] = "Đăng ký tài khoản Nhà Tuyển Dụng";
+    Layout = null; // Trang này không dùng Layout chung, thiết kế full CSS tự chạy
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - JobMarket Pro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    
+    <link rel="stylesheet" href="~/css/employer-register.css" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+</head>
+<body class="employer-register-page">
+
+<div class="er-layout">
+    <!-- Cột trái: Form -->
+    <div class="er-left-col">
+        <header class="er-header">
+            <a asp-controller="Employer" asp-action="Index" class="logo-wrapper">
+                <div class="logo-topcv">
+                    Job<span class="logo-cv">Market</span>
+                </div>
+            </a>
+        </header>
+
+        <h1 class="er-title">Đăng ký tài khoản Nhà tuyển dụng</h1>
+        <p class="er-subtitle">Cùng tạo dựng lợi thế cho doanh nghiệp bằng trải nghiệm công nghệ tuyển dụng ứng dụng sâu AI & Hiring Funnel.</p>
+
+        <!-- Box Quy định -->
+        <div class="er-rules-box">
+            <h3 class="er-rules-title">Quy định</h3>
+            <p>Để đảm bảo chất lượng dịch vụ, JobMarket <span style="color:#dc3545;font-weight:600;">không cho phép một người dùng tạo nhiều tài khoản khác nhau</span>.</p>
+            <p>Nếu phát hiện vi phạm, JobMarket sẽ ngừng cung cấp dịch vụ tới tất cả các tài khoản trùng lặp hoặc chặn toàn bộ truy cập tới hệ thống website của JobMarket.</p>
+            <p>Sau khi đăng ký tài khoản nhà tuyển dụng (NTD) và cung cấp các thông tin cần thiết, NTD có thể được hỗ trợ hiển thị tin tuyển dụng. Số lượng tin đăng và cách thức hiển thị phụ thuộc vào quy định của JobMarket tại từng thời điểm.</p>
+            <div class="er-hotline">
+                <p>Mọi thắc mắc vui lòng liên hệ Hotline CSKH:</p>
+                <a href="tel:19001000"><i class="fas fa-phone-alt"></i> (024) 71079799</a>
+                <a href="tel:19001000"><i class="fas fa-phone-alt"></i> 0862 691929</a>
+            </div>
+        </div>
+
+        <form asp-controller="Account" asp-action="EmployerRegister" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" style="color: #dc3545; margin-bottom: 15px; font-size: 14px;"></div>
+
+            <!-- Tài khoản -->
+            <h2 class="er-section-title">Tài khoản</h2>
+            
+            <div class="er-form-group">
+                <label class="er-label" asp-for="Email">Email đăng nhập <span class="req">*</span></label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input asp-for="Email" class="er-form-control" placeholder="Email" />
+                </div>
+                <span asp-validation-for="Email" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <div class="er-form-group">
+                <label class="er-label" asp-for="Password">Mật khẩu <span class="req">*</span></label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-lock input-icon" style="color:#d9534f;"></i>
+                    <input asp-for="Password" class="er-form-control" placeholder="Mật khẩu" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <div class="er-form-group">
+                <label class="er-label" asp-for="ConfirmPassword">Nhập lại mật khẩu <span class="req">*</span></label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-lock input-icon"></i>
+                    <input asp-for="ConfirmPassword" class="er-form-control" placeholder="Nhập lại mật khẩu" />
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <!-- Thông tin cá nhân/công ty -->
+            <h2 class="er-section-title" style="margin-top:30px;">Thông tin nhà tuyển dụng</h2>
+            
+            <div class="er-form-group row">
+                <div class="col">
+                    <label class="er-label" asp-for="FullName">Họ và tên <span class="req">*</span></label>
+                    <div class="er-input-with-icon">
+                        <i class="fas fa-user input-icon"></i>
+                        <input asp-for="FullName" class="er-form-control" placeholder="Họ và tên" />
+                    </div>
+                    <span asp-validation-for="FullName" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+                </div>
+                <div class="col">
+                    <label class="er-label">Giới tính: <span class="req">*</span></label>
+                    <div class="er-gender-group">
+                        <label class="er-radio-label">
+                            <input type="radio" asp-for="Gender" value="Nam" /> Nam
+                        </label>
+                        <label class="er-radio-label">
+                            <input type="radio" asp-for="Gender" value="Nữ" /> Nữ
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="er-form-group">
+                <label class="er-label" asp-for="Phone">Số điện thoại cá nhân <span class="req">*</span></label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-phone-alt input-icon"></i>
+                    <input asp-for="Phone" class="er-form-control" placeholder="Số điện thoại cá nhân" />
+                </div>
+                <span asp-validation-for="Phone" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <div class="er-form-group">
+                <label class="er-label" asp-for="CompanyName">Công ty <span class="req">*</span></label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-building input-icon"></i>
+                    <input asp-for="CompanyName" class="er-form-control" placeholder="Tên công ty" />
+                </div>
+                <span asp-validation-for="CompanyName" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <div class="er-form-group row">
+                <div class="col">
+                    <label class="er-label" asp-for="WorkLocation">Địa điểm làm việc <span class="req">*</span></label>
+                    <div class="er-input-with-icon">
+                        <i class="fas fa-map-marker-alt input-icon"></i>
+                        <select asp-for="WorkLocation" class="er-form-control">
+                            <option value="">Chọn tỉnh/thành phố</option>
+                            <option value="Hồ Chí Minh">TP Hồ Chí Minh</option>
+                            <option value="Hà Nội">Hà Nội</option>
+                            <option value="Đà Nẵng">Đà Nẵng</option>
+                        </select>
+                    </div>
+                    <span asp-validation-for="WorkLocation" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+                </div>
+                <div class="col">
+                    <!-- Phường/xã placeholder -->
+                    <label class="er-label">Phường/ xã</label>
+                    <div class="er-input-with-icon">
+                        <i class="fas fa-map input-icon" style="color:#ccc;"></i>
+                        <input type="text" class="er-form-control" placeholder="Chọn phường/xã" disabled style="background:#f0f0f0;" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cam kết và Button -->
+            <div class="er-terms" style="margin-top:20px;">
+                <input type="checkbox" asp-for="AcceptTerms" id="AcceptTerms" />
+                <label for="AcceptTerms">Tôi đã đọc và đồng ý với <a href="#" style="color:#00b14f;font-weight:600;">Điều khoản dịch vụ</a> và <a href="#" style="color:#00b14f;font-weight:600;">Chính sách bảo mật</a> của JobMarket.</label>
+            </div>
+            <span asp-validation-for="AcceptTerms" class="text-danger" style="color:#d9534f;font-size:12px;display:block;margin-top:-10px;margin-bottom:10px;"></span>
+
+            <button type="submit" class="er-btn-submit">Hoàn tất</button>
+
+            <div class="er-footer-links">
+                Đã có tài khoản? <a asp-controller="Account" asp-action="Login">Đăng nhập ngay</a>
+            </div>
+        </form>
+
+        <p class="er-copyright">&copy;2026 JobMarket Vietnam JSC. All rights reserved.</p>
+    </div>
+
+    <!-- Cột phải: Banner quảng cáo -->
+    <div class="er-right-col">
+        <!-- Có thể thay ảnh nền gradient bằng img -->
+        <div style="text-align:center; color: #fff; z-index: 10;">
+             <h2 style="font-size:36px;font-weight:800;margin-bottom:20px;">Track your funnel with <span style="color:#00b14f;">Report</span></h2>
+             <!-- Placeholder box for tracking illustration -->
+             <div style="width: 300px; height: 300px; background: rgba(255,255,255,0.1); border-radius: 20px; display:inline-flex; align-items:center; justify-content:center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                 <i class="fas fa-chart-pie" style="font-size: 100px; color: #00b14f; opacity: 0.8;"></i>
+             </div>
+             <div style="margin-top: 50px;">
+                 <div class="logo-topcv" style="font-size: 28px; font-weight: 800; color: #fff;">
+                    Job<span class="logo-cv" style="color:#00b14f;">Market</span>
+                 </div>
+                 <p style="font-size: 14px; color: #aaa;">Tiếp lợi thế, nối thành công</p>
+             </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

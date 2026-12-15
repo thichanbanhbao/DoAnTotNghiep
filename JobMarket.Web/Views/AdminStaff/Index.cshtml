@@ -1,0 +1,149 @@
+@model IEnumerable<JobMarket.Models.Entities.User>
+@using JobMarket.Web.Services
+@{
+    ViewData["Title"] = "Quản lý Tài khoản Nội bộ";
+    Layout = "_AdminLayout";
+}
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert-admin success" style="margin-bottom:16px; padding:12px 16px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:600;">
+        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert-admin danger" style="margin-bottom:16px; padding:12px 16px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-weight:600;">
+        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+    </div>
+}
+
+<div class="admin-card" style="margin-bottom:20px;">
+    <div class="panel-head" style="margin-bottom:14px;">
+        <h3><i class="fas fa-user-plus" style="color:var(--primary);"></i> Cấp tài khoản Nội bộ</h3>
+        <p>Chỉ tài khoản <strong>Super Admin</strong> duy nhất mới có quyền tạo và kiểm soát các tài khoản Kế toán, Content, Kiểm duyệt viên.</p>
+    </div>
+    <form asp-action="Create" method="post" class="admin-form-grid-3" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items:end; gap:12px;">
+        <div class="admin-field" style="margin-bottom:0;">
+            <label class="admin-label">Họ và tên</label>
+            <input type="text" name="fullName" class="admin-input" placeholder="Ví dụ: Nguyễn Minh Kế Toán" required />
+        </div>
+        <div class="admin-field" style="margin-bottom:0;">
+            <label class="admin-label">Email đăng nhập</label>
+            <input type="email" name="email" class="admin-input" placeholder="nhanvien@jobmarket.com" required />
+        </div>
+        <div class="admin-field" style="margin-bottom:0;">
+            <label class="admin-label">Mật khẩu</label>
+            <input type="password" name="password" class="admin-input" placeholder="Tối thiểu 6 ký tự" minlength="6" required />
+        </div>
+        <div class="admin-field" style="margin-bottom:0;">
+            <label class="admin-label">Chức vụ / Quyền</label>
+            <select name="role" class="admin-select" required>
+                <option value="@AdminRbac.Accountant">Kế toán (Doanh thu, Xuất CSV)</option>
+                <option value="@AdminRbac.Content">Content (Blog, Banner, Marketing)</option>
+                <option value="@AdminRbac.Moderator">Kiểm duyệt viên (User, Tin, Công ty, Đánh giá)</option>
+                <option value="@AdminRbac.Support">CSKH / Hỗ trợ (Khiếu nại, Mở khóa TK)</option>
+            </select>
+        </div>
+        <div>
+            <button type="submit" class="btn btn-primary-round" style="width:100%; justify-content:center; height:40px;">
+                <i class="fas fa-plus-circle"></i> Tạo tài khoản
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-table-container">
+    <div class="panel-head">
+        <div>
+            <h3>Danh sách Nhân sự Quản trị</h3>
+            <p>Quản lý chức vụ, khóa/mở khóa và đặt lại mật khẩu cho nhân sự nội bộ</p>
+        </div>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Nhân sự</th>
+                <th>Chức vụ &amp; Phạm vi quyền</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var u in Model)
+            {
+                bool isSuper = u.Role == AdminRbac.SuperAdmin;
+                string roleBadge = u.Role switch
+                {
+                    AdminRbac.SuperAdmin => "amber",
+                    AdminRbac.Accountant => "blue",
+                    AdminRbac.Content => "",
+                    _ => "slate"
+                };
+                string scopeDesc = u.Role switch
+                {
+                    AdminRbac.SuperAdmin => "Toàn quyền hệ thống + Quản lý nhân sự & Audit",
+                    AdminRbac.Accountant => "Dashboard, Doanh thu, Giao dịch, Gói, Xuất báo cáo",
+                    AdminRbac.Content => "Dashboard, Blog, Banner, Đối tác, Marketing",
+                    AdminRbac.Moderator => "Dashboard, Người dùng, Tin tuyển dụng, Công ty, Báo cáo, Đánh giá",
+                    AdminRbac.Support => "Dashboard, Yêu cầu Hỗ trợ & Khiếu nại, Mở khóa tài khoản qua ticket hỗ trợ",
+                    _ => ""
+                };
+                <tr>
+                    <td>
+                        <div style="font-weight:700; color:var(--text-strong);">@u.FullName</div>
+                        <div class="admin-hint cell-wrap">@u.Email</div>
+                    </td>
+                    <td>
+                        <span class="badge-soft @roleBadge">@AdminRbac.GetRoleDisplayName(u.Role)</span>
+                        <div class="admin-hint" style="margin-top:4px; font-size:12px;">@scopeDesc</div>
+                    </td>
+                    <td>
+                        @if (u.IsLocked)
+                        {
+                            <span class="badge-soft red">Đã khóa</span>
+                        }
+                        else
+                        {
+                            <span class="badge-soft">Hoạt động</span>
+                        }
+                    </td>
+                    <td>
+                        @if (isSuper)
+                        {
+                            <span class="admin-hint"><i class="fas fa-shield-alt" style="color:#d97706;"></i> Quản trị tối cao</span>
+                        }
+                        else
+                        {
+                            <div style="display:flex; flex-direction:column; gap:6px;">
+                                <form asp-action="ChangeRole" method="post" style="display:flex; gap:6px; align-items:center;">
+                                    <input type="hidden" name="userId" value="@u.UserID" />
+                                    <select name="role" class="admin-select" style="height:32px; padding:0 8px; font-size:12px; width:auto;">
+                                        <option value="@AdminRbac.Accountant" selected="@(u.Role == AdminRbac.Accountant)">Kế toán</option>
+                                        <option value="@AdminRbac.Content" selected="@(u.Role == AdminRbac.Content)">Content / Biên tập</option>
+                                        <option value="@AdminRbac.Moderator" selected="@(u.Role == AdminRbac.Moderator)">Kiểm duyệt viên</option>
+                                        <option value="@AdminRbac.Support" selected="@(u.Role == AdminRbac.Support)">CSKH / Hỗ trợ</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-outline-round btn-sm-pad" title="Lưu chức vụ">Lưu</button>
+                                </form>
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <form asp-action="ToggleLock" method="post" style="display:inline;" data-confirm="Bạn chắc chắn muốn @(u.IsLocked ? "mở khóa" : "khóa") tài khoản @u.Email?">
+                                        <input type="hidden" name="userId" value="@u.UserID" />
+                                        <button type="submit" class="btn btn-outline-round btn-sm-pad" style="color:@(u.IsLocked ? "#059669" : "#dc2626");">
+                                            @(u.IsLocked ? "Mở khóa" : "Khóa")
+                                        </button>
+                                    </form>
+                                    <form asp-action="ResetPassword" method="post" style="display:inline-flex; gap:4px; align-items:center;">
+                                        <input type="hidden" name="userId" value="@u.UserID" />
+                                        <input type="password" name="newPassword" placeholder="MK mới..." minlength="6" required class="admin-input" style="height:30px; width:100px; padding:0 8px; font-size:12px;" />
+                                        <button type="submit" class="btn btn-outline-round btn-sm-pad">Đặt MK</button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

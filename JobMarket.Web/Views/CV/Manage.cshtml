@@ -1,0 +1,341 @@
+@model List<JobMarket.Models.Entities.Resume>
+@{
+    ViewData["Title"] = "Quản lý CV - Job Market";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cv-manage.css" asp-append-version="true" />
+}
+
+<div class="cv-manage-container">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+            <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+            <i class="fas fa-chevron-right"></i>
+            <span>Quản lý CV</span>
+        </div>
+
+        <div class="manage-header">
+            <div class="header-content">
+                <h1 class="page-title">Quản lý CV</h1>
+                <p class="page-subtitle">Xem danh sách CV bạn đã tạo và tải lên trên Job Market</p>
+            </div>
+            <div class="header-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" onclick="openAutoApplyModal()" class="btn btn-primary-round" style="background:linear-gradient(135deg,#f59e0b,#d97706); border:none; display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
+                    <i class="fas fa-paper-plane"></i> Rải CV Tự động (Pro)
+                </button>
+                <a asp-controller="CV" asp-action="WhoViewed" class="btn btn-outline-round" style="display:inline-flex; align-items:center; gap:6px;">
+                    <i class="fas fa-eye"></i> NTD đã xem CV (@(ViewBag.TotalViews ?? 0))
+                </a>
+                <a asp-controller="CV" asp-action="Templates" class="btn btn-primary-round">
+                    <i class="fas fa-plus"></i> Tạo CV mới
+                </a>
+            </div>
+        </div>
+
+        @if (Model == null || !Model.Any())
+        {
+            <div class="empty-state">
+                <img src="https://vmoholding.com/wp-content/uploads/2023/06/empty-state.png" alt="Chưa có CV" class="empty-img" onerror="this.src='/images/empty-cv.png'" />
+                <h3>Bạn chưa có CV nào trên hệ thống</h3>
+                <p>Hãy chọn một mẫu phong cách và bắt đầu kiến tạo sự nghiệp ngay!</p>
+                <div class="empty-actions">
+                    <a asp-controller="CV" asp-action="Templates" class="btn btn-primary-round">Chọn mẫu CV</a>
+                    <a asp-controller="CV" asp-action="Create" class="btn btn-outline-round">Tạo CV từ đầu</a>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="cv-grid">
+                @foreach (var cv in Model)
+                {
+                    <div class="cv-card @(cv.IsDefault ? "is-default" : "")" id="cv-card-@cv.ResumeID">
+                        <div class="cv-card-preview">
+                            @if (!string.IsNullOrEmpty(cv.FileUrl))
+                            {
+                                <div class="file-icon">
+                                    <i class="far fa-file-pdf"></i>
+                                    <span>FILE TẢI LÊN</span>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="cv-thumb-placeholder">
+                                    <div class="thumb-lines"></div>
+                                    <i class="fas fa-magic"></i>
+                                </div>
+                            }
+                            
+                            @if (cv.IsDefault)
+                            {
+                                <span class="badge-default">CV chính</span>
+                            }
+                        </div>
+                        
+                        <div class="cv-card-info">
+                            <h3 class="cv-title-text" title="@cv.ResumeTitle">@cv.ResumeTitle</h3>
+                            <div class="cv-meta">
+                                <span><i class="far fa-clock"></i> Cập nhật: @cv.UpdatedAt.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                            
+                            <div class="cv-health" data-cv-health="@cv.ResumeID" style="margin:8px 0;font-size:13px;color:#667085">Đang chấm điểm CV…</div>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px;">
+                                <button type="button" onclick="togglePublicCV(@cv.ResumeID, this)"
+                                        style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid @(cv.IsPublic ? "#a7f3d0" : "#cbd5e1"); background:@(cv.IsPublic ? "#ecfdf5" : "#f8fafc"); color:@(cv.IsPublic ? "#047857" : "#64748b"); cursor:pointer;">
+                                    <i class="fas @(cv.IsPublic ? "fa-globe" : "fa-lock")"></i> @(cv.IsPublic ? "Đang rải CV công khai" : "Đang ẩn với NTD")
+                                </button>
+                                @{ bool isBoosted = cv.BoostedUntil.HasValue && cv.BoostedUntil.Value > DateTime.Now; }
+                                <button type="button" onclick="boostCV(@cv.ResumeID)"
+                                        style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid #fde68a; background:@(isBoosted ? "#fef3c7" : "#fffbeb"); color:#b45309; cursor:pointer;">
+                                    <i class="fas fa-rocket"></i> @(isBoosted ? $"Đang Top đến {cv.BoostedUntil:HH:mm dd/MM}" : "Đẩy Top 24h (Pro)")
+                                </button>
+                            </div>
+                            <div class="cv-card-actions">
+                                @if (string.IsNullOrEmpty(cv.FileUrl))
+                                {
+                                    <a asp-controller="CV" asp-action="View" asp-route-id="@cv.ResumeID" class="action-btn view" title="Xem CV">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a asp-controller="CV" asp-action="Create" asp-route-id="@cv.ResumeID" class="action-btn edit" title="Chỉnh sửa">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                }
+                                else
+                                {
+                                    <a href="@cv.FileUrl" target="_blank" class="action-btn view" title="Xem file">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                }
+                                
+                                <button onclick="setDefault(@cv.ResumeID)" class="action-btn star @(cv.IsDefault ? "active" : "")" title="Đặt làm CV chính">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                                
+                                <button onclick="deleteCV(@cv.ResumeID)" class="action-btn delete" title="Xóa">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Modal Rải CV Tự động (Pro) -->
+<div id="autoApplyModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:2000; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:var(--bg-white, #fff); border:1px solid var(--border, #e2e8f0); border-radius:16px; max-width:520px; width:100%; max-height:88vh; overflow-y:auto; padding:24px; box-shadow:0 20px 50px rgba(15,23,42,0.25);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <h3 style="margin:0; font-size:18px; font-weight:800; color:var(--text-dark, #0f172a);"><i class="fas fa-bolt" style="color:#f59e0b;"></i> Rải CV Tự động theo tiêu chí (Pro)</h3>
+            <button type="button" onclick="closeAutoApplyModal()" style="background:none; border:none; font-size:20px; color:var(--text-muted, #64748b); cursor:pointer;">&times;</button>
+        </div>
+        <p style="font-size:13px; color:var(--text-body, #475569); margin:0 0 14px;">Chọn mức lương &amp; ngành nghề mong muốn — hệ thống sẽ tự động ứng tuyển vào tối đa 10 tin tuyển dụng phù hợp và gắn huy hiệu lịch sự để HR xem thêm Portfolio của bạn.</p>
+
+        @if (ViewBag.IsPro != true)
+        {
+            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13px; color:#92400e;">
+                <i class="fas fa-crown"></i> Bạn đang dùng tài khoản thường. Nâng cấp <strong>JobMarket Pro</strong> để sử dụng tính năng Rải CV Tự động!
+                <a href="/Premium" style="margin-left:6px; font-weight:700; color:#b45309; text-decoration:underline;">Nâng cấp ngay</a>
+            </div>
+        }
+
+        <form id="autoApplyForm" onsubmit="submitAutoApply(event)" style="display:grid; gap:12px;">
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Chọn CV gửi đi *</label>
+                <select id="aaResumeId" required style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;">
+                    @if (Model != null)
+                    {
+                        foreach (var cv in Model)
+                        {
+                            <option value="@cv.ResumeID" selected="@(cv.IsDefault)">@cv.ResumeTitle @(cv.IsDefault ? "(Mặc định)" : "")</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Loại công việc / Ngành nghề</label>
+                    <select id="aaCategoryId" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;">
+                        <option value="0">Tất cả ngành nghề</option>
+                        @if (ViewBag.Categories is List<JobMarket.Models.Entities.Category> cats)
+                        {
+                            foreach (var cat in cats)
+                            {
+                                <option value="@cat.CategoryID">@cat.CategoryName</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Mức lương tối thiểu (Triệu VNĐ)</label>
+                    <input type="number" id="aaMinSalary" min="0" max="500" placeholder="VD: 15" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;" />
+                </div>
+            </div>
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Từ khóa vị trí (tùy chọn)</label>
+                <input type="text" id="aaKeyword" placeholder="VD: .NET, DevOps, Marketing..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;" />
+            </div>
+            <div>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Lời nhắn ngắn gửi HR (tùy chọn)</label>
+                <textarea id="aaNote" rows="2" maxlength="500" placeholder="VD: Rất mong muốn hợp tác, mời Quý HR xem thêm Portfolio & thành tích của tôi." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;"></textarea>
+            </div>
+            <div id="aaResultBox" style="display:none; padding:10px 12px; border-radius:9px; font-size:13px;"></div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
+                <button type="button" onclick="closeAutoApplyModal()" style="padding:9px 16px; border-radius:9px; border:1px solid var(--border, #cbd5e1); background:var(--surface-2, #fff); color:var(--text-dark, #334155); cursor:pointer; font-weight:600;">Đóng</button>
+                <button type="submit" id="aaSubmitBtn" style="padding:9px 20px; border-radius:9px; border:none; background:#00b14f; color:#fff; cursor:pointer; font-weight:700;">
+                    <i class="fas fa-paper-plane"></i> Gửi rải CV ngay
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // CV Health Score (AI ứng viên)
+        (function () {
+            var boxes = document.querySelectorAll('[data-cv-health]');
+            if (!boxes.length) return;
+            function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+            fetch('/CandidateAI/HealthJson', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+                var map = {};
+                if (d.success) d.items.forEach(function (i) { map[i.id] = i; });
+                boxes.forEach(function (b) {
+                    var h = map[b.getAttribute('data-cv-health')];
+                    if (!h) { b.textContent = ''; return; }
+                    if (!h.supported) { b.innerHTML = '<span title="' + esc(h.note) + '">Điểm CV: chưa chấm được</span>'; return; }
+                    var color = h.score >= 80 ? '#00b14f' : (h.score >= 60 ? '#f5a623' : '#e5484d');
+                    var tips = h.criteria.filter(function (c) { return c.tip; }).map(function (c) { return '• ' + c.tip; }).join('\n');
+                    b.innerHTML = '<div title="' + esc(tips || 'CV rất tốt!') + '"><b style="color:' + color + '">Sức khỏe CV: ' + h.score + '/100 · ' + esc(h.grade) + '</b>' +
+                        '<div style="height:6px;background:#e5e7eb;border-radius:99px;margin-top:4px"><div style="height:6px;border-radius:99px;width:' + h.score + '%;background:' + color + '"></div></div></div>';
+                });
+            }).catch(function () { boxes.forEach(function (b) { b.textContent = ''; }); });
+        })();
+
+        function openAutoApplyModal() {
+            var m = document.getElementById('autoApplyModal');
+            if (m) m.style.display = 'flex';
+        }
+        function closeAutoApplyModal() {
+            var m = document.getElementById('autoApplyModal');
+            if (m) m.style.display = 'none';
+        }
+        async function submitAutoApply(e) {
+            e.preventDefault();
+            var btn = document.getElementById('aaSubmitBtn');
+            var box = document.getElementById('aaResultBox');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang rải CV...';
+            try {
+                var body = new URLSearchParams({
+                    resumeId: document.getElementById('aaResumeId').value,
+                    categoryId: document.getElementById('aaCategoryId').value,
+                    minSalaryMillion: document.getElementById('aaMinSalary').value || '',
+                    keyword: document.getElementById('aaKeyword').value || '',
+                    note: document.getElementById('aaNote').value || ''
+                });
+                const res = await fetch('/CV/AutoApply', { method: 'POST', body: body });
+                const d = await res.json();
+                box.style.display = 'block';
+                if (d.success) {
+                    box.style.background = '#ecfdf5'; box.style.color = '#065f46'; box.style.border = '1px solid #a7f3d0';
+                    var names = (d.jobs || []).map(function (j) { return '• ' + j.title + ' (' + j.company + ')'; }).join('<br/>');
+                    box.innerHTML = '<strong>Đã rải CV thành công tới ' + d.count + ' công việc phù hợp!</strong><br/>' + names;
+                } else if (d.requirePremium) {
+                    box.style.background = '#fffbeb'; box.style.color = '#92400e'; box.style.border = '1px solid #fde68a';
+                    box.innerHTML = d.message + ' <a href="/Premium" style="font-weight:700;color:#b45309;">Nâng cấp Pro</a>';
+                } else {
+                    box.style.background = '#fef2f2'; box.style.color = '#991b1b'; box.style.border = '1px solid #fecaca';
+                    box.textContent = d.message || 'Không thể gửi rải CV.';
+                }
+            } catch {
+                box.style.display = 'block';
+                box.style.background = '#fef2f2'; box.style.color = '#991b1b';
+                box.textContent = 'Lỗi kết nối máy chủ.';
+            }
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-paper-plane"></i> Gửi rải CV ngay';
+        }
+
+        async function togglePublicCV(id, btn) {
+            try {
+                const res = await fetch('/CV/TogglePublic?id=' + id, { method: 'POST' });
+                const d = await res.json();
+                if (d.success) location.reload();
+                else alert(d.message || 'Không thể cập nhật.');
+            } catch { alert('Lỗi kết nối máy chủ.'); }
+        }
+
+        async function boostCV(id) {
+            try {
+                const res = await fetch('/CV/Boost?id=' + id, { method: 'POST' });
+                const d = await res.json();
+                if (d.success) {
+                    alert('Đã đẩy CV lên Top kho hồ sơ đến ' + d.boostedUntil + '!');
+                    location.reload();
+                } else if (d.requirePremium) {
+                    if (confirm((d.message || 'Tính năng Đẩy Top CV chỉ dành cho tài khoản Pro.') + '\n\nChuyển đến trang nâng cấp Pro ngay?')) {
+                        window.location.href = '/Premium';
+                    }
+                } else {
+                    alert(d.message || 'Không thể đẩy top.');
+                }
+            } catch { alert('Lỗi kết nối máy chủ.'); }
+        }
+
+        async function setDefault(id) {
+            console.log("Setting CV as default, ID:", id);
+            if (!confirm("Bạn muốn đặt CV này làm CV chính để ứng tuyển?")) return;
+            
+            try {
+                const response = await fetch(`/CV/SetDefault?id=${id}`, { method: 'POST' });
+                console.log("SetDefault response status:", response.status);
+                const result = await response.json();
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error("Error setting default:", error);
+                alert("Lỗi hệ thống khi đặt CV mặc định.");
+            }
+        }
+
+        async function deleteCV(id) {
+            console.log("Attempting to delete CV, ID:", id);
+            if (!confirm("Bạn có chắc chắn muốn xóa CV này? Hành động này không thể hoàn tác.")) return;
+            
+            try {
+                const response = await fetch(`/CV/Delete/${id}`, { method: 'POST' });
+                console.log("Delete response status:", response.status);
+                const result = await response.json();
+                console.log("Delete result:", result);
+                
+                if (result.success) {
+                    const card = document.getElementById(`cv-card-${id}`);
+                    if (card) {
+                        card.style.opacity = '0';
+                        card.style.transform = 'scale(0.9)';
+                        setTimeout(() => {
+                            card.remove();
+                            if (document.querySelectorAll('.cv-card').length === 0) {
+                                location.reload();
+                            }
+                        }, 300);
+                    } else {
+                        location.reload();
+                    }
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                console.error("Error deleting CV:", error);
+                alert("Lỗi hệ thống khi xóa CV.");
+            }
+        }
+    </script>
+}

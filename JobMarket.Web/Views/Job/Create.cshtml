@@ -1,0 +1,245 @@
+@model JobMarket.Models.ViewModels.JobPostViewModel
+@{
+    ViewData["Title"] = "Đăng tin tuyển dụng - Job Market";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/employer.css" asp-append-version="true" />
+}
+
+<div class="employer-page">
+    <div class="container post-job-container">
+        <!-- Header -->
+        <div class="page-header">
+            <div>
+                <h1>Đăng tin tuyển dụng mới</h1>
+                <p>Tiếp cận hàng triệu ứng viên tiềm năng trên hệ thống Job Market</p>
+            </div>
+            <div class="ai-matching-badge">
+                <i class="fas fa-robot"></i> AI Matching Enabled (Soon)
+            </div>
+        </div>
+
+        <!-- Progress Steps -->
+        <div class="post-steps">
+            <div class="step-item active">
+                <div class="step-number">1</div>
+                <div class="step-label">Thông tin chung</div>
+            </div>
+            <div class="step-item">
+                <div class="step-number">2</div>
+                <div class="step-label">Nội dung chi tiết</div>
+            </div>
+            <div class="step-item">
+                <div class="step-number">3</div>
+                <div class="step-label">Phúc lợi & Yêu cầu</div>
+            </div>
+            <div class="step-item">
+                <div class="step-number">4</div>
+                <div class="step-label">Hoàn tất</div>
+            </div>
+        </div>
+
+        <form asp-controller="Job" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <!-- Section 1: Thông tin chung -->
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-info-circle"></i> Thông tin cơ bản
+                </h2>
+                <div class="form-grid">
+                    <div class="form-group-custom form-full">
+                        <label asp-for="Title"></label>
+                        <input asp-for="Title" class="form-input-custom" placeholder="Ví dụ: Tuyển dụng Frontend Developer (ReactJS)" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label asp-for="Industry"></label>
+                        <select asp-for="Industry" class="form-input-custom">
+                            <option value="">-- Chọn ngành nghề --</option>
+                            <option value="IT">Công nghệ thông tin</option>
+                            <option value="Marketing">Marketing / Truyền thông</option>
+                            <option value="Finance">Tài chính / Kế toán</option>
+                            <option value="Sales">Kinh doanh / Bán hàng</option>
+                            <option value="HR">Hành chính / Nhân sự</option>
+                        </select>
+                        <span asp-validation-for="Industry" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label asp-for="Location"></label>
+                        <select id="selectLocation" class="form-input-custom" onchange="handleLocationChange(this)">
+                            <option value="">-- Chọn địa điểm --</option>
+                            <option value="Hà Nội">Hà Nội</option>
+                            <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                            <option value="Đà Nẵng">Đà Nẵng</option>
+                            <option value="Bình Dương">Bình Dương</option>
+                            <option value="Đồng Nai">Đồng Nai</option>
+                            <option value="Hải Phòng">Hải Phòng</option>
+                            <option value="Cần Thơ">Cần Thơ</option>
+                            <option value="Bắc Ninh">Bắc Ninh</option>
+                            <option value="Bà Rịa - Vũng Tàu">Bà Rịa - Vũng Tàu</option>
+                            <option value="Khác">Địa điểm khác (tự nhập)...</option>
+                        </select>
+                        <input type="text" id="customLocationInput" class="form-input-custom" style="display:none; margin-top:8px;" placeholder="Nhập địa chỉ / tỉnh thành cụ thể (VD: Quảng Ninh, Huế...)" oninput="updateLocationValue()" />
+                        <input type="hidden" asp-for="Location" id="actualLocation" />
+                        <span asp-validation-for="Location" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label asp-for="SalaryRange"></label>
+                        <input asp-for="SalaryRange" id="salaryRangeInput" class="form-input-custom" placeholder="Ví dụ: 15 - 25 Triệu hoặc Thỏa thuận" />
+                        <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;">
+                            <span style="font-size: 12px; color: #666; width: 100%;">Gợi ý chọn nhanh (chuẩn hóa đơn vị Triệu):</span>
+                            <button type="button" class="btn-quick-salary" onclick="setSalary('Thỏa thuận')">Thỏa thuận</button>
+                            <button type="button" class="btn-quick-salary" onclick="setSalary('10 - 15 Triệu')">10 - 15 Triệu</button>
+                            <button type="button" class="btn-quick-salary" onclick="setSalary('15 - 20 Triệu')">15 - 20 Triệu</button>
+                            <button type="button" class="btn-quick-salary" onclick="setSalary('20 - 30 Triệu')">20 - 30 Triệu</button>
+                            <button type="button" class="btn-quick-salary" onclick="setSalary('Trên 30 Triệu')">Trên 30 Triệu</button>
+                        </div>
+                        <span asp-validation-for="SalaryRange" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label asp-for="JobType"></label>
+                        <select asp-for="JobType" class="form-input-custom">
+                            <option value="Toàn thời gian">Toàn thời gian</option>
+                            <option value="Bán thời gian">Bán thời gian</option>
+                            <option value="Freelance">Freelance</option>
+                            <option value="Thực tập">Thực tập</option>
+                        </select>
+                        <span asp-validation-for="JobType" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label asp-for="Experience"></label>
+                        <select asp-for="Experience" class="form-input-custom">
+                            <option value="None">Không yêu cầu kinh nghiệm</option>
+                            <option value="Junior">Dưới 1 năm</option>
+                            <option value="1-2">1 - 2 năm</option>
+                            <option value="3-5">3 - 5 năm</option>
+                            <option value="Senior">Trên 5 năm</option>
+                        </select>
+                        <span asp-validation-for="Experience" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-custom">
+                        <label asp-for="ExpiryDate"></label>
+                        <input asp-for="ExpiryDate" type="date" class="form-input-custom" />
+                        <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h2 class="form-section-title">
+                    <i class="fas fa-file-alt"></i> Nội dung tuyển dụng (Trình soạn thảo JobMarket RichText &amp; Media)
+                </h2>
+                <div class="form-group-custom">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label asp-for="Description" style="margin-bottom:0;"></label>
+                        <button type="button" class="btn-quick-salary" onclick="JM_CK.insertTemplate('Description', 'job_description')">
+                            <i class="fas fa-magic"></i> Chèn mẫu mô tả chuẩn
+                        </button>
+                    </div>
+                    <textarea asp-for="Description" id="Description" data-ckeditor="true" data-ck-height="220" data-ck-compact="true" class="form-input-custom form-textarea-custom" placeholder="Mô tả các công việc hàng ngày ứng viên phải làm..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+                <div class="form-group-custom">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label asp-for="Requirements" style="margin-bottom:0;"></label>
+                        <button type="button" class="btn-quick-salary" onclick="JM_CK.insertTemplate('Requirements', 'job_requirements')">
+                            <i class="fas fa-magic"></i> Chèn mẫu yêu cầu chuẩn
+                        </button>
+                    </div>
+                    <textarea asp-for="Requirements" id="Requirements" data-ckeditor="true" data-ck-height="220" data-ck-compact="true" class="form-input-custom form-textarea-custom" placeholder="Yêu cầu về kỹ năng, bằng cấp, thái độ..."></textarea>
+                    <span asp-validation-for="Requirements" class="text-danger"></span>
+                </div>
+                <div class="form-group-custom">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                        <label asp-for="Benefits" style="margin-bottom:0;"></label>
+                        <button type="button" class="btn-quick-salary" onclick="JM_CK.insertTemplate('Benefits', 'job_benefits')">
+                            <i class="fas fa-magic"></i> Chèn mẫu quyền lợi chuẩn
+                        </button>
+                    </div>
+                    <textarea asp-for="Benefits" id="Benefits" data-ckeditor="true" data-ck-height="220" data-ck-compact="true" class="form-input-custom form-textarea-custom" placeholder="Chế độ lương thưởng, bảo hiểm, du lịch, môi trường làm việc..."></textarea>
+                    <span asp-validation-for="Benefits" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Footer Buttons -->
+            <div class="post-job-footer">
+                <button type="button" class="btn btn-draft">Lưu bản nháp</button>
+                <button type="submit" class="btn btn-publish">Đăng tin ngay</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    
+    
+    <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+    <script>
+        function handleLocationChange(sel) {
+            var customInput = document.getElementById('customLocationInput');
+            var actual = document.getElementById('actualLocation');
+            if (sel.value === 'Khác') {
+                customInput.style.display = 'block';
+                customInput.focus();
+                actual.value = customInput.value.trim() || 'Khác';
+            } else {
+                customInput.style.display = 'none';
+                actual.value = sel.value;
+            }
+        }
+
+        function updateLocationValue() {
+            var customInput = document.getElementById('customLocationInput');
+            var actual = document.getElementById('actualLocation');
+            actual.value = customInput.value.trim() || 'Khác';
+        }
+
+        function setSalary(val) {
+            document.getElementById('salaryRangeInput').value = val;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            var actual = document.getElementById('actualLocation');
+            var sel = document.getElementById('selectLocation');
+            var customInput = document.getElementById('customLocationInput');
+            if (actual && actual.value) {
+                var options = Array.from(sel.options).map(function(o) { return o.value; });
+                if (options.includes(actual.value) && actual.value !== 'Khác') {
+                    sel.value = actual.value;
+                } else if (actual.value) {
+                    sel.value = 'Khác';
+                    customInput.style.display = 'block';
+                    customInput.value = actual.value === 'Khác' ? '' : actual.value;
+                }
+            }
+        });
+    </script>
+    <style>
+        .btn-quick-salary {
+            background: #f1f2f6;
+            border: 1px solid #dfe4ea;
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 12px;
+            color: #2f3542;
+            cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-quick-salary:hover {
+            background: #00b14f;
+            color: #fff;
+            border-color: #00b14f;
+        }
+    </style>
+}

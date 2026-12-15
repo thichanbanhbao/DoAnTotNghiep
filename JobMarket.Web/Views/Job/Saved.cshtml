@@ -1,0 +1,108 @@
+@model List<JobMarket.Models.ViewModels.JobItemViewModel>
+@{
+    ViewData["Title"] = "Việc làm đã lưu - Job Market";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/saved.css" asp-append-version="true" />
+}
+
+<div class="saved-jobs-page">
+    <div class="container">
+        <!-- Header -->
+        <div class="saved-header">
+            <div class="saved-title-box">
+                <h1>Việc làm đã lưu</h1>
+                <div class="saved-stats">
+                    <div class="stat-item">Tổng số: <span>@Model.Count</span></div>
+                    <div class="stat-item">Đã ứng tuyển: <span>@(ViewBag.AppliedCount ?? 0)</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="search-content-grid">
+            <!-- Main Content -->
+            <main class="saved-main">
+                <div class="saved-job-list">
+                    @if (Model.Any())
+                    {
+                        foreach (var job in Model)
+                        {
+                            <div class="job-card-saved" data-href="@Url.Action("Detail", "Job", new { id = job.Id })" data-job-id="@job.Id">
+                                <input type="checkbox" class="saved-check" />
+                                
+                                <div class="saved-job-logo">
+                                    <img src="@(string.IsNullOrEmpty(job.CompanyLogo) ? "/images/default-company.png" : job.CompanyLogo)" alt="@job.CompanyName" onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                                </div>
+                                
+                                <div class="saved-job-info">
+                                    <a asp-action="Detail" asp-route-id="@job.Id" class="saved-job-title">@job.Title</a>
+                                    <div class="saved-job-company">@job.CompanyName</div>
+                                    <div class="saved-job-meta">
+                                        <span class="saved-job-salary"><i class="fas fa-dollar-sign"></i> @job.Salary</span>
+                                        <span><i class="fas fa-map-marker-alt"></i> @job.Location</span>
+                                        <span><i class="far fa-clock"></i> @job.TimePosted</span>
+                                    </div>
+                                </div>
+
+                                <div class="saved-job-actions">
+                                    <a asp-action="Detail" asp-route-id="@job.Id" class="btn-apply-now" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Xem &amp; Ứng tuyển</a>
+                                    <button type="button" class="btn-un-save" title="Bỏ lưu" onclick="unsaveJob(@job.Id, this)"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-saved">
+                            <i class="fas fa-folder-open empty-icon"></i>
+                            <h2>Bạn chưa lưu việc làm nào</h2>
+                            <p>Hãy lưu lại những công việc bạn quan tâm để ứng tuyển sau nhé.</p>
+                            <a asp-action="Index" class="btn btn-primary-round">Tìm việc làm ngay</a>
+                        </div>
+                    }
+                </div>
+            </main>
+
+            <!-- Sidebar -->
+            <aside class="saved-sidebar">
+                <div class="promo-banner">
+                    <h3>CV xịn cho bạn</h3>
+                    <p>Tạo CV chuyên nghiệp để tăng 80% cơ hội trúng tuyển.</p>
+                    <a asp-controller="CV" asp-action="Create" class="btn-promo-action" style="display:inline-block;text-decoration:none;text-align:center;">Tạo CV ngay</a>
+                </div>
+
+                <div class="filter-card">
+                    <div class="filter-title"><i class="fas fa-lightbulb"></i> Gợi ý cho bạn</div>
+                    <p style="font-size: 13px; color: #666; line-height: 1.6;">
+                        Job Market gợi ý những việc làm phù hợp nhất dựa trên các tiêu chí bạn đã lưu.
+                    </p>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function unsaveJob(jobId, btn) {
+            var m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+            var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            if (m) headers['X-XSRF-TOKEN'] = decodeURIComponent(m[1]);
+            fetch('/Job/ToggleSave', {
+                method: 'POST',
+                headers: headers,
+                body: 'id=' + encodeURIComponent(jobId)
+            }).then(function (r) {
+                return r.ok ? r.json() : null;
+            }).then(function (data) {
+                if (data && data.success) {
+                    var card = btn.closest('.job-card-saved');
+                    if (card) card.remove();
+                    var countEl = document.querySelector('.saved-stats .stat-item span');
+                    if (countEl) countEl.textContent = document.querySelectorAll('.job-card-saved').length;
+                }
+            });
+        }
+    </script>
+}

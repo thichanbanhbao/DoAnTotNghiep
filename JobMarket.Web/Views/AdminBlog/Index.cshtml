@@ -1,0 +1,87 @@
+@model IEnumerable<JobMarket.Models.Entities.Post>
+@{
+    ViewData["Title"] = "Quản lý Blog & Cẩm nang";
+    Layout = "_AdminLayout";
+    var cats = ViewBag.Categories as List<string> ?? new List<string>();
+    string selCat = ViewBag.Category ?? "";
+    string selStatus = ViewBag.Status ?? "";
+}
+
+<div class="admin-table-container">
+    <form method="get" class="filter-bar">
+        <div><label>Tìm tiêu đề</label><input type="text" name="q" value="@ViewBag.Q" placeholder="Nhập từ khóa..." /></div>
+        <div><label>Chuyên mục</label>
+            <select name="category">
+                <option value="">Tất cả</option>
+                @foreach (var c in cats) { <option value="@c" selected="@(c == selCat)">@c</option> }
+            </select></div>
+        <div><label>Trạng thái</label>
+            <select name="status">
+                <option value="">Tất cả</option>
+                <option value="published" selected="@(selStatus == "published")">Công khai</option>
+                <option value="hidden" selected="@(selStatus == "hidden")">Đang ẩn</option>
+            </select></div>
+        <button type="submit" class="btn-primary-round"><i class="fas fa-filter"></i> Lọc</button>
+        <a class="btn-outline-round" asp-action="Index">Xóa lọc</a>
+        <a class="btn-primary-round" style="margin-left:auto" asp-action="Create"><i class="fas fa-plus"></i> Thêm bài viết</a>
+    </form>
+
+    <table class="admin-table">
+        <thead>
+            <tr><th>ID</th><th>Tiêu đề</th><th>Chuyên mục</th><th>Ngày đăng</th><th>Lượt xem</th><th>Trạng thái</th><th>Thao tác</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var post in Model)
+            {
+                <tr>
+                    <td>#@post.PostID</td>
+                    <td style="min-width:220px;">
+                        <div class="cell-wrap" style="font-weight:600;">@post.Title</div>
+                        @if (!string.IsNullOrEmpty(post.ExternalLink))
+                        {
+                            <div style="font-size:11px;"><i class="fas fa-link"></i> <a href="@post.ExternalLink" target="_blank" rel="noopener noreferrer" style="color:#3b82f6; text-decoration:none;">Link bài báo gốc</a></div>
+                        }
+                    </td>
+                    <td><span class="badge-soft blue">@post.Category</span></td>
+                    <td>@post.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@post.ViewCount</td>
+                    <td>
+                        <label class="form-check form-switch" style="display:inline-flex; gap:6px; align-items:center;">
+                            <input class="form-check-input toggle-publish" type="checkbox" data-id="@post.PostID" @(post.IsPublished ? "checked" : "")>
+                            <span class="publish-label">@(post.IsPublished ? "Công khai" : "Ẩn")</span>
+                        </label>
+                    </td>
+                    <td class="table-actions">
+                        <div style="display:flex; gap:6px;">
+                            <a asp-action="Preview" asp-route-id="@post.PostID" class="btn-outline-round" title="Xem trước" target="_blank"><i class="fas fa-eye"></i></a>
+                            <a asp-action="Edit" asp-route-id="@post.PostID" class="btn-outline-round" title="Chỉnh sửa"><i class="fas fa-edit"></i></a>
+                            <form asp-action="Delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này?">
+                                <input type="hidden" name="id" value="@post.PostID" />
+                                <button type="submit" class="btn-outline-round" style="color:#dc2626" title="Xóa"><i class="fas fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" style="text-align:center; color:#888;">Không có bài viết phù hợp</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            $('.toggle-publish').on('change', function () {
+                var cb = $(this), label = cb.siblings('.publish-label');
+                $.post('@Url.Action("TogglePublish", "AdminBlog")', { id: cb.data('id') })
+                    .done(function (d) {
+                        if (d.success) { label.text(d.isPublished ? 'Công khai' : 'Ẩn'); adminToast(d.isPublished ? 'Đã công khai bài viết' : 'Đã ẩn bài viết', 'success'); }
+                    })
+                    .fail(function () { cb.prop('checked', !cb.prop('checked')); adminToast('Không thể cập nhật trạng thái', 'error'); });
+            });
+        });
+    </script>
+}

@@ -1,0 +1,258 @@
+@model JobMarket.Models.ViewModels.EmployerHomeViewModel
+@{
+    ViewData["Title"] = "Trang chủ Nhà tuyển dụng - Job Market";
+    string StatusText(string s) => s switch
+    {
+        "Pending" => "Chờ duyệt",
+        "Reviewed" => "Đã xem",
+        "Interviewing" => "Phỏng vấn",
+        "Accepted" => "Trúng tuyển",
+        "Rejected" => "Từ chối",
+        _ => s
+    };
+    string StatusColor(string s) => s switch
+    {
+        "Pending" => "#d97706;background:#fef3c7",
+        "Reviewed" => "#2563eb;background:#dbeafe",
+        "Interviewing" => "#7c3aed;background:#ede9fe",
+        "Accepted" => "#059669;background:#dcfce7",
+        "Rejected" => "#dc2626;background:#fee2e2",
+        _ => "#475569;background:#f1f5f9"
+    };
+}
+
+@section Styles {
+    <style>
+        .hr-home { background: var(--bg-light, #f8fafc); min-height: calc(100vh - 180px); padding: 28px 0 56px; }
+        .hr-hero {
+            background: linear-gradient(135deg, #0f172a 0%, #064e3b 55%, #047857 100%);
+            border-radius: 18px; padding: 28px 32px; color: #fff;
+            display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16); margin-bottom: 24px;
+        }
+        .hr-hero-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
+        .hr-co-logo {
+            width: 68px; height: 68px; border-radius: 14px; background: #fff; padding: 6px;
+            flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .hr-co-logo img { width: 100%; height: 100%; object-fit: contain; }
+        .hr-hero h1 { margin: 0 0 6px; font-size: 24px; font-weight: 800; color: #fff !important; }
+        .hr-hero-sub { font-size: 14px; color: rgba(255,255,255,0.88); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .hr-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.16); color: #fff; }
+        .hr-pill.ok { background: rgba(16, 185, 129, 0.25); color: #a7f3d0; }
+        .hr-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+        .hr-btn-main {
+            background: #00b14f; color: #fff; padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 14px;
+            text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(0,177,79,0.35);
+        }
+        .hr-btn-main:hover { background: #009944; color: #fff; }
+        .hr-btn-sub {
+            background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35);
+            padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 14px; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .hr-btn-sub:hover { background: rgba(255,255,255,0.22); color: #fff; }
+
+        .hr-kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .hr-kpi-card {
+            background: var(--bg-white, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 14px; padding: 18px 20px;
+            display: flex; align-items: center; gap: 14px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+        }
+        .hr-kpi-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
+        .hr-kpi-val { font-size: 24px; font-weight: 800; color: var(--text-dark, #0f172a); line-height: 1.1; }
+        .hr-kpi-lbl { font-size: 12.5px; color: var(--text-muted, #64748b); font-weight: 600; margin-top: 3px; }
+
+        .hr-main-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: start; }
+        .hr-panel { background: var(--bg-white, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+        .hr-panel-head { padding: 16px 20px; border-bottom: 1px solid var(--border, #e2e8f0); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .hr-panel-head h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text-dark, #0f172a); display: flex; align-items: center; gap: 8px; }
+        .hr-panel-link { font-size: 13px; font-weight: 600; color: #00b14f; text-decoration: none; white-space: nowrap; }
+
+        .hr-list-item { padding: 14px 20px; border-bottom: 1px solid var(--border, #f1f5f9); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .hr-list-item:last-child { border-bottom: none; }
+        .hr-item-title { font-weight: 700; font-size: 14.5px; color: var(--text-dark, #0f172a); text-decoration: none; display: block; margin-bottom: 3px; }
+        .hr-item-title:hover { color: #00b14f; }
+        .hr-item-meta { font-size: 12.5px; color: var(--text-muted, #64748b); display: flex; flex-wrap: wrap; gap: 10px; }
+        .hr-item-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .hr-chip-btn { padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; text-decoration: none; border: 1px solid var(--border, #cbd5e1); color: var(--text-dark, #334155); background: var(--surface-2, #fff); white-space: nowrap; }
+        .hr-chip-btn:hover { border-color: #00b14f; color: #00b14f; }
+        .hr-chip-btn.primary { background: rgba(0,177,79,0.14); border-color: rgba(0,177,79,0.35); color: #10b981; }
+        .hr-status-pill { padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+
+        .hr-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+        .hr-quick-card {
+            background: var(--bg-white, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 12px; padding: 16px; text-decoration: none;
+            color: var(--text-dark, #0f172a); display: flex; align-items: center; gap: 12px; transition: transform .15s, border-color .15s;
+        }
+        .hr-quick-card:hover { transform: translateY(-2px); border-color: #00b14f; color: var(--text-dark, #0f172a); }
+        .hr-quick-card i { font-size: 20px; color: #00b14f; width: 38px; height: 38px; border-radius: 10px; background: rgba(0,177,79,0.14); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .hr-quick-card strong { display: block; font-size: 13.5px; }
+        .hr-quick-card span { font-size: 12px; color: var(--text-muted, #64748b); }
+
+        @@media (max-width: 992px) {
+            .hr-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .hr-main-grid { grid-template-columns: 1fr; }
+            .hr-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @@media (max-width: 576px) {
+            .hr-hero { padding: 20px; }
+            .hr-kpi-grid, .hr-quick-grid { grid-template-columns: 1fr; }
+            .hr-list-item { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+}
+
+<div class="hr-home">
+    <div class="container">
+        <section class="hr-hero">
+            <div class="hr-hero-left">
+                <div class="hr-co-logo">
+                    <img src="@(string.IsNullOrEmpty(Model.CompanyLogoUrl) ? "/images/default-company.png" : Model.CompanyLogoUrl)"
+                         alt="@Model.CompanyName"
+                         onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                </div>
+                <div style="min-width:0;">
+                    <h1>Xin chào, @Model.EmployerName</h1>
+                    <div class="hr-hero-sub">
+                        <span><i class="fas fa-building"></i> <strong>@Model.CompanyName</strong></span>
+                        @if (Model.IsVerified)
+                        {
+                            <span class="hr-pill ok"><i class="fas fa-check-circle"></i> Đã xác thực</span>
+                        }
+                        else
+                        {
+                            <span class="hr-pill"><i class="fas fa-clock"></i> Chờ xác thực</span>
+                        }
+                        @if (Model.HasPremium)
+                        {
+                            <span class="hr-pill" style="background:rgba(245,158,11,0.28);color:#fde68a;"><i class="fas fa-crown"></i> HR Premium</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="hr-hero-actions">
+                <a asp-controller="Job" asp-action="Create" class="hr-btn-main">
+                    <i class="fas fa-plus-circle"></i> Đăng tin tuyển dụng
+                </a>
+                <a asp-controller="Job" asp-action="Posted" class="hr-btn-sub">
+                    <i class="fas fa-tasks"></i> Bảng quản lý tuyển dụng
+                </a>
+            </div>
+        </section>
+
+        <section class="hr-kpi-grid">
+            <div class="hr-kpi-card">
+                <div class="hr-kpi-icon" style="background:#ecfdf5;color:#059669;"><i class="fas fa-briefcase"></i></div>
+                <div>
+                    <div class="hr-kpi-val">@Model.ActiveJobsCount <span style="font-size:13px;font-weight:600;color:#64748b;">/ @Model.TotalJobsCount</span></div>
+                    <div class="hr-kpi-lbl">Tin đang tuyển</div>
+                </div>
+            </div>
+            <div class="hr-kpi-card">
+                <div class="hr-kpi-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-users"></i></div>
+                <div>
+                    <div class="hr-kpi-val">@Model.TotalApplicationsCount</div>
+                    <div class="hr-kpi-lbl">Tổng hồ sơ ứng tuyển</div>
+                </div>
+            </div>
+            <div class="hr-kpi-card">
+                <div class="hr-kpi-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-hourglass-half"></i></div>
+                <div>
+                    <div class="hr-kpi-val">@Model.PendingApplicationsCount</div>
+                    <div class="hr-kpi-lbl">Hồ sơ chờ duyệt</div>
+                </div>
+            </div>
+            <div class="hr-kpi-card">
+                <div class="hr-kpi-icon" style="background:#f5f3ff;color:#7c3aed;"><i class="fas fa-calendar-check"></i></div>
+                <div>
+                    <div class="hr-kpi-val">@Model.UpcomingInterviewsCount</div>
+                    <div class="hr-kpi-lbl">Lịch phỏng vấn sắp tới</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="hr-main-grid">
+            <section class="hr-panel">
+                <div class="hr-panel-head">
+                    <h2><i class="fas fa-bullhorn" style="color:#00b14f;"></i> Tin tuyển dụng của công ty</h2>
+                    <a asp-controller="Job" asp-action="Posted" class="hr-panel-link">Xem tất cả →</a>
+                </div>
+                @if (Model.ActiveJobs.Any())
+                {
+                    foreach (var job in Model.ActiveJobs)
+                    {
+                        <div class="hr-list-item">
+                            <div style="min-width:0;">
+                                <a asp-controller="Job" asp-action="Manage" asp-route-id="@job.JobId" class="hr-item-title">@job.Title</a>
+                                <div class="hr-item-meta">
+                                    <span><i class="fas fa-map-marker-alt"></i> @job.Location</span>
+                                    <span style="color:#00b14f;font-weight:700;">@job.Salary</span>
+                                    <span><i class="fas fa-user-friends"></i> @job.ApplicantsCount ứng viên</span>
+                                </div>
+                            </div>
+                            <div class="hr-item-actions">
+                                <a asp-controller="Ats" asp-action="Board" asp-route-id="@job.JobId" class="hr-chip-btn primary">ATS Kanban</a>
+                                <a asp-controller="Job" asp-action="Manage" asp-route-id="@job.JobId" class="hr-chip-btn">Quản lý</a>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="padding:36px 20px;text-align:center;color:#64748b;">
+                        <p style="margin:0 0 12px;">Doanh nghiệp chưa có tin tuyển dụng nào.</p>
+                        <a asp-controller="Job" asp-action="Create" class="hr-btn-main">+ Đăng tin đầu tiên</a>
+                    </div>
+                }
+            </section>
+
+            <section class="hr-panel">
+                <div class="hr-panel-head">
+                    <h2><i class="fas fa-user-clock" style="color:#2563eb;"></i> Ứng viên nộp hồ sơ gần đây</h2>
+                    <a asp-controller="Job" asp-action="Posted" class="hr-panel-link">Mở ATS →</a>
+                </div>
+                @if (Model.RecentApplicants.Any())
+                {
+                    foreach (var app in Model.RecentApplicants)
+                    {
+                        <div class="hr-list-item">
+                            <div style="min-width:0;">
+                                <a asp-controller="Ats" asp-action="Board" asp-route-id="@app.JobId" class="hr-item-title">@app.CandidateName</a>
+                                <div class="hr-item-meta">
+                                    <span>@app.JobTitle</span>
+                                    <span>• @app.AppliedAt.ToString("dd/MM HH:mm")</span>
+                                </div>
+                            </div>
+                            <span class="hr-status-pill" style="@StatusColor(app.Status)">@StatusText(app.Status)</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div style="padding:36px 20px;text-align:center;color:#64748b;">
+                        Chưa có ứng viên nào nộp hồ sơ gần đây.
+                    </div>
+                }
+            </section>
+        </div>
+
+        <section class="hr-quick-grid">
+            <a asp-controller="Job" asp-action="Create" class="hr-quick-card">
+                <i class="fas fa-pen-nib"></i>
+                <div><strong>Đăng tin mới</strong><span>Trình soạn thảo RichText chuẩn</span></div>
+            </a>
+            <a asp-controller="Company" asp-action="Profile" class="hr-quick-card">
+                <i class="fas fa-building"></i>
+                <div><strong>Hồ sơ công ty</strong><span>Cập nhật logo, giấy phép, mô tả</span></div>
+            </a>
+            <a asp-controller="Chat" asp-action="Index" class="hr-quick-card">
+                <i class="fas fa-comments"></i>
+                <div><strong>Nhắn tin ứng viên</strong><span>Trao đổi trực tiếp thời gian thực</span></div>
+            </a>
+            <a asp-controller="Premium" asp-action="Index" class="hr-quick-card">
+                <i class="fas fa-crown"></i>
+                <div><strong>Gói HR Premium</strong><span>Mở khóa AI chấm điểm &amp; lọc CV</span></div>
+            </a>
+        </section>
+    </div>
+</div>

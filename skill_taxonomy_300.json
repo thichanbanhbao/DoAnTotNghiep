@@ -1,0 +1,3601 @@
+{
+  "metadata": {
+    "title": "JobMarket Multi-Domain Skill Taxonomy & Ontology (320+ Canonical Skills)",
+    "author": "Võ Tuấn Việt - MSSV: 2224801030324",
+    "total_categories": 10,
+    "total_canonical_skills": 320,
+    "total_aliases": 1144
+  },
+  "categories": {
+    "1. Frontend & Web UI": {
+      "React": [
+        "react",
+        "reactjs",
+        "react.js",
+        "react hooks",
+        "react 18"
+      ],
+      "Vue.js": [
+        "vue",
+        "vuejs",
+        "vue.js",
+        "vue 3",
+        "composition api"
+      ],
+      "Angular": [
+        "angular",
+        "angularjs",
+        "angular 2+",
+        "angular cli"
+      ],
+      "Next.js": [
+        "next.js",
+        "nextjs",
+        "next js",
+        "ssr react"
+      ],
+      "Nuxt.js": [
+        "nuxt",
+        "nuxt.js",
+        "nuxtjs",
+        "nuxt 3"
+      ],
+      "Svelte": [
+        "svelte",
+        "sveltekit"
+      ],
+      "JavaScript": [
+        "javascript",
+        "js",
+        "ecmascript",
+        "es6",
+        "es6+",
+        "vanilla js"
+      ],
+      "TypeScript": [
+        "typescript",
+        "ts"
+      ],
+      "HTML5": [
+        "html",
+        "html5",
+        "semantic html"
+      ],
+      "CSS3": [
+        "css",
+        "css3",
+        "flexbox",
+        "css grid"
+      ],
+      "Sass/SCSS": [
+        "sass",
+        "scss",
+        "less",
+        "stylus"
+      ],
+      "TailwindCSS": [
+        "tailwind",
+        "tailwindcss",
+        "tailwind css"
+      ],
+      "Bootstrap": [
+        "bootstrap",
+        "bootstrap 4",
+        "bootstrap 5"
+      ],
+      "Material UI": [
+        "mui",
+        "material ui",
+        "material-ui"
+      ],
+      "Ant Design": [
+        "antd",
+        "ant design"
+      ],
+      "Chakra UI": [
+        "chakra ui",
+        "chakra-ui",
+        "shadcn",
+        "radix ui"
+      ],
+      "Redux": [
+        "redux",
+        "redux toolkit",
+        "rtk",
+        "redux saga"
+      ],
+      "Zustand": [
+        "zustand",
+        "recoil",
+        "mobx",
+        "pinia",
+        "vuex"
+      ],
+      "RxJS": [
+        "rxjs",
+        "reactive programming",
+        "ngrx"
+      ],
+      "Webpack": [
+        "webpack",
+        "rollup",
+        "parcel"
+      ],
+      "Vite": [
+        "vite",
+        "vitejs",
+        "turbopack"
+      ],
+      "Babel": [
+        "babel",
+        "eslint",
+        "prettier"
+      ],
+      "Apollo GraphQL": [
+        "apollo",
+        "apollo client",
+        "relay"
+      ],
+      "jQuery": [
+        "jquery",
+        "jquery ui"
+      ],
+      "AJAX": [
+        "ajax",
+        "axios",
+        "fetch api"
+      ],
+      "WebSockets": [
+        "websocket",
+        "websockets",
+        "socket.io"
+      ],
+      "WebRTC": [
+        "webrtc",
+        "media streaming"
+      ],
+      "PWA": [
+        "pwa",
+        "progressive web app",
+        "service worker"
+      ],
+      "WebAssembly": [
+        "wasm",
+        "webassembly"
+      ],
+      "Three.js / WebGL": [
+        "three.js",
+        "threejs",
+        "webgl",
+        "d3.js",
+        "chart.js"
+      ],
+      "Storybook": [
+        "storybook",
+        "component library"
+      ],
+      "Micro-Frontends": [
+        "micro-frontend",
+        "micro frontends",
+        "module federation"
+      ],
+      "Responsive Design": [
+        "responsive",
+        "responsive design",
+        "mobile-first",
+        "giao diện đáp ứng"
+      ],
+      "Cross-Browser": [
+        "cross-browser",
+        "đa trình duyệt"
+      ],
+      "Web Accessibility": [
+        "wcag",
+        "accessibility",
+        "a11y",
+        "aria"
+      ]
+    },
+    "2. Backend & Enterprise Frameworks": {
+      "C#": [
+        "c#",
+        "csharp",
+        "c-sharp"
+      ],
+      ".NET Core": [
+        ".net",
+        ".net core",
+        "dotnet",
+        ".net 6",
+        ".net 7",
+        ".net 8",
+        ".net 9"
+      ],
+      "ASP.NET Core MVC": [
+        "asp.net",
+        "asp.net core",
+        "asp.net mvc",
+        "asp.net core mvc",
+        "razor pages"
+      ],
+      "ASP.NET Web API": [
+        "web api",
+        "asp.net web api",
+        "minimal api"
+      ],
+      "Entity Framework Core": [
+        "entity framework",
+        "ef core",
+        "entity framework core",
+        "ef6"
+      ],
+      "LINQ": [
+        "linq",
+        "lambda expressions"
+      ],
+      "Dapper": [
+        "dapper",
+        "ado.net"
+      ],
+      "Blazor": [
+        "blazor",
+        "blazor server",
+        "blazor wasm"
+      ],
+      "WPF / WinForms": [
+        "wpf",
+        "winforms",
+        "windows forms",
+        "xaml"
+      ],
+      "WCF": [
+        "wcf",
+        "windows communication foundation"
+      ],
+      "Java": [
+        "java",
+        "java se",
+        "java ee",
+        "jakarta ee",
+        "jvm",
+        "java 17",
+        "java 21"
+      ],
+      "Spring Boot": [
+        "spring",
+        "spring boot",
+        "spring mvc",
+        "spring framework"
+      ],
+      "Spring Security": [
+        "spring security",
+        "keycloak"
+      ],
+      "Spring Cloud": [
+        "spring cloud",
+        "eureka",
+        "zuul"
+      ],
+      "Hibernate / JPA": [
+        "hibernate",
+        "jpa",
+        "spring data jpa",
+        "mybatis"
+      ],
+      "Maven / Gradle": [
+        "maven",
+        "gradle"
+      ],
+      "Python": [
+        "python",
+        "python 3",
+        "cpython"
+      ],
+      "FastAPI": [
+        "fastapi",
+        "pydantic",
+        "uvicorn"
+      ],
+      "Django": [
+        "django",
+        "django rest framework",
+        "drf"
+      ],
+      "Flask": [
+        "flask",
+        "jinja2"
+      ],
+      "Celery": [
+        "celery",
+        "background task"
+      ],
+      "Node.js": [
+        "node.js",
+        "nodejs",
+        "node js"
+      ],
+      "Express.js": [
+        "express",
+        "expressjs",
+        "express.js"
+      ],
+      "NestJS": [
+        "nestjs",
+        "nest.js",
+        "fastify"
+      ],
+      "PHP": [
+        "php",
+        "php 8"
+      ],
+      "Laravel": [
+        "laravel",
+        "eloquent",
+        "blade"
+      ],
+      "Symfony": [
+        "symfony",
+        "codeigniter",
+        "yii"
+      ],
+      "WordPress": [
+        "wordpress",
+        "woocommerce",
+        "magento"
+      ],
+      "Golang": [
+        "golang",
+        "go lang"
+      ],
+      "Gin / Fiber": [
+        "gin",
+        "fiber",
+        "echo",
+        "gorm"
+      ],
+      "Rust": [
+        "rust",
+        "actix",
+        "tokio"
+      ],
+      "C/C++": [
+        "c++",
+        "cpp",
+        "c/c++",
+        "stl",
+        "qt"
+      ],
+      "Ruby": [
+        "ruby"
+      ],
+      "Ruby on Rails": [
+        "ruby on rails",
+        "rails",
+        "ror"
+      ],
+      "Scala": [
+        "scala",
+        "akka",
+        "play framework"
+      ],
+      "Elixir / Phoenix": [
+        "elixir",
+        "phoenix",
+        "erlang"
+      ],
+      "gRPC": [
+        "grpc",
+        "protobuf",
+        "protocol buffers"
+      ],
+      "SignalR": [
+        "signalr",
+        "realtime communication"
+      ],
+      "RabbitMQ": [
+        "rabbitmq",
+        "amqp",
+        "message queue",
+        "activemq"
+      ],
+      "Apache Kafka": [
+        "kafka",
+        "apache kafka",
+        "event streaming"
+      ]
+    },
+    "3. Database, Big Data & Storage": {
+      "SQL Server": [
+        "sql server",
+        "mssql",
+        "microsoft sql server",
+        "ssms"
+      ],
+      "T-SQL": [
+        "t-sql",
+        "tsql",
+        "transact-sql"
+      ],
+      "MySQL": [
+        "mysql"
+      ],
+      "MariaDB": [
+        "mariadb"
+      ],
+      "PostgreSQL": [
+        "postgresql",
+        "postgres",
+        "psql"
+      ],
+      "PL/pgSQL": [
+        "pl/pgsql",
+        "postgis"
+      ],
+      "Oracle DB": [
+        "oracle",
+        "oracle db",
+        "oracle database"
+      ],
+      "PL/SQL": [
+        "pl/sql",
+        "plsql"
+      ],
+      "SQLite": [
+        "sqlite",
+        "room db"
+      ],
+      "MongoDB": [
+        "mongodb",
+        "mongo",
+        "mongoose"
+      ],
+      "Redis": [
+        "redis",
+        "redis cache",
+        "in-memory cache"
+      ],
+      "Memcached": [
+        "memcached"
+      ],
+      "Elasticsearch": [
+        "elasticsearch",
+        "elastic search",
+        "opensearch"
+      ],
+      "Cassandra": [
+        "cassandra",
+        "apache cassandra",
+        "scylladb"
+      ],
+      "DynamoDB": [
+        "dynamodb",
+        "aws dynamodb"
+      ],
+      "Neo4j": [
+        "neo4j",
+        "graph database"
+      ],
+      "Firebase": [
+        "firebase",
+        "firestore",
+        "realtime database"
+      ],
+      "Supabase": [
+        "supabase"
+      ],
+      "Snowflake": [
+        "snowflake"
+      ],
+      "Google BigQuery": [
+        "bigquery",
+        "google bigquery"
+      ],
+      "Amazon Redshift": [
+        "redshift",
+        "aws redshift"
+      ],
+      "ClickHouse": [
+        "clickhouse"
+      ],
+      "Apache Hive": [
+        "hive",
+        "apache hive",
+        "hadoop",
+        "hdfs"
+      ],
+      "Database Design": [
+        "database design",
+        "erd",
+        "thiết kế cơ sở dữ liệu",
+        "thiết kế csdl"
+      ],
+      "Query Optimization": [
+        "query optimization",
+        "tối ưu truy vấn",
+        "tối ưu sql",
+        "execution plan"
+      ],
+      "Database Indexing": [
+        "indexing",
+        "database index",
+        "clustered index"
+      ],
+      "Stored Procedures": [
+        "stored procedure",
+        "stored procedures",
+        "trigger",
+        "function sql"
+      ],
+      "Data Warehousing": [
+        "data warehouse",
+        "data warehousing",
+        "kho dữ liệu",
+        "olap"
+      ],
+      "Database Replication": [
+        "replication",
+        "sharding",
+        "partitioning"
+      ],
+      "NoSQL": [
+        "nosql",
+        "document db",
+        "key-value store"
+      ]
+    },
+    "4. Cloud, DevOps, Linux & Infrastructure": {
+      "Docker": [
+        "docker",
+        "dockerfile",
+        "containerization"
+      ],
+      "Docker Compose": [
+        "docker-compose",
+        "docker compose",
+        "docker swarm"
+      ],
+      "Kubernetes": [
+        "kubernetes",
+        "k8s",
+        "eks",
+        "aks",
+        "gke"
+      ],
+      "Helm": [
+        "helm",
+        "helm chart",
+        "kustomize"
+      ],
+      "AWS": [
+        "aws",
+        "amazon web services"
+      ],
+      "AWS EC2 / S3": [
+        "ec2",
+        "s3",
+        "aws s3",
+        "vpc",
+        "iam",
+        "cloudfront"
+      ],
+      "AWS Lambda": [
+        "aws lambda",
+        "serverless",
+        "api gateway"
+      ],
+      "Microsoft Azure": [
+        "azure",
+        "microsoft azure",
+        "azure app service",
+        "azure functions"
+      ],
+      "Azure DevOps": [
+        "azure devops",
+        "azure pipelines",
+        "tfs"
+      ],
+      "Google Cloud (GCP)": [
+        "gcp",
+        "google cloud",
+        "google cloud platform",
+        "cloud run"
+      ],
+      "Terraform": [
+        "terraform",
+        "iac",
+        "infrastructure as code"
+      ],
+      "Ansible": [
+        "ansible",
+        "puppet",
+        "chef"
+      ],
+      "CloudFormation": [
+        "cloudformation",
+        "aws cdk"
+      ],
+      "Pulumi": [
+        "pulumi"
+      ],
+      "CI/CD": [
+        "ci/cd",
+        "cicd",
+        "continuous integration",
+        "continuous deployment"
+      ],
+      "Jenkins": [
+        "jenkins",
+        "jenkinsfile"
+      ],
+      "GitHub Actions": [
+        "github actions",
+        "github workflow"
+      ],
+      "GitLab CI": [
+        "gitlab ci",
+        "gitlab-ci"
+      ],
+      "CircleCI": [
+        "circleci",
+        "travis ci",
+        "bitbucket pipelines"
+      ],
+      "ArgoCD": [
+        "argocd",
+        "gitops",
+        "fluxcd"
+      ],
+      "Linux / Ubuntu": [
+        "linux",
+        "ubuntu",
+        "debian"
+      ],
+      "RedHat / CentOS": [
+        "redhat",
+        "rhel",
+        "centos",
+        "rocky linux"
+      ],
+      "Bash / Shell": [
+        "bash",
+        "shell script",
+        "shell scripting",
+        "zsh"
+      ],
+      "PowerShell": [
+        "powershell",
+        "windows server"
+      ],
+      "Nginx": [
+        "nginx",
+        "reverse proxy"
+      ],
+      "Apache HTTP": [
+        "apache",
+        "apache2",
+        "htaccess"
+      ],
+      "IIS": [
+        "iis",
+        "internet information services"
+      ],
+      "HAProxy": [
+        "haproxy",
+        "load balancing",
+        "load balancer",
+        "traefik"
+      ],
+      "Prometheus": [
+        "prometheus",
+        "alertmanager"
+      ],
+      "Grafana": [
+        "grafana",
+        "kibana"
+      ],
+      "ELK Stack": [
+        "elk",
+        "elk stack",
+        "logstash",
+        "filebeat"
+      ],
+      "Datadog": [
+        "datadog",
+        "new relic",
+        "dynatrace",
+        "zabbix"
+      ],
+      "SonarQube": [
+        "sonarqube",
+        "code quality",
+        "static analysis"
+      ],
+      "Git": [
+        "git",
+        "github",
+        "gitlab",
+        "bitbucket",
+        "git flow"
+      ],
+      "VMWare / Virtualization": [
+        "vmware",
+        "esxi",
+        "proxmox",
+        "hyper-v",
+        "kvm"
+      ]
+    },
+    "5. AI, Machine Learning, Data Science & BI": {
+      "Machine Learning": [
+        "machine learning",
+        "ml",
+        "học máy",
+        "supervised learning"
+      ],
+      "Deep Learning": [
+        "deep learning",
+        "dl",
+        "học sâu",
+        "neural network",
+        "cnn",
+        "rnn",
+        "lstm"
+      ],
+      "NLP": [
+        "nlp",
+        "xử lý ngôn ngữ tự nhiên",
+        "natural language processing",
+        "text mining"
+      ],
+      "Computer Vision": [
+        "computer vision",
+        "thị giác máy tính",
+        "image processing",
+        "xử lý ảnh"
+      ],
+      "Generative AI / LLM": [
+        "llm",
+        "large language model",
+        "generative ai",
+        "genai",
+        "gpt",
+        "gemini",
+        "claude"
+      ],
+      "Prompt Engineering": [
+        "prompt engineering",
+        "fine-tuning",
+        "lora"
+      ],
+      "RAG": [
+        "rag",
+        "retrieval-augmented generation",
+        "vector database",
+        "chromadb",
+        "pinecone",
+        "milvus"
+      ],
+      "LangChain": [
+        "langchain",
+        "llamaindex",
+        "ai agent"
+      ],
+      "PyTorch": [
+        "pytorch",
+        "torch"
+      ],
+      "TensorFlow": [
+        "tensorflow",
+        "tf"
+      ],
+      "Keras": [
+        "keras"
+      ],
+      "Scikit-learn": [
+        "scikit-learn",
+        "sklearn",
+        "random forest",
+        "gradient boosting"
+      ],
+      "XGBoost / LightGBM": [
+        "xgboost",
+        "lightgbm",
+        "catboost"
+      ],
+      "OpenCV": [
+        "opencv",
+        "pillow"
+      ],
+      "YOLO": [
+        "yolo",
+        "yolov8",
+        "object detection",
+        "ocr",
+        "tesseract"
+      ],
+      "HuggingFace": [
+        "huggingface",
+        "transformers",
+        "bert",
+        "phobert"
+      ],
+      "Underthesea": [
+        "underthesea",
+        "pyvi",
+        "vncorenlp"
+      ],
+      "Pandas": [
+        "pandas",
+        "dataframe"
+      ],
+      "NumPy": [
+        "numpy"
+      ],
+      "SciPy": [
+        "scipy",
+        "statsmodels"
+      ],
+      "Matplotlib / Seaborn": [
+        "matplotlib",
+        "seaborn",
+        "plotly"
+      ],
+      "Apache Spark": [
+        "spark",
+        "apache spark",
+        "pyspark",
+        "databricks"
+      ],
+      "Apache Airflow": [
+        "airflow",
+        "apache airflow",
+        "dbt",
+        "prefect"
+      ],
+      "Kafka Streams": [
+        "kafka streams",
+        "apache flink"
+      ],
+      "ETL / Data Pipeline": [
+        "etl",
+        "elt",
+        "data pipeline",
+        "ssis",
+        "talend"
+      ],
+      "MLOps": [
+        "mlops",
+        "kubeflow",
+        "dvc",
+        "bentoml"
+      ],
+      "MLflow": [
+        "mlflow",
+        "weights & biases"
+      ],
+      "Feature Engineering": [
+        "feature engineering",
+        "trích xuất đặc trưng",
+        "tf-idf",
+        "word2vec"
+      ],
+      "Statistical Analysis": [
+        "thống kê",
+        "statistical analysis",
+        "hypothesis testing",
+        "regression",
+        "spss",
+        "r language"
+      ],
+      "A/B Testing": [
+        "a/b testing",
+        "ab testing",
+        "experimentation"
+      ],
+      "Power BI": [
+        "power bi",
+        "powerbi",
+        "dax",
+        "power query"
+      ],
+      "Tableau": [
+        "tableau"
+      ],
+      "Looker Studio": [
+        "looker",
+        "looker studio",
+        "google data studio",
+        "metabase"
+      ],
+      "Excel Advanced / VBA": [
+        "excel",
+        "vba",
+        "pivot table",
+        "excel nâng cao"
+      ],
+      "Data Governance": [
+        "data governance",
+        "data quality",
+        "master data"
+      ]
+    },
+    "6. Mobile, Game, Embedded & IoT": {
+      "Flutter": [
+        "flutter",
+        "bloc",
+        "riverpod"
+      ],
+      "Dart": [
+        "dart"
+      ],
+      "React Native": [
+        "react native",
+        "expo"
+      ],
+      "iOS Development": [
+        "ios",
+        "xcode",
+        "cocoapods",
+        "app store"
+      ],
+      "Swift": [
+        "swift"
+      ],
+      "SwiftUI": [
+        "swiftui",
+        "uikit",
+        "combine"
+      ],
+      "Objective-C": [
+        "objective-c",
+        "obj-c"
+      ],
+      "Android Development": [
+        "android",
+        "android sdk",
+        "android studio",
+        "google play"
+      ],
+      "Kotlin": [
+        "kotlin",
+        "coroutines"
+      ],
+      "Jetpack Compose": [
+        "jetpack compose",
+        "mvvm android",
+        "retrofit"
+      ],
+      "Mobile UI/UX": [
+        "mobile ui",
+        "mobile app design",
+        "responsive mobile"
+      ],
+      "Unity 3D": [
+        "unity",
+        "unity 3d",
+        "unity2d"
+      ],
+      "Unreal Engine": [
+        "unreal",
+        "unreal engine",
+        "ue5"
+      ],
+      "Cocos2d": [
+        "cocos2d",
+        "cocos creator",
+        "godot"
+      ],
+      "Embedded Systems": [
+        "embedded",
+        "lập trình nhúng",
+        "embedded c",
+        "vi điều khiển",
+        "firmware"
+      ],
+      "RTOS / FreeRTOS": [
+        "rtos",
+        "freertos",
+        "embedded linux",
+        "yocto"
+      ],
+      "ARM / STM32": [
+        "arm",
+        "stm32",
+        "avr",
+        "pic",
+        "microcontroller"
+      ],
+      "Arduino / ESP32": [
+        "arduino",
+        "esp32",
+        "esp8266",
+        "raspberry pi"
+      ],
+      "IoT Protocols": [
+        "iot",
+        "mqtt",
+        "coap",
+        "modbus",
+        "zigbee",
+        "ble",
+        "uart",
+        "spi",
+        "i2c",
+        "can bus"
+      ],
+      "PCB Design": [
+        "pcb",
+        "altium",
+        "altium designer",
+        "eagle",
+        "kicad",
+        "proteus"
+      ],
+      "PLC / SCADA": [
+        "plc",
+        "scada",
+        "hmi",
+        "siemens plc",
+        "mitsubishi plc",
+        "tự động hóa"
+      ],
+      "FPGA / Verilog": [
+        "fpga",
+        "verilog",
+        "vhdl",
+        "asic"
+      ],
+      "AutoCAD": [
+        "autocad",
+        "cad 2d",
+        "cad 3d",
+        "revit"
+      ],
+      "SolidWorks": [
+        "solidworks",
+        "catia",
+        "inventor",
+        "nx",
+        "cnc"
+      ],
+      "MATLAB": [
+        "matlab",
+        "simulink",
+        "labview"
+      ]
+    },
+    "7. Architecture, Cybersecurity & QA/Testing": {
+      "RESTful API": [
+        "restful api",
+        "rest api",
+        "restful",
+        "openapi",
+        "swagger"
+      ],
+      "GraphQL": [
+        "graphql",
+        "hasura"
+      ],
+      "Microservices": [
+        "microservices",
+        "microservice",
+        "kiến trúc microservice",
+        "distributed systems"
+      ],
+      "Event-Driven": [
+        "event-driven",
+        "event driven",
+        "pub/sub"
+      ],
+      "Clean Architecture": [
+        "clean architecture",
+        "onion architecture",
+        "hexagonal architecture",
+        "3-tier",
+        "kiến trúc 3 tầng"
+      ],
+      "Domain-Driven Design": [
+        "ddd",
+        "domain-driven design",
+        "domain driven design"
+      ],
+      "CQRS": [
+        "cqrs",
+        "event sourcing",
+        "mediatr"
+      ],
+      "OOP": [
+        "oop",
+        "lập trình hướng đối tượng",
+        "object-oriented"
+      ],
+      "SOLID": [
+        "solid",
+        "solid principles",
+        "dependency injection",
+        "di"
+      ],
+      "Design Patterns": [
+        "design pattern",
+        "design patterns",
+        "singleton",
+        "factory pattern",
+        "repository pattern"
+      ],
+      "System Design": [
+        "system design",
+        "thiết kế hệ thống",
+        "high concurrency"
+      ],
+      "High Availability": [
+        "high availability",
+        "scalability",
+        "fault tolerance",
+        "disaster recovery"
+      ],
+      "OAuth2 / JWT": [
+        "oauth2",
+        "oauth",
+        "jwt",
+        "openid connect",
+        "oidc",
+        "sso",
+        "saml"
+      ],
+      "OWASP Top 10": [
+        "owasp",
+        "xss",
+        "csrf",
+        "sql injection",
+        "appsec",
+        "bảo mật web"
+      ],
+      "Penetration Testing": [
+        "pentest",
+        "penetration testing",
+        "kiểm thử xâm nhập",
+        "ethical hacking",
+        "red team"
+      ],
+      "Burp Suite": [
+        "burp suite",
+        "metasploit",
+        "nessus",
+        "nmap",
+        "wireshark",
+        "kali linux"
+      ],
+      "Network Security": [
+        "network security",
+        "firewall",
+        "vpn",
+        "ids/ips",
+        "ccna",
+        "ccnp",
+        "an toàn mạng"
+      ],
+      "Cryptography": [
+        "cryptography",
+        "mã hóa",
+        "ssl/tls",
+        "pki",
+        "aes",
+        "rsa"
+      ],
+      "SOC / SIEM": [
+        "soc",
+        "siem",
+        "splunk",
+        "qradar",
+        "incident response",
+        "blue team"
+      ],
+      "ISO 27001": [
+        "iso 27001",
+        "gdpr",
+        "pci-dss",
+        "compliance"
+      ],
+      "Manual Testing": [
+        "manual test",
+        "manual testing",
+        "kiểm thử thủ công",
+        "test case",
+        "test plan",
+        "blackbox"
+      ],
+      "Automation Testing": [
+        "automation test",
+        "automation testing",
+        "kiểm thử tự động"
+      ],
+      "Selenium": [
+        "selenium",
+        "selenium webdriver"
+      ],
+      "Cypress": [
+        "cypress"
+      ],
+      "Playwright": [
+        "playwright",
+        "puppeteer"
+      ],
+      "Appium": [
+        "appium",
+        "mobile testing",
+        "katalon"
+      ],
+      "Postman / API Test": [
+        "postman",
+        "api testing",
+        "rest assured",
+        "soapui"
+      ],
+      "JMeter / Load Test": [
+        "jmeter",
+        "k6",
+        "gatling",
+        "performance testing",
+        "load testing"
+      ],
+      "Unit Testing": [
+        "unit test",
+        "unit testing",
+        "xunit",
+        "nunit",
+        "junit",
+        "jest",
+        "mocha",
+        "pytest"
+      ],
+      "TDD / BDD": [
+        "tdd",
+        "bdd",
+        "cucumber",
+        "specflow"
+      ]
+    },
+    "8. Digital Marketing, Content & E-Commerce": {
+      "Digital Marketing": [
+        "digital marketing",
+        "tiếp thị số",
+        "online marketing"
+      ],
+      "SEO": [
+        "seo",
+        "on-page seo",
+        "off-page seo",
+        "technical seo",
+        "tối ưu công cụ tìm kiếm"
+      ],
+      "SEM / Google Ads": [
+        "sem",
+        "google ads",
+        "google adwords",
+        "ppc",
+        "gdn"
+      ],
+      "Facebook Ads": [
+        "facebook ads",
+        "meta ads",
+        "quảng cáo facebook",
+        "fb ads"
+      ],
+      "TikTok Ads": [
+        "tiktok ads",
+        "tiktok shop",
+        "quảng cáo tiktok"
+      ],
+      "Content Marketing": [
+        "content marketing",
+        "content creator",
+        "sáng tạo nội dung",
+        "content strategy"
+      ],
+      "Copywriting": [
+        "copywriting",
+        "copywriter",
+        "viết bài chuẩn seo",
+        "storytelling"
+      ],
+      "Social Media": [
+        "social media",
+        "quản trị fanpage",
+        "community management",
+        "zalo oa"
+      ],
+      "Email Marketing": [
+        "email marketing",
+        "drip campaign"
+      ],
+      "Inbound Marketing": [
+        "inbound marketing",
+        "lead nurturing",
+        "marketing funnel"
+      ],
+      "Performance Marketing": [
+        "performance marketing",
+        "roas",
+        "cpa",
+        "cpc",
+        "cpl",
+        "conversion rate",
+        "cro"
+      ],
+      "Affiliate Marketing": [
+        "affiliate",
+        "affiliate marketing"
+      ],
+      "Influencer / KOL": [
+        "kol",
+        "koc",
+        "influencer marketing",
+        "booking kol"
+      ],
+      "Brand Management": [
+        "brand management",
+        "quản trị thương hiệu",
+        "branding",
+        "trade marketing"
+      ],
+      "Public Relations (PR)": [
+        "pr",
+        "public relations",
+        "quan hệ công chúng",
+        "media relations",
+        "thông cáo báo chí"
+      ],
+      "Market Research": [
+        "market research",
+        "nghiên cứu thị trường",
+        "consumer insight",
+        "competitor analysis"
+      ],
+      "Google Analytics (GA4)": [
+        "google analytics",
+        "ga4",
+        "web analytics"
+      ],
+      "Google Search Console": [
+        "search console",
+        "gsc"
+      ],
+      "Google Tag Manager": [
+        "gtm",
+        "google tag manager",
+        "facebook pixel"
+      ],
+      "SEMrush / Ahrefs": [
+        "ahrefs",
+        "semrush",
+        "keyword research",
+        "moz"
+      ],
+      "HubSpot Marketing": [
+        "hubspot",
+        "marketo",
+        "marketing automation"
+      ],
+      "Mailchimp": [
+        "mailchimp",
+        "klaviyo",
+        "sendgrid"
+      ],
+      "E-Commerce (Shopee/Lazada)": [
+        "shopee",
+        "lazada",
+        "tiki",
+        "sàn thương mại điện tử",
+        "e-commerce",
+        "ecommerce"
+      ],
+      "Livestream Operations": [
+        "livestream",
+        "vận hành livestream",
+        "host livestream"
+      ],
+      "Video Editing": [
+        "video editing",
+        "premiere",
+        "adobe premiere",
+        "after effects",
+        "capcut",
+        "dựng phim"
+      ],
+      "Adobe Photoshop": [
+        "photoshop",
+        "pts",
+        "adobe photoshop",
+        "lightroom"
+      ],
+      "Adobe Illustrator": [
+        "illustrator",
+        "ai design",
+        "adobe illustrator",
+        "indesign",
+        "coreldraw"
+      ],
+      "Canva Design": [
+        "canva",
+        "thiết kế ấn phẩm"
+      ],
+      "Event Planning": [
+        "tổ chức sự kiện",
+        "event planning",
+        "event management",
+        "activation"
+      ],
+      "Growth Hacking": [
+        "growth hacking",
+        "user acquisition",
+        "retention"
+      ]
+    },
+    "9. Sales, Business Development, Finance & Accounting": {
+      "B2B Sales": [
+        "b2b sales",
+        "kinh doanh b2b",
+        "bán hàng doanh nghiệp",
+        "corporate sales"
+      ],
+      "B2C Sales": [
+        "b2c sales",
+        "bán lẻ",
+        "retail sales",
+        "showroom sales"
+      ],
+      "Business Development": [
+        "business development",
+        "phát triển kinh doanh",
+        "phát triển thị trường",
+        "bd"
+      ],
+      "Key Account Management": [
+        "key account",
+        "kam",
+        "account manager",
+        "quản lý khách hàng trọng điểm"
+      ],
+      "Telesales": [
+        "telesales",
+        "telemarketing",
+        "cold calling",
+        "tư vấn qua điện thoại"
+      ],
+      "Lead Generation": [
+        "lead generation",
+        "tìm kiếm khách hàng",
+        "prospecting"
+      ],
+      "CRM (Salesforce/HubSpot)": [
+        "crm",
+        "salesforce",
+        "zoho crm",
+        "pipedrive",
+        "quản trị quan hệ khách hàng"
+      ],
+      "Negotiation & Closing": [
+        "đàm phán",
+        "negotiation",
+        "chốt sale",
+        "closing deal",
+        "thương lượng"
+      ],
+      "Solution Selling": [
+        "solution selling",
+        "tư vấn giải pháp",
+        "presales",
+        "pitching"
+      ],
+      "Customer Success / CSKH": [
+        "cskh",
+        "chăm sóc khách hàng",
+        "customer service",
+        "customer success",
+        "helpdesk"
+      ],
+      "Real Estate Sales": [
+        "bất động sản",
+        "kinh doanh bất động sản",
+        "môi giới bđs"
+      ],
+      "Import-Export / Logistics": [
+        "xuất nhập khẩu",
+        "logistics",
+        "customs",
+        "hải quan",
+        "forwarder",
+        "incoterms"
+      ],
+      "Supply Chain": [
+        "supply chain",
+        "chuỗi cung ứng",
+        "quản lý kho",
+        "inventory management",
+        "wms"
+      ],
+      "Procurement / Mua hàng": [
+        "mua hàng",
+        "procurement",
+        "purchasing",
+        "sourcing",
+        "quản lý nhà cung cấp"
+      ],
+      "Financial Analysis": [
+        "phân tích tài chính",
+        "financial analysis",
+        "CFA",
+        "đầu tư tài chính"
+      ],
+      "Corporate Finance": [
+        "tài chính doanh nghiệp",
+        "corporate finance",
+        "quản trị dòng tiền",
+        "cash flow"
+      ],
+      "General Accounting": [
+        "kế toán tổng hợp",
+        "general accountant",
+        "hạch toán",
+        "báo cáo tài chính"
+      ],
+      "Tax Accounting": [
+        "kế toán thuế",
+        "quyết toán thuế",
+        "thuế gtgt",
+        "thuế tndn",
+        "thuế tncn",
+        "tax"
+      ],
+      "Cost Accounting": [
+        "kế toán giá thành",
+        "cost accounting",
+        "kế toán kho",
+        "kế toán công nợ",
+        "kế toán thanh toán"
+      ],
+      "Auditing": [
+        "kiểm toán",
+        "auditing",
+        "internal audit",
+        "kiểm soát nội bộ",
+        "ACCA",
+        "CPA"
+      ],
+      "VAS (Kế toán VN)": [
+        "vas",
+        "chuẩn mực kế toán việt nam",
+        "thông tư 200",
+        "thông tư 133"
+      ],
+      "IFRS": [
+        "ifrs",
+        "chuẩn mực kế toán quốc tế"
+      ],
+      "Financial Modeling": [
+        "financial modeling",
+        "valuation",
+        "định giá",
+        "m&a"
+      ],
+      "Budgeting & Forecasting": [
+        "lập ngân sách",
+        "budgeting",
+        "forecasting",
+        "dự báo tài chính"
+      ],
+      "Risk Management": [
+        "quản trị rủi ro",
+        "risk management",
+        "thẩm định tín dụng"
+      ],
+      "SAP ERP": [
+        "sap",
+        "sap erp",
+        "sap fico",
+        "oracle erp"
+      ],
+      "MISA / Fast": [
+        "misa",
+        "misa amis",
+        "phần mềm fast",
+        "bravo"
+      ],
+      "Odoo ERP": [
+        "odoo",
+        "erp",
+        "netsuite"
+      ],
+      "Banking Operations": [
+        "nghiệp vụ ngân hàng",
+        "tín dụng",
+        "thanh toán quốc tế",
+        "l/c"
+      ],
+      "E-Invoice / BHXH": [
+        "hóa đơn điện tử",
+        "e-invoice",
+        "bhxh điện tử",
+        "kê khai thuế htkk"
+      ]
+    },
+    "10. HR, Product/BA, Project Management, Design & Soft Skills": {
+      "Talent Acquisition": [
+        "tuyển dụng",
+        "talent acquisition",
+        "recruiter",
+        "headhunter",
+        "sourcing ứng viên"
+      ],
+      "IT Recruitment": [
+        "tuyển dụng it",
+        "it recruiter",
+        "tech recruitment"
+      ],
+      "C&B (Lương thưởng)": [
+        "c&b",
+        "chấm công tính lương",
+        "compensation and benefits",
+        "chế độ phúc lợi"
+      ],
+      "HRBP": [
+        "hrbp",
+        "hr business partner",
+        "quản trị nhân sự"
+      ],
+      "Labor Law": [
+        "luật lao động",
+        "labor law",
+        "hợp đồng lao động",
+        "quan hệ lao động"
+      ],
+      "Training & Development": [
+        "đào tạo",
+        "l&d",
+        "learning and development",
+        "onboarding",
+        "coaching"
+      ],
+      "Employer Branding": [
+        "employer branding",
+        "thương hiệu tuyển dụng",
+        "văn hóa doanh nghiệp"
+      ],
+      "KPI / OKR Appraisal": [
+        "kpi",
+        "okr",
+        "đánh giá năng lực",
+        "khung năng lực",
+        "performance review"
+      ],
+      "ATS Management": [
+        "ats",
+        "applicant tracking system",
+        "hệ thống quản lý tuyển dụng"
+      ],
+      "Business Analysis (BA)": [
+        "business analyst",
+        "ba",
+        "phân tích nghiệp vụ",
+        "srs",
+        "brd",
+        "user story"
+      ],
+      "Requirement Gathering": [
+        "khảo sát yêu cầu",
+        "requirement gathering",
+        "elicitation",
+        "use case"
+      ],
+      "UML / BPMN": [
+        "uml",
+        "bpmn",
+        "sequence diagram",
+        "activity diagram",
+        "draw.io",
+        "visio"
+      ],
+      "Wireframing & Prototyping": [
+        "wireframe",
+        "prototype",
+        "prototyping",
+        "mockup",
+        "axure",
+        "balsamiq"
+      ],
+      "Figma": [
+        "figma",
+        "auto layout"
+      ],
+      "Adobe XD": [
+        "adobe xd",
+        "sketch",
+        "invision"
+      ],
+      "UI/UX Design": [
+        "ui/ux",
+        "ux/ui",
+        "thiết kế giao diện",
+        "trải nghiệm người dùng",
+        "interaction design"
+      ],
+      "User Research": [
+        "user research",
+        "usability testing",
+        "persona",
+        "customer journey"
+      ],
+      "Design System": [
+        "design system",
+        "style guide",
+        "atomic design"
+      ],
+      "Product Management": [
+        "product manager",
+        "product owner",
+        "po",
+        "pm",
+        "product roadmap",
+        "prd"
+      ],
+      "Agile / Scrum": [
+        "agile",
+        "scrum",
+        "scrum master",
+        "sprint planning"
+      ],
+      "Kanban": [
+        "kanban",
+        "lean"
+      ],
+      "Project Management": [
+        "quản lý dự án",
+        "project manager",
+        "pmp",
+        "prince2",
+        "wbs",
+        "gantt chart"
+      ],
+      "Jira / Confluence": [
+        "jira",
+        "confluence",
+        "trello",
+        "asana",
+        "notion"
+      ],
+      "Problem Solving": [
+        "giải quyết vấn đề",
+        "problem solving",
+        "analytical thinking"
+      ],
+      "Critical Thinking": [
+        "tư duy phản biện",
+        "critical thinking",
+        "tư duy logic"
+      ],
+      "Teamwork": [
+        "làm việc nhóm",
+        "teamwork",
+        "collaboration",
+        "phối hợp liên phòng ban"
+      ],
+      "Leadership": [
+        "lãnh đạo",
+        "leadership",
+        "quản lý đội nhóm",
+        "team management",
+        "mentoring"
+      ],
+      "Communication & Pitching": [
+        "giao tiếp",
+        "thuyết trình",
+        "presentation",
+        "public speaking"
+      ],
+      "English (TOEIC/IELTS)": [
+        "tiếng anh",
+        "english",
+        "toeic",
+        "ielts",
+        "giao tiếp tiếng anh"
+      ],
+      "Japanese / Korean / Chinese": [
+        "tiếng nhật",
+        "jlpt",
+        "n1",
+        "n2",
+        "n3",
+        "tiếng hàn",
+        "topik",
+        "tiếng trung",
+        "hsk"
+      ]
+    }
+  },
+  "skills": {
+    "React": [
+      "react",
+      "reactjs",
+      "react.js",
+      "react hooks",
+      "react 18"
+    ],
+    "Vue.js": [
+      "vue",
+      "vuejs",
+      "vue.js",
+      "vue 3",
+      "composition api"
+    ],
+    "Angular": [
+      "angular",
+      "angularjs",
+      "angular 2+",
+      "angular cli"
+    ],
+    "Next.js": [
+      "next.js",
+      "nextjs",
+      "next js",
+      "ssr react"
+    ],
+    "Nuxt.js": [
+      "nuxt",
+      "nuxt.js",
+      "nuxtjs",
+      "nuxt 3"
+    ],
+    "Svelte": [
+      "svelte",
+      "sveltekit"
+    ],
+    "JavaScript": [
+      "javascript",
+      "js",
+      "ecmascript",
+      "es6",
+      "es6+",
+      "vanilla js"
+    ],
+    "TypeScript": [
+      "typescript",
+      "ts"
+    ],
+    "HTML5": [
+      "html",
+      "html5",
+      "semantic html"
+    ],
+    "CSS3": [
+      "css",
+      "css3",
+      "flexbox",
+      "css grid"
+    ],
+    "Sass/SCSS": [
+      "sass",
+      "scss",
+      "less",
+      "stylus"
+    ],
+    "TailwindCSS": [
+      "tailwind",
+      "tailwindcss",
+      "tailwind css"
+    ],
+    "Bootstrap": [
+      "bootstrap",
+      "bootstrap 4",
+      "bootstrap 5"
+    ],
+    "Material UI": [
+      "mui",
+      "material ui",
+      "material-ui"
+    ],
+    "Ant Design": [
+      "antd",
+      "ant design"
+    ],
+    "Chakra UI": [
+      "chakra ui",
+      "chakra-ui",
+      "shadcn",
+      "radix ui"
+    ],
+    "Redux": [
+      "redux",
+      "redux toolkit",
+      "rtk",
+      "redux saga"
+    ],
+    "Zustand": [
+      "zustand",
+      "recoil",
+      "mobx",
+      "pinia",
+      "vuex"
+    ],
+    "RxJS": [
+      "rxjs",
+      "reactive programming",
+      "ngrx"
+    ],
+    "Webpack": [
+      "webpack",
+      "rollup",
+      "parcel"
+    ],
+    "Vite": [
+      "vite",
+      "vitejs",
+      "turbopack"
+    ],
+    "Babel": [
+      "babel",
+      "eslint",
+      "prettier"
+    ],
+    "Apollo GraphQL": [
+      "apollo",
+      "apollo client",
+      "relay"
+    ],
+    "jQuery": [
+      "jquery",
+      "jquery ui"
+    ],
+    "AJAX": [
+      "ajax",
+      "axios",
+      "fetch api"
+    ],
+    "WebSockets": [
+      "websocket",
+      "websockets",
+      "socket.io"
+    ],
+    "WebRTC": [
+      "webrtc",
+      "media streaming"
+    ],
+    "PWA": [
+      "pwa",
+      "progressive web app",
+      "service worker"
+    ],
+    "WebAssembly": [
+      "wasm",
+      "webassembly"
+    ],
+    "Three.js / WebGL": [
+      "three.js",
+      "threejs",
+      "webgl",
+      "d3.js",
+      "chart.js"
+    ],
+    "Storybook": [
+      "storybook",
+      "component library"
+    ],
+    "Micro-Frontends": [
+      "micro-frontend",
+      "micro frontends",
+      "module federation"
+    ],
+    "Responsive Design": [
+      "responsive",
+      "responsive design",
+      "mobile-first",
+      "giao diện đáp ứng"
+    ],
+    "Cross-Browser": [
+      "cross-browser",
+      "đa trình duyệt"
+    ],
+    "Web Accessibility": [
+      "wcag",
+      "accessibility",
+      "a11y",
+      "aria"
+    ],
+    "C#": [
+      "c#",
+      "csharp",
+      "c-sharp"
+    ],
+    ".NET Core": [
+      ".net",
+      ".net core",
+      "dotnet",
+      ".net 6",
+      ".net 7",
+      ".net 8",
+      ".net 9"
+    ],
+    "ASP.NET Core MVC": [
+      "asp.net",
+      "asp.net core",
+      "asp.net mvc",
+      "asp.net core mvc",
+      "razor pages"
+    ],
+    "ASP.NET Web API": [
+      "web api",
+      "asp.net web api",
+      "minimal api"
+    ],
+    "Entity Framework Core": [
+      "entity framework",
+      "ef core",
+      "entity framework core",
+      "ef6"
+    ],
+    "LINQ": [
+      "linq",
+      "lambda expressions"
+    ],
+    "Dapper": [
+      "dapper",
+      "ado.net"
+    ],
+    "Blazor": [
+      "blazor",
+      "blazor server",
+      "blazor wasm"
+    ],
+    "WPF / WinForms": [
+      "wpf",
+      "winforms",
+      "windows forms",
+      "xaml"
+    ],
+    "WCF": [
+      "wcf",
+      "windows communication foundation"
+    ],
+    "Java": [
+      "java",
+      "java se",
+      "java ee",
+      "jakarta ee",
+      "jvm",
+      "java 17",
+      "java 21"
+    ],
+    "Spring Boot": [
+      "spring",
+      "spring boot",
+      "spring mvc",
+      "spring framework"
+    ],
+    "Spring Security": [
+      "spring security",
+      "keycloak"
+    ],
+    "Spring Cloud": [
+      "spring cloud",
+      "eureka",
+      "zuul"
+    ],
+    "Hibernate / JPA": [
+      "hibernate",
+      "jpa",
+      "spring data jpa",
+      "mybatis"
+    ],
+    "Maven / Gradle": [
+      "maven",
+      "gradle"
+    ],
+    "Python": [
+      "python",
+      "python 3",
+      "cpython"
+    ],
+    "FastAPI": [
+      "fastapi",
+      "pydantic",
+      "uvicorn"
+    ],
+    "Django": [
+      "django",
+      "django rest framework",
+      "drf"
+    ],
+    "Flask": [
+      "flask",
+      "jinja2"
+    ],
+    "Celery": [
+      "celery",
+      "background task"
+    ],
+    "Node.js": [
+      "node.js",
+      "nodejs",
+      "node js"
+    ],
+    "Express.js": [
+      "express",
+      "expressjs",
+      "express.js"
+    ],
+    "NestJS": [
+      "nestjs",
+      "nest.js",
+      "fastify"
+    ],
+    "PHP": [
+      "php",
+      "php 8"
+    ],
+    "Laravel": [
+      "laravel",
+      "eloquent",
+      "blade"
+    ],
+    "Symfony": [
+      "symfony",
+      "codeigniter",
+      "yii"
+    ],
+    "WordPress": [
+      "wordpress",
+      "woocommerce",
+      "magento"
+    ],
+    "Golang": [
+      "golang",
+      "go lang"
+    ],
+    "Gin / Fiber": [
+      "gin",
+      "fiber",
+      "echo",
+      "gorm"
+    ],
+    "Rust": [
+      "rust",
+      "actix",
+      "tokio"
+    ],
+    "C/C++": [
+      "c++",
+      "cpp",
+      "c/c++",
+      "stl",
+      "qt"
+    ],
+    "Ruby": [
+      "ruby"
+    ],
+    "Ruby on Rails": [
+      "ruby on rails",
+      "rails",
+      "ror"
+    ],
+    "Scala": [
+      "scala",
+      "akka",
+      "play framework"
+    ],
+    "Elixir / Phoenix": [
+      "elixir",
+      "phoenix",
+      "erlang"
+    ],
+    "gRPC": [
+      "grpc",
+      "protobuf",
+      "protocol buffers"
+    ],
+    "SignalR": [
+      "signalr",
+      "realtime communication"
+    ],
+    "RabbitMQ": [
+      "rabbitmq",
+      "amqp",
+      "message queue",
+      "activemq"
+    ],
+    "Apache Kafka": [
+      "kafka",
+      "apache kafka",
+      "event streaming"
+    ],
+    "SQL Server": [
+      "sql server",
+      "mssql",
+      "microsoft sql server",
+      "ssms"
+    ],
+    "T-SQL": [
+      "t-sql",
+      "tsql",
+      "transact-sql"
+    ],
+    "MySQL": [
+      "mysql"
+    ],
+    "MariaDB": [
+      "mariadb"
+    ],
+    "PostgreSQL": [
+      "postgresql",
+      "postgres",
+      "psql"
+    ],
+    "PL/pgSQL": [
+      "pl/pgsql",
+      "postgis"
+    ],
+    "Oracle DB": [
+      "oracle",
+      "oracle db",
+      "oracle database"
+    ],
+    "PL/SQL": [
+      "pl/sql",
+      "plsql"
+    ],
+    "SQLite": [
+      "sqlite",
+      "room db"
+    ],
+    "MongoDB": [
+      "mongodb",
+      "mongo",
+      "mongoose"
+    ],
+    "Redis": [
+      "redis",
+      "redis cache",
+      "in-memory cache"
+    ],
+    "Memcached": [
+      "memcached"
+    ],
+    "Elasticsearch": [
+      "elasticsearch",
+      "elastic search",
+      "opensearch"
+    ],
+    "Cassandra": [
+      "cassandra",
+      "apache cassandra",
+      "scylladb"
+    ],
+    "DynamoDB": [
+      "dynamodb",
+      "aws dynamodb"
+    ],
+    "Neo4j": [
+      "neo4j",
+      "graph database"
+    ],
+    "Firebase": [
+      "firebase",
+      "firestore",
+      "realtime database"
+    ],
+    "Supabase": [
+      "supabase"
+    ],
+    "Snowflake": [
+      "snowflake"
+    ],
+    "Google BigQuery": [
+      "bigquery",
+      "google bigquery"
+    ],
+    "Amazon Redshift": [
+      "redshift",
+      "aws redshift"
+    ],
+    "ClickHouse": [
+      "clickhouse"
+    ],
+    "Apache Hive": [
+      "hive",
+      "apache hive",
+      "hadoop",
+      "hdfs"
+    ],
+    "Database Design": [
+      "database design",
+      "erd",
+      "thiết kế cơ sở dữ liệu",
+      "thiết kế csdl"
+    ],
+    "Query Optimization": [
+      "query optimization",
+      "tối ưu truy vấn",
+      "tối ưu sql",
+      "execution plan"
+    ],
+    "Database Indexing": [
+      "indexing",
+      "database index",
+      "clustered index"
+    ],
+    "Stored Procedures": [
+      "stored procedure",
+      "stored procedures",
+      "trigger",
+      "function sql"
+    ],
+    "Data Warehousing": [
+      "data warehouse",
+      "data warehousing",
+      "kho dữ liệu",
+      "olap"
+    ],
+    "Database Replication": [
+      "replication",
+      "sharding",
+      "partitioning"
+    ],
+    "NoSQL": [
+      "nosql",
+      "document db",
+      "key-value store"
+    ],
+    "Docker": [
+      "docker",
+      "dockerfile",
+      "containerization"
+    ],
+    "Docker Compose": [
+      "docker-compose",
+      "docker compose",
+      "docker swarm"
+    ],
+    "Kubernetes": [
+      "kubernetes",
+      "k8s",
+      "eks",
+      "aks",
+      "gke"
+    ],
+    "Helm": [
+      "helm",
+      "helm chart",
+      "kustomize"
+    ],
+    "AWS": [
+      "aws",
+      "amazon web services"
+    ],
+    "AWS EC2 / S3": [
+      "ec2",
+      "s3",
+      "aws s3",
+      "vpc",
+      "iam",
+      "cloudfront"
+    ],
+    "AWS Lambda": [
+      "aws lambda",
+      "serverless",
+      "api gateway"
+    ],
+    "Microsoft Azure": [
+      "azure",
+      "microsoft azure",
+      "azure app service",
+      "azure functions"
+    ],
+    "Azure DevOps": [
+      "azure devops",
+      "azure pipelines",
+      "tfs"
+    ],
+    "Google Cloud (GCP)": [
+      "gcp",
+      "google cloud",
+      "google cloud platform",
+      "cloud run"
+    ],
+    "Terraform": [
+      "terraform",
+      "iac",
+      "infrastructure as code"
+    ],
+    "Ansible": [
+      "ansible",
+      "puppet",
+      "chef"
+    ],
+    "CloudFormation": [
+      "cloudformation",
+      "aws cdk"
+    ],
+    "Pulumi": [
+      "pulumi"
+    ],
+    "CI/CD": [
+      "ci/cd",
+      "cicd",
+      "continuous integration",
+      "continuous deployment"
+    ],
+    "Jenkins": [
+      "jenkins",
+      "jenkinsfile"
+    ],
+    "GitHub Actions": [
+      "github actions",
+      "github workflow"
+    ],
+    "GitLab CI": [
+      "gitlab ci",
+      "gitlab-ci"
+    ],
+    "CircleCI": [
+      "circleci",
+      "travis ci",
+      "bitbucket pipelines"
+    ],
+    "ArgoCD": [
+      "argocd",
+      "gitops",
+      "fluxcd"
+    ],
+    "Linux / Ubuntu": [
+      "linux",
+      "ubuntu",
+      "debian"
+    ],
+    "RedHat / CentOS": [
+      "redhat",
+      "rhel",
+      "centos",
+      "rocky linux"
+    ],
+    "Bash / Shell": [
+      "bash",
+      "shell script",
+      "shell scripting",
+      "zsh"
+    ],
+    "PowerShell": [
+      "powershell",
+      "windows server"
+    ],
+    "Nginx": [
+      "nginx",
+      "reverse proxy"
+    ],
+    "Apache HTTP": [
+      "apache",
+      "apache2",
+      "htaccess"
+    ],
+    "IIS": [
+      "iis",
+      "internet information services"
+    ],
+    "HAProxy": [
+      "haproxy",
+      "load balancing",
+      "load balancer",
+      "traefik"
+    ],
+    "Prometheus": [
+      "prometheus",
+      "alertmanager"
+    ],
+    "Grafana": [
+      "grafana",
+      "kibana"
+    ],
+    "ELK Stack": [
+      "elk",
+      "elk stack",
+      "logstash",
+      "filebeat"
+    ],
+    "Datadog": [
+      "datadog",
+      "new relic",
+      "dynatrace",
+      "zabbix"
+    ],
+    "SonarQube": [
+      "sonarqube",
+      "code quality",
+      "static analysis"
+    ],
+    "Git": [
+      "git",
+      "github",
+      "gitlab",
+      "bitbucket",
+      "git flow"
+    ],
+    "VMWare / Virtualization": [
+      "vmware",
+      "esxi",
+      "proxmox",
+      "hyper-v",
+      "kvm"
+    ],
+    "Machine Learning": [
+      "machine learning",
+      "ml",
+      "học máy",
+      "supervised learning"
+    ],
+    "Deep Learning": [
+      "deep learning",
+      "dl",
+      "học sâu",
+      "neural network",
+      "cnn",
+      "rnn",
+      "lstm"
+    ],
+    "NLP": [
+      "nlp",
+      "xử lý ngôn ngữ tự nhiên",
+      "natural language processing",
+      "text mining"
+    ],
+    "Computer Vision": [
+      "computer vision",
+      "thị giác máy tính",
+      "image processing",
+      "xử lý ảnh"
+    ],
+    "Generative AI / LLM": [
+      "llm",
+      "large language model",
+      "generative ai",
+      "genai",
+      "gpt",
+      "gemini",
+      "claude"
+    ],
+    "Prompt Engineering": [
+      "prompt engineering",
+      "fine-tuning",
+      "lora"
+    ],
+    "RAG": [
+      "rag",
+      "retrieval-augmented generation",
+      "vector database",
+      "chromadb",
+      "pinecone",
+      "milvus"
+    ],
+    "LangChain": [
+      "langchain",
+      "llamaindex",
+      "ai agent"
+    ],
+    "PyTorch": [
+      "pytorch",
+      "torch"
+    ],
+    "TensorFlow": [
+      "tensorflow",
+      "tf"
+    ],
+    "Keras": [
+      "keras"
+    ],
+    "Scikit-learn": [
+      "scikit-learn",
+      "sklearn",
+      "random forest",
+      "gradient boosting"
+    ],
+    "XGBoost / LightGBM": [
+      "xgboost",
+      "lightgbm",
+      "catboost"
+    ],
+    "OpenCV": [
+      "opencv",
+      "pillow"
+    ],
+    "YOLO": [
+      "yolo",
+      "yolov8",
+      "object detection",
+      "ocr",
+      "tesseract"
+    ],
+    "HuggingFace": [
+      "huggingface",
+      "transformers",
+      "bert",
+      "phobert"
+    ],
+    "Underthesea": [
+      "underthesea",
+      "pyvi",
+      "vncorenlp"
+    ],
+    "Pandas": [
+      "pandas",
+      "dataframe"
+    ],
+    "NumPy": [
+      "numpy"
+    ],
+    "SciPy": [
+      "scipy",
+      "statsmodels"
+    ],
+    "Matplotlib / Seaborn": [
+      "matplotlib",
+      "seaborn",
+      "plotly"
+    ],
+    "Apache Spark": [
+      "spark",
+      "apache spark",
+      "pyspark",
+      "databricks"
+    ],
+    "Apache Airflow": [
+      "airflow",
+      "apache airflow",
+      "dbt",
+      "prefect"
+    ],
+    "Kafka Streams": [
+      "kafka streams",
+      "apache flink"
+    ],
+    "ETL / Data Pipeline": [
+      "etl",
+      "elt",
+      "data pipeline",
+      "ssis",
+      "talend"
+    ],
+    "MLOps": [
+      "mlops",
+      "kubeflow",
+      "dvc",
+      "bentoml"
+    ],
+    "MLflow": [
+      "mlflow",
+      "weights & biases"
+    ],
+    "Feature Engineering": [
+      "feature engineering",
+      "trích xuất đặc trưng",
+      "tf-idf",
+      "word2vec"
+    ],
+    "Statistical Analysis": [
+      "thống kê",
+      "statistical analysis",
+      "hypothesis testing",
+      "regression",
+      "spss",
+      "r language"
+    ],
+    "A/B Testing": [
+      "a/b testing",
+      "ab testing",
+      "experimentation"
+    ],
+    "Power BI": [
+      "power bi",
+      "powerbi",
+      "dax",
+      "power query"
+    ],
+    "Tableau": [
+      "tableau"
+    ],
+    "Looker Studio": [
+      "looker",
+      "looker studio",
+      "google data studio",
+      "metabase"
+    ],
+    "Excel Advanced / VBA": [
+      "excel",
+      "vba",
+      "pivot table",
+      "excel nâng cao"
+    ],
+    "Data Governance": [
+      "data governance",
+      "data quality",
+      "master data"
+    ],
+    "Flutter": [
+      "flutter",
+      "bloc",
+      "riverpod"
+    ],
+    "Dart": [
+      "dart"
+    ],
+    "React Native": [
+      "react native",
+      "expo"
+    ],
+    "iOS Development": [
+      "ios",
+      "xcode",
+      "cocoapods",
+      "app store"
+    ],
+    "Swift": [
+      "swift"
+    ],
+    "SwiftUI": [
+      "swiftui",
+      "uikit",
+      "combine"
+    ],
+    "Objective-C": [
+      "objective-c",
+      "obj-c"
+    ],
+    "Android Development": [
+      "android",
+      "android sdk",
+      "android studio",
+      "google play"
+    ],
+    "Kotlin": [
+      "kotlin",
+      "coroutines"
+    ],
+    "Jetpack Compose": [
+      "jetpack compose",
+      "mvvm android",
+      "retrofit"
+    ],
+    "Mobile UI/UX": [
+      "mobile ui",
+      "mobile app design",
+      "responsive mobile"
+    ],
+    "Unity 3D": [
+      "unity",
+      "unity 3d",
+      "unity2d"
+    ],
+    "Unreal Engine": [
+      "unreal",
+      "unreal engine",
+      "ue5"
+    ],
+    "Cocos2d": [
+      "cocos2d",
+      "cocos creator",
+      "godot"
+    ],
+    "Embedded Systems": [
+      "embedded",
+      "lập trình nhúng",
+      "embedded c",
+      "vi điều khiển",
+      "firmware"
+    ],
+    "RTOS / FreeRTOS": [
+      "rtos",
+      "freertos",
+      "embedded linux",
+      "yocto"
+    ],
+    "ARM / STM32": [
+      "arm",
+      "stm32",
+      "avr",
+      "pic",
+      "microcontroller"
+    ],
+    "Arduino / ESP32": [
+      "arduino",
+      "esp32",
+      "esp8266",
+      "raspberry pi"
+    ],
+    "IoT Protocols": [
+      "iot",
+      "mqtt",
+      "coap",
+      "modbus",
+      "zigbee",
+      "ble",
+      "uart",
+      "spi",
+      "i2c",
+      "can bus"
+    ],
+    "PCB Design": [
+      "pcb",
+      "altium",
+      "altium designer",
+      "eagle",
+      "kicad",
+      "proteus"
+    ],
+    "PLC / SCADA": [
+      "plc",
+      "scada",
+      "hmi",
+      "siemens plc",
+      "mitsubishi plc",
+      "tự động hóa"
+    ],
+    "FPGA / Verilog": [
+      "fpga",
+      "verilog",
+      "vhdl",
+      "asic"
+    ],
+    "AutoCAD": [
+      "autocad",
+      "cad 2d",
+      "cad 3d",
+      "revit"
+    ],
+    "SolidWorks": [
+      "solidworks",
+      "catia",
+      "inventor",
+      "nx",
+      "cnc"
+    ],
+    "MATLAB": [
+      "matlab",
+      "simulink",
+      "labview"
+    ],
+    "RESTful API": [
+      "restful api",
+      "rest api",
+      "restful",
+      "openapi",
+      "swagger"
+    ],
+    "GraphQL": [
+      "graphql",
+      "hasura"
+    ],
+    "Microservices": [
+      "microservices",
+      "microservice",
+      "kiến trúc microservice",
+      "distributed systems"
+    ],
+    "Event-Driven": [
+      "event-driven",
+      "event driven",
+      "pub/sub"
+    ],
+    "Clean Architecture": [
+      "clean architecture",
+      "onion architecture",
+      "hexagonal architecture",
+      "3-tier",
+      "kiến trúc 3 tầng"
+    ],
+    "Domain-Driven Design": [
+      "ddd",
+      "domain-driven design",
+      "domain driven design"
+    ],
+    "CQRS": [
+      "cqrs",
+      "event sourcing",
+      "mediatr"
+    ],
+    "OOP": [
+      "oop",
+      "lập trình hướng đối tượng",
+      "object-oriented"
+    ],
+    "SOLID": [
+      "solid",
+      "solid principles",
+      "dependency injection",
+      "di"
+    ],
+    "Design Patterns": [
+      "design pattern",
+      "design patterns",
+      "singleton",
+      "factory pattern",
+      "repository pattern"
+    ],
+    "System Design": [
+      "system design",
+      "thiết kế hệ thống",
+      "high concurrency"
+    ],
+    "High Availability": [
+      "high availability",
+      "scalability",
+      "fault tolerance",
+      "disaster recovery"
+    ],
+    "OAuth2 / JWT": [
+      "oauth2",
+      "oauth",
+      "jwt",
+      "openid connect",
+      "oidc",
+      "sso",
+      "saml"
+    ],
+    "OWASP Top 10": [
+      "owasp",
+      "xss",
+      "csrf",
+      "sql injection",
+      "appsec",
+      "bảo mật web"
+    ],
+    "Penetration Testing": [
+      "pentest",
+      "penetration testing",
+      "kiểm thử xâm nhập",
+      "ethical hacking",
+      "red team"
+    ],
+    "Burp Suite": [
+      "burp suite",
+      "metasploit",
+      "nessus",
+      "nmap",
+      "wireshark",
+      "kali linux"
+    ],
+    "Network Security": [
+      "network security",
+      "firewall",
+      "vpn",
+      "ids/ips",
+      "ccna",
+      "ccnp",
+      "an toàn mạng"
+    ],
+    "Cryptography": [
+      "cryptography",
+      "mã hóa",
+      "ssl/tls",
+      "pki",
+      "aes",
+      "rsa"
+    ],
+    "SOC / SIEM": [
+      "soc",
+      "siem",
+      "splunk",
+      "qradar",
+      "incident response",
+      "blue team"
+    ],
+    "ISO 27001": [
+      "iso 27001",
+      "gdpr",
+      "pci-dss",
+      "compliance"
+    ],
+    "Manual Testing": [
+      "manual test",
+      "manual testing",
+      "kiểm thử thủ công",
+      "test case",
+      "test plan",
+      "blackbox"
+    ],
+    "Automation Testing": [
+      "automation test",
+      "automation testing",
+      "kiểm thử tự động"
+    ],
+    "Selenium": [
+      "selenium",
+      "selenium webdriver"
+    ],
+    "Cypress": [
+      "cypress"
+    ],
+    "Playwright": [
+      "playwright",
+      "puppeteer"
+    ],
+    "Appium": [
+      "appium",
+      "mobile testing",
+      "katalon"
+    ],
+    "Postman / API Test": [
+      "postman",
+      "api testing",
+      "rest assured",
+      "soapui"
+    ],
+    "JMeter / Load Test": [
+      "jmeter",
+      "k6",
+      "gatling",
+      "performance testing",
+      "load testing"
+    ],
+    "Unit Testing": [
+      "unit test",
+      "unit testing",
+      "xunit",
+      "nunit",
+      "junit",
+      "jest",
+      "mocha",
+      "pytest"
+    ],
+    "TDD / BDD": [
+      "tdd",
+      "bdd",
+      "cucumber",
+      "specflow"
+    ],
+    "Digital Marketing": [
+      "digital marketing",
+      "tiếp thị số",
+      "online marketing"
+    ],
+    "SEO": [
+      "seo",
+      "on-page seo",
+      "off-page seo",
+      "technical seo",
+      "tối ưu công cụ tìm kiếm"
+    ],
+    "SEM / Google Ads": [
+      "sem",
+      "google ads",
+      "google adwords",
+      "ppc",
+      "gdn"
+    ],
+    "Facebook Ads": [
+      "facebook ads",
+      "meta ads",
+      "quảng cáo facebook",
+      "fb ads"
+    ],
+    "TikTok Ads": [
+      "tiktok ads",
+      "tiktok shop",
+      "quảng cáo tiktok"
+    ],
+    "Content Marketing": [
+      "content marketing",
+      "content creator",
+      "sáng tạo nội dung",
+      "content strategy"
+    ],
+    "Copywriting": [
+      "copywriting",
+      "copywriter",
+      "viết bài chuẩn seo",
+      "storytelling"
+    ],
+    "Social Media": [
+      "social media",
+      "quản trị fanpage",
+      "community management",
+      "zalo oa"
+    ],
+    "Email Marketing": [
+      "email marketing",
+      "drip campaign"
+    ],
+    "Inbound Marketing": [
+      "inbound marketing",
+      "lead nurturing",
+      "marketing funnel"
+    ],
+    "Performance Marketing": [
+      "performance marketing",
+      "roas",
+      "cpa",
+      "cpc",
+      "cpl",
+      "conversion rate",
+      "cro"
+    ],
+    "Affiliate Marketing": [
+      "affiliate",
+      "affiliate marketing"
+    ],
+    "Influencer / KOL": [
+      "kol",
+      "koc",
+      "influencer marketing",
+      "booking kol"
+    ],
+    "Brand Management": [
+      "brand management",
+      "quản trị thương hiệu",
+      "branding",
+      "trade marketing"
+    ],
+    "Public Relations (PR)": [
+      "pr",
+      "public relations",
+      "quan hệ công chúng",
+      "media relations",
+      "thông cáo báo chí"
+    ],
+    "Market Research": [
+      "market research",
+      "nghiên cứu thị trường",
+      "consumer insight",
+      "competitor analysis"
+    ],
+    "Google Analytics (GA4)": [
+      "google analytics",
+      "ga4",
+      "web analytics"
+    ],
+    "Google Search Console": [
+      "search console",
+      "gsc"
+    ],
+    "Google Tag Manager": [
+      "gtm",
+      "google tag manager",
+      "facebook pixel"
+    ],
+    "SEMrush / Ahrefs": [
+      "ahrefs",
+      "semrush",
+      "keyword research",
+      "moz"
+    ],
+    "HubSpot Marketing": [
+      "hubspot",
+      "marketo",
+      "marketing automation"
+    ],
+    "Mailchimp": [
+      "mailchimp",
+      "klaviyo",
+      "sendgrid"
+    ],
+    "E-Commerce (Shopee/Lazada)": [
+      "shopee",
+      "lazada",
+      "tiki",
+      "sàn thương mại điện tử",
+      "e-commerce",
+      "ecommerce"
+    ],
+    "Livestream Operations": [
+      "livestream",
+      "vận hành livestream",
+      "host livestream"
+    ],
+    "Video Editing": [
+      "video editing",
+      "premiere",
+      "adobe premiere",
+      "after effects",
+      "capcut",
+      "dựng phim"
+    ],
+    "Adobe Photoshop": [
+      "photoshop",
+      "pts",
+      "adobe photoshop",
+      "lightroom"
+    ],
+    "Adobe Illustrator": [
+      "illustrator",
+      "ai design",
+      "adobe illustrator",
+      "indesign",
+      "coreldraw"
+    ],
+    "Canva Design": [
+      "canva",
+      "thiết kế ấn phẩm"
+    ],
+    "Event Planning": [
+      "tổ chức sự kiện",
+      "event planning",
+      "event management",
+      "activation"
+    ],
+    "Growth Hacking": [
+      "growth hacking",
+      "user acquisition",
+      "retention"
+    ],
+    "B2B Sales": [
+      "b2b sales",
+      "kinh doanh b2b",
+      "bán hàng doanh nghiệp",
+      "corporate sales"
+    ],
+    "B2C Sales": [
+      "b2c sales",
+      "bán lẻ",
+      "retail sales",
+      "showroom sales"
+    ],
+    "Business Development": [
+      "business development",
+      "phát triển kinh doanh",
+      "phát triển thị trường",
+      "bd"
+    ],
+    "Key Account Management": [
+      "key account",
+      "kam",
+      "account manager",
+      "quản lý khách hàng trọng điểm"
+    ],
+    "Telesales": [
+      "telesales",
+      "telemarketing",
+      "cold calling",
+      "tư vấn qua điện thoại"
+    ],
+    "Lead Generation": [
+      "lead generation",
+      "tìm kiếm khách hàng",
+      "prospecting"
+    ],
+    "CRM (Salesforce/HubSpot)": [
+      "crm",
+      "salesforce",
+      "zoho crm",
+      "pipedrive",
+      "quản trị quan hệ khách hàng"
+    ],
+    "Negotiation & Closing": [
+      "đàm phán",
+      "negotiation",
+      "chốt sale",
+      "closing deal",
+      "thương lượng"
+    ],
+    "Solution Selling": [
+      "solution selling",
+      "tư vấn giải pháp",
+      "presales",
+      "pitching"
+    ],
+    "Customer Success / CSKH": [
+      "cskh",
+      "chăm sóc khách hàng",
+      "customer service",
+      "customer success",
+      "helpdesk"
+    ],
+    "Real Estate Sales": [
+      "bất động sản",
+      "kinh doanh bất động sản",
+      "môi giới bđs"
+    ],
+    "Import-Export / Logistics": [
+      "xuất nhập khẩu",
+      "logistics",
+      "customs",
+      "hải quan",
+      "forwarder",
+      "incoterms"
+    ],
+    "Supply Chain": [
+      "supply chain",
+      "chuỗi cung ứng",
+      "quản lý kho",
+      "inventory management",
+      "wms"
+    ],
+    "Procurement / Mua hàng": [
+      "mua hàng",
+      "procurement",
+      "purchasing",
+      "sourcing",
+      "quản lý nhà cung cấp"
+    ],
+    "Financial Analysis": [
+      "phân tích tài chính",
+      "financial analysis",
+      "CFA",
+      "đầu tư tài chính"
+    ],
+    "Corporate Finance": [
+      "tài chính doanh nghiệp",
+      "corporate finance",
+      "quản trị dòng tiền",
+      "cash flow"
+    ],
+    "General Accounting": [
+      "kế toán tổng hợp",
+      "general accountant",
+      "hạch toán",
+      "báo cáo tài chính"
+    ],
+    "Tax Accounting": [
+      "kế toán thuế",
+      "quyết toán thuế",
+      "thuế gtgt",
+      "thuế tndn",
+      "thuế tncn",
+      "tax"
+    ],
+    "Cost Accounting": [
+      "kế toán giá thành",
+      "cost accounting",
+      "kế toán kho",
+      "kế toán công nợ",
+      "kế toán thanh toán"
+    ],
+    "Auditing": [
+      "kiểm toán",
+      "auditing",
+      "internal audit",
+      "kiểm soát nội bộ",
+      "ACCA",
+      "CPA"
+    ],
+    "VAS (Kế toán VN)": [
+      "vas",
+      "chuẩn mực kế toán việt nam",
+      "thông tư 200",
+      "thông tư 133"
+    ],
+    "IFRS": [
+      "ifrs",
+      "chuẩn mực kế toán quốc tế"
+    ],
+    "Financial Modeling": [
+      "financial modeling",
+      "valuation",
+      "định giá",
+      "m&a"
+    ],
+    "Budgeting & Forecasting": [
+      "lập ngân sách",
+      "budgeting",
+      "forecasting",
+      "dự báo tài chính"
+    ],
+    "Risk Management": [
+      "quản trị rủi ro",
+      "risk management",
+      "thẩm định tín dụng"
+    ],
+    "SAP ERP": [
+      "sap",
+      "sap erp",
+      "sap fico",
+      "oracle erp"
+    ],
+    "MISA / Fast": [
+      "misa",
+      "misa amis",
+      "phần mềm fast",
+      "bravo"
+    ],
+    "Odoo ERP": [
+      "odoo",
+      "erp",
+      "netsuite"
+    ],
+    "Banking Operations": [
+      "nghiệp vụ ngân hàng",
+      "tín dụng",
+      "thanh toán quốc tế",
+      "l/c"
+    ],
+    "E-Invoice / BHXH": [
+      "hóa đơn điện tử",
+      "e-invoice",
+      "bhxh điện tử",
+      "kê khai thuế htkk"
+    ],
+    "Talent Acquisition": [
+      "tuyển dụng",
+      "talent acquisition",
+      "recruiter",
+      "headhunter",
+      "sourcing ứng viên"
+    ],
+    "IT Recruitment": [
+      "tuyển dụng it",
+      "it recruiter",
+      "tech recruitment"
+    ],
+    "C&B (Lương thưởng)": [
+      "c&b",
+      "chấm công tính lương",
+      "compensation and benefits",
+      "chế độ phúc lợi"
+    ],
+    "HRBP": [
+      "hrbp",
+      "hr business partner",
+      "quản trị nhân sự"
+    ],
+    "Labor Law": [
+      "luật lao động",
+      "labor law",
+      "hợp đồng lao động",
+      "quan hệ lao động"
+    ],
+    "Training & Development": [
+      "đào tạo",
+      "l&d",
+      "learning and development",
+      "onboarding",
+      "coaching"
+    ],
+    "Employer Branding": [
+      "employer branding",
+      "thương hiệu tuyển dụng",
+      "văn hóa doanh nghiệp"
+    ],
+    "KPI / OKR Appraisal": [
+      "kpi",
+      "okr",
+      "đánh giá năng lực",
+      "khung năng lực",
+      "performance review"
+    ],
+    "ATS Management": [
+      "ats",
+      "applicant tracking system",
+      "hệ thống quản lý tuyển dụng"
+    ],
+    "Business Analysis (BA)": [
+      "business analyst",
+      "ba",
+      "phân tích nghiệp vụ",
+      "srs",
+      "brd",
+      "user story"
+    ],
+    "Requirement Gathering": [
+      "khảo sát yêu cầu",
+      "requirement gathering",
+      "elicitation",
+      "use case"
+    ],
+    "UML / BPMN": [
+      "uml",
+      "bpmn",
+      "sequence diagram",
+      "activity diagram",
+      "draw.io",
+      "visio"
+    ],
+    "Wireframing & Prototyping": [
+      "wireframe",
+      "prototype",
+      "prototyping",
+      "mockup",
+      "axure",
+      "balsamiq"
+    ],
+    "Figma": [
+      "figma",
+      "auto layout"
+    ],
+    "Adobe XD": [
+      "adobe xd",
+      "sketch",
+      "invision"
+    ],
+    "UI/UX Design": [
+      "ui/ux",
+      "ux/ui",
+      "thiết kế giao diện",
+      "trải nghiệm người dùng",
+      "interaction design"
+    ],
+    "User Research": [
+      "user research",
+      "usability testing",
+      "persona",
+      "customer journey"
+    ],
+    "Design System": [
+      "design system",
+      "style guide",
+      "atomic design"
+    ],
+    "Product Management": [
+      "product manager",
+      "product owner",
+      "po",
+      "pm",
+      "product roadmap",
+      "prd"
+    ],
+    "Agile / Scrum": [
+      "agile",
+      "scrum",
+      "scrum master",
+      "sprint planning"
+    ],
+    "Kanban": [
+      "kanban",
+      "lean"
+    ],
+    "Project Management": [
+      "quản lý dự án",
+      "project manager",
+      "pmp",
+      "prince2",
+      "wbs",
+      "gantt chart"
+    ],
+    "Jira / Confluence": [
+      "jira",
+      "confluence",
+      "trello",
+      "asana",
+      "notion"
+    ],
+    "Problem Solving": [
+      "giải quyết vấn đề",
+      "problem solving",
+      "analytical thinking"
+    ],
+    "Critical Thinking": [
+      "tư duy phản biện",
+      "critical thinking",
+      "tư duy logic"
+    ],
+    "Teamwork": [
+      "làm việc nhóm",
+      "teamwork",
+      "collaboration",
+      "phối hợp liên phòng ban"
+    ],
+    "Leadership": [
+      "lãnh đạo",
+      "leadership",
+      "quản lý đội nhóm",
+      "team management",
+      "mentoring"
+    ],
+    "Communication & Pitching": [
+      "giao tiếp",
+      "thuyết trình",
+      "presentation",
+      "public speaking"
+    ],
+    "English (TOEIC/IELTS)": [
+      "tiếng anh",
+      "english",
+      "toeic",
+      "ielts",
+      "giao tiếp tiếng anh"
+    ],
+    "Japanese / Korean / Chinese": [
+      "tiếng nhật",
+      "jlpt",
+      "n1",
+      "n2",
+      "n3",
+      "tiếng hàn",
+      "topik",
+      "tiếng trung",
+      "hsk"
+    ]
+  }
+}

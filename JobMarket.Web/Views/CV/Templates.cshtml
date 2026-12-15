@@ -1,0 +1,375 @@
+@model JobMarket.Models.ViewModels.CVTemplateListViewModel
+@{
+    ViewData["Title"] = "Mẫu CV xin việc chuyên nghiệp & đa dạng - Job Market";
+    var categories = ViewBag.Categories as List<string> ?? new List<string>();
+    var selectedLang = ViewBag.SelectedLang as string ?? "ALL";
+    var selectedSort = ViewBag.SelectedSort as string ?? "popular";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/cv-templates.css" asp-append-version="true" />
+}
+
+<div class="cv-templates-page">
+    <div class="container cv-container">
+        <div class="cv-header">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:16px;">
+                <div>
+                    <h1 class="cv-title">Thư viện Mẫu CV Xin Việc Đa Phong Cách</h1>
+                    <p class="cv-subtitle">8 kiến trúc bố cục chuyên biệt (ATS, Sidebar 2 cột, Executive, Tech Timeline, Luxury, Geometric, Minimalist, Corporate) tùy biến toàn diện màu sắc, font chữ và mục nội dung.</p>
+                </div>
+                <a asp-controller="CV" asp-action="Create" class="btn btn-primary-round" style="padding:10px 22px; font-weight:600;">
+                    <i class="fas fa-magic"></i> Tự thiết kế CV ngay
+                </a>
+            </div>
+
+            <div class="cv-tabs">
+                @foreach (var cat in categories)
+                {
+                    <a href="?category=@Uri.EscapeDataString(cat)&lang=@selectedLang&sort=@selectedSort" class="cv-tab-item @(Model.SelectedCategory == cat ? "active" : "")">@cat</a>
+                }
+            </div>
+
+            <form method="get" id="cvFilterForm" class="cv-filters">
+                <input type="hidden" name="category" value="@Model.SelectedCategory" />
+                <div class="filter-left" style="display:flex; gap:12px; align-items:center;">
+                    <select name="lang" class="cv-select" onchange="document.getElementById('cvFilterForm').submit()">
+                        <option value="ALL" selected="@(selectedLang == "ALL")">Tất cả ngôn ngữ</option>
+                        <option value="VN" selected="@(selectedLang == "VN")">Tiếng Việt (VN)</option>
+                        <option value="EN" selected="@(selectedLang == "EN")">Tiếng Anh (EN)</option>
+                        <option value="JP" selected="@(selectedLang == "JP")">Tiếng Nhật (JP)</option>
+                        <option value="KR" selected="@(selectedLang == "KR")">Tiếng Hàn (KR)</option>
+                    </select>
+                </div>
+                <div class="filter-right">
+                    <span>Sắp xếp theo:</span>
+                    <select name="sort" class="cv-select" onchange="document.getElementById('cvFilterForm').submit()">
+                        <option value="popular" selected="@(selectedSort == "popular")">Được dùng nhiều nhất</option>
+                        <option value="newest" selected="@(selectedSort == "newest")">Mẫu mới cập nhật</option>
+                    </select>
+                </div>
+            </form>
+        </div>
+
+        <div class="cv-grid">
+            @foreach (var template in Model.Templates)
+            {
+                var defaultColor = template.Colors.FirstOrDefault() ?? "#00b14f";
+                <div class="cv-card" data-id="@template.Id" data-color="@defaultColor" style="--card-accent: @defaultColor;">
+                    <div class="cv-image-wrapper">
+                        <div class="cv-mini-art tpl-art-@template.Id">
+                            @if (template.Id == 1)
+                            {
+                                <div class="art-t1-head">
+                                    <div class="art-avatar"></div>
+                                    <div class="art-head-lines">
+                                        <div class="art-name">NGUYỄN VĂN A</div>
+                                        <div class="art-role">FULLSTACK DEVELOPER</div>
+                                        <div class="art-meta-grid"><span></span><span></span><span></span><span></span></div>
+                                    </div>
+                                </div>
+                                <div class="art-sec-title">MỤC TIÊU NGHỀ NGHIỆP</div>
+                                <div class="art-line w100"></div><div class="art-line w80"></div>
+                                <div class="art-sec-title">KINH NGHIỆM LÀM VIỆC</div>
+                                <div class="art-row"><span class="art-date"></span><div class="art-col"><div class="art-line w90"></div><div class="art-line w70"></div></div></div>
+                                <div class="art-row"><span class="art-date"></span><div class="art-col"><div class="art-line w85"></div><div class="art-line w65"></div></div></div>
+                                <div class="art-sec-title">HỌC VẤN &amp; KỸ NĂNG</div>
+                                <div class="art-tags"><span>ReactJS</span><span>.NET Core</span><span>SQL</span><span>Docker</span></div>
+                            }
+                            else if (template.Id == 2)
+                            {
+                                <div class="art-t2-wrap">
+                                    <div class="art-t2-side">
+                                        <div class="art-avatar circle"></div>
+                                        <div class="art-name light">TRẦN MINH ANH</div>
+                                        <div class="art-role light">MARKETING LEAD</div>
+                                        <div class="art-side-sec">LIÊN HỆ</div>
+                                        <div class="art-line light w90"></div><div class="art-line light w80"></div>
+                                        <div class="art-side-sec">KỸ NĂNG</div>
+                                        <div class="art-bar"><span style="width:90%"></span></div>
+                                        <div class="art-bar"><span style="width:80%"></span></div>
+                                        <div class="art-bar"><span style="width:85%"></span></div>
+                                    </div>
+                                    <div class="art-t2-main">
+                                        <div class="art-sec-title">GIỚI THIỆU</div>
+                                        <div class="art-line w100"></div><div class="art-line w85"></div>
+                                        <div class="art-sec-title">KINH NGHIỆM</div>
+                                        <div class="art-line bold w75"></div><div class="art-line w95"></div><div class="art-line w80"></div>
+                                        <div class="art-line bold w70" style="margin-top:6px;"></div><div class="art-line w90"></div>
+                                        <div class="art-sec-title">HỌC VẤN</div>
+                                        <div class="art-line bold w80"></div><div class="art-line w65"></div>
+                                    </div>
+                                </div>
+                            }
+                            else if (template.Id == 3)
+                            {
+                                <div class="art-t3-top-bar"></div>
+                                <div class="art-t3-head">
+                                    <div class="art-name center">LÊ QUANG DŨNG</div>
+                                    <div class="art-role center">BUSINESS DEVELOPMENT MANAGER</div>
+                                    <div class="art-pill-contact"><span>0912.345.678</span> • <span>dung.lq@company.vn</span> • <span>Hà Nội</span></div>
+                                </div>
+                                <div class="art-sec-title center-line"><span>MỤC TIÊU SỰ NGHIỆP</span></div>
+                                <div class="art-line w95"></div><div class="art-line w85"></div>
+                                <div class="art-sec-title center-line"><span>LỊCH SỬ CÔNG TÁC</span></div>
+                                <div class="art-row"><span class="art-date"></span><div class="art-col"><div class="art-line bold w85"></div><div class="art-line w95"></div></div></div>
+                                <div class="art-row"><span class="art-date"></span><div class="art-col"><div class="art-line bold w80"></div><div class="art-line w90"></div></div></div>
+                                <div class="art-sec-title center-line"><span>TRÌNH ĐỘ HỌC VẤN</span></div>
+                                <div class="art-line bold w70"></div><div class="art-line w90"></div>
+                            }
+                            else if (template.Id == 4)
+                            {
+                                <div class="art-t4-banner">
+                                    <div class="art-avatar rounded"></div>
+                                    <div>
+                                        <div class="art-name light">PHẠM HOÀNG NAM</div>
+                                        <div class="art-role light">SENIOR AI / BACKEND ENGINEER</div>
+                                    </div>
+                                </div>
+                                <div class="art-t4-cols">
+                                    <div class="art-t4-left">
+                                        <div class="art-sec-title">KINH NGHIỆM &amp; DỰ ÁN</div>
+                                        <div class="art-timeline-item"><div class="art-line bold w85"></div><div class="art-line w95"></div></div>
+                                        <div class="art-timeline-item"><div class="art-line bold w80"></div><div class="art-line w90"></div></div>
+                                        <div class="art-timeline-item"><div class="art-line bold w75"></div><div class="art-line w85"></div></div>
+                                    </div>
+                                    <div class="art-t4-right">
+                                        <div class="art-sec-title">TECH STACK</div>
+                                        <div class="art-tags"><span>C#/.NET</span><span>Python</span><span>AWS</span><span>Redis</span></div>
+                                        <div class="art-sec-title" style="margin-top:8px;">CHỨNG CHỈ</div>
+                                        <div class="art-line w90"></div><div class="art-line w75"></div>
+                                    </div>
+                                </div>
+                            }
+                            else if (template.Id == 5)
+                            {
+                                <div class="art-t5-header">
+                                    <div>
+                                        <div class="art-name light">ĐỖ THANH HẰNG</div>
+                                        <div class="art-role gold">CHIEF FINANCIAL OFFICER</div>
+                                        <div class="art-line light w80" style="margin-top:4px;"></div>
+                                    </div>
+                                    <div class="art-avatar gold-ring"></div>
+                                </div>
+                                <div class="art-t5-body">
+                                    <div class="art-t5-main">
+                                        <div class="art-sec-title">KINH NGHIỆM LÃNH ĐẠO</div>
+                                        <div class="art-line bold w90"></div><div class="art-line w100"></div><div class="art-line w80"></div>
+                                        <div class="art-line bold w85" style="margin-top:6px;"></div><div class="art-line w95"></div>
+                                        <div class="art-sec-title">HỌC VẤN &amp; BẰNG CẤP</div>
+                                        <div class="art-line bold w80"></div><div class="art-line w70"></div>
+                                    </div>
+                                    <div class="art-t5-side">
+                                        <div class="art-sec-title">NĂNG LỰC</div>
+                                        <div class="art-line w90"></div><div class="art-line w85"></div><div class="art-line w80"></div>
+                                        <div class="art-sec-title" style="margin-top:8px;">GIẢI THƯỞNG</div>
+                                        <div class="art-line w95"></div><div class="art-line w75"></div>
+                                    </div>
+                                </div>
+                            }
+                            else if (template.Id == 6)
+                            {
+                                <div class="art-t6-stripe"></div>
+                                <div class="art-t6-content">
+                                    <div class="art-t6-head">
+                                        <div class="art-avatar square"></div>
+                                        <div>
+                                            <div class="art-name">VŨ ĐỨC THẮNG</div>
+                                            <span class="art-badge-role">SALES DIRECTOR</span>
+                                        </div>
+                                    </div>
+                                    <div class="art-pill-sec">MỤC TIÊU KINH DOANH</div>
+                                    <div class="art-line w95"></div><div class="art-line w80"></div>
+                                    <div class="art-pill-sec">THÀNH TÍCH &amp; KINH NGHIỆM</div>
+                                    <div class="art-line bold w85"></div><div class="art-line w100"></div>
+                                    <div class="art-line bold w80" style="margin-top:5px;"></div><div class="art-line w90"></div>
+                                    <div class="art-pill-sec">KỸ NĂNG CHỐT DEAL</div>
+                                    <div class="art-tags"><span>B2B Sales</span><span>Đàm phán</span><span>CRM</span></div>
+                                </div>
+                            }
+                            else if (template.Id == 7)
+                            {
+                                <div class="art-t7-head">
+                                    <div class="art-name minimal">Hoàng Ngọc Lan</div>
+                                    <div class="art-role minimal">UI/UX Product Designer</div>
+                                </div>
+                                <div class="art-t7-sec">Kinh nghiệm làm việc</div>
+                                <div class="art-row"><span class="art-date"></span><div class="art-col"><div class="art-line bold w85"></div><div class="art-line w95"></div></div></div>
+                                <div class="art-row"><span class="art-date"></span><div class="art-col"><div class="art-line bold w75"></div><div class="art-line w90"></div></div></div>
+                                <div class="art-t7-sec">Dự án tiêu biểu</div>
+                                <div class="art-line bold w80"></div><div class="art-line w90"></div>
+                                <div class="art-t7-sec">Công cụ &amp; Kỹ năng</div>
+                                <div class="art-tags minimal"><span>Figma</span><span>Design System</span><span>Prototyping</span></div>
+                            }
+                            else
+                            {
+                                <div class="art-t8-box">
+                                    <div class="art-t8-head">
+                                        <div class="art-t8-title">SƠ YẾU LÝ LỊCH / CURRICULUM VITAE</div>
+                                        <div class="art-t8-grid">
+                                            <div class="art-t8-info">
+                                                <div class="art-name" style="font-size:11px;">BÙI QUỐC KHÁNH</div>
+                                                <div class="art-role">KỸ SƯ CƠ ĐIỆN TỬ / R&amp;D</div>
+                                                <div class="art-line w90" style="margin-top:4px;"></div>
+                                                <div class="art-line w80"></div>
+                                            </div>
+                                            <div class="art-avatar portrait"></div>
+                                        </div>
+                                    </div>
+                                    <div class="art-t8-table">
+                                        <div class="art-t8-th">QUÁ TRÌNH ĐÀO TẠO &amp; LÀM VIỆC</div>
+                                        <div class="art-t8-tr"><span>2020-2024</span><div class="art-line w80"></div></div>
+                                        <div class="art-t8-tr"><span>2024-2026</span><div class="art-line w85"></div></div>
+                                        <div class="art-t8-th">CHỨNG CHỈ &amp; NGOẠI NGỮ</div>
+                                        <div class="art-t8-tr"><span>JLPT N2</span><div class="art-line w75"></div></div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="cv-lang-badges">
+                            @foreach (var lang in template.Languages)
+                            {
+                                <span class="lang-badge">@lang</span>
+                            }
+                        </div>
+
+                        <div class="cv-overlay">
+                            <button type="button" class="btn btn-use-cv" onclick="openPreview(@template.Id)">
+                                <i class="fas fa-eye"></i> Xem &amp; Dùng mẫu này
+                            </button>
+                            <a href="/CV/Create?templateId=@template.Id&color=@Uri.EscapeDataString(defaultColor)" class="btn btn-direct-cv">
+                                <i class="fas fa-pen-nib"></i> Tạo ngay
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="cv-info">
+                        <div class="cv-info-top">
+                            <div class="cv-colors">
+                                @for (int i = 0; i < template.Colors.Count; i++)
+                                {
+                                    var color = template.Colors[i];
+                                    <span class="color-dot @(i == 0 ? "active" : "")" style="background-color: @color;" title="Đổi màu @color" onclick="changeCardColor(@template.Id, '@color', this)"></span>
+                                }
+                            </div>
+                            <span class="cv-uses-badge"><i class="fas fa-fire text-warning"></i> @(template.UsesCount.ToString("N0")) lượt dùng</span>
+                        </div>
+
+                        <h3 class="cv-card-title" style="font-size:18px; margin:6px 0;">@template.Name</h3>
+
+                        <div class="cv-tags">
+                            @foreach (var tag in template.Tags)
+                            {
+                                <span class="cv-tag">@tag</span>
+                            }
+                        </div>
+
+                        <div class="cv-mobile-actions">
+                            <button type="button" class="btn btn-use-cv" onclick="openPreview(@template.Id)">
+                                <i class="fas fa-eye"></i> Xem mẫu
+                            </button>
+                            <a href="/CV/Create?templateId=@template.Id&color=@Uri.EscapeDataString(defaultColor)" class="btn btn-direct-cv" style="border:1px solid #cbd5e1;">
+                                <i class="fas fa-pen-nib"></i> Tạo ngay
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="cv-seo-section">
+            <h2 class="seo-title">Viết CV xin việc sao cho đúng chuẩn &amp; vượt qua hệ thống lọc ATS?</h2>
+            <div class="seo-content">
+                <div class="seo-card">
+                    <h3>1. Đa dạng hóa mẫu CV theo đặc thù ngành nghề</h3>
+                    <p>Mỗi lĩnh vực tuyển dụng đòi hỏi một phong cách trình bày hồ sơ khác nhau: Nhóm ngành <strong>Công nghệ thông tin (IT), Kỹ thuật, Tài chính</strong> ưu tiên bố cục chuẩn ATS hoặc Timeline rõ ràng; trong khi nhóm ngành <strong>Marketing, Thiết kế, Kinh doanh</strong> lại đánh giá cao các mẫu CV 2 cột Sidebar sáng tạo, làm nổi bật kỹ năng và thành tích định lượng.</p>
+                </div>
+
+                <div class="seo-card">
+                    <h3>2. Tùy biến chuyên sâu trên trình tạo CV JobMarket</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> <strong>8 Kiến trúc CV khác biệt:</strong> Chuyển đổi qua lại trực tiếp giữa 8 mẫu thiết kế mà không bị mất dữ liệu đã nhập.</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Tùy chỉnh Thiết kế &amp; Bảng màu tự do:</strong> Thay đổi 7 bộ font chữ chuẩn tiếng Việt, thanh trượt cỡ chữ, giãn dòng và bộ chọn màu RGB không giới hạn.</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>11+ Mục nội dung linh hoạt:</strong> Bật/tắt, kéo sắp xếp thứ tự các mục Học vấn, Kinh nghiệm, Dự án, Chứng chỉ, Giải thưởng, Ngoại ngữ, Người tham chiếu hoặc tự thêm mục mới.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="cvPreviewModal" class="cv-modal">
+    <div class="cv-modal-content">
+        <span class="cv-modal-close" onclick="closePreview()">&times;</span>
+
+        <div class="cv-preview-main">
+            <div class="modal-header-bar" style="margin: -30px -30px 24px -30px; padding: 18px 64px 18px 30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                <div>
+                    <h2 id="modalTemplateName" style="margin:0;">Mẫu CV Tiêu chuẩn</h2>
+                    <small id="modalTemplateDesc" style="color:var(--text-muted, #64748b);">Thiết kế chuẩn ATS, dễ dàng tùy biến màu sắc và bố cục</small>
+                </div>
+                <div id="modalColorDots" style="display:flex; gap:8px; align-items:center; margin-right:16px;"></div>
+            </div>
+
+            <div class="cv-paper" id="modalCvPaper" style="background:#fff; color:#1e293b;">
+                <div id="cvPaperContent"></div>
+            </div>
+        </div>
+
+        <div class="cv-preview-sidebar">
+            <h3 class="sidebar-title"><i class="fas fa-sliders-h"></i> Tùy chọn khởi tạo CV</h3>
+
+            <div style="margin-bottom:18px;">
+                <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">NGÀNH NGHỀ MẪU NỘI DUNG</label>
+                <select id="modalIndustrySelect" class="form-select" onchange="renderModalTemplatePreview()" style="font-size:13px; padding:9px 12px; border-radius:8px; border:1px solid #cbd5e1; width:100%;">
+                    <option value="it">💻 Công nghệ thông tin (IT / Phần mềm)</option>
+                    <option value="marketing">📣 Marketing &amp; Truyền thông</option>
+                    <option value="sales">📈 Kinh doanh &amp; Phát triển thị trường</option>
+                    <option value="finance">🏦 Tài chính - Kế toán - Kiểm toán</option>
+                    <option value="hr">🤝 Quản trị Nhân sự (HR / Tuyển dụng)</option>
+                    <option value="fresher">🎓 Sinh viên mới ra trường / Thực tập</option>
+                    <option value="blank">📄 Tạo CV khung trống từ đầu</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">BẠN MUỐN BẮT ĐẦU TỪ?</label>
+                <div class="source-options" id="modalSourceOptions">
+                    <div class="source-item active" data-source="sample" onclick="selectModalSource(this)">
+                        <i class="far fa-lightbulb" style="margin-right: 8px;"></i> Dùng nội dung CV mẫu gợi ý
+                    </div>
+                    <div class="source-item" data-source="blank" onclick="selectModalSource(this)">
+                        <i class="fas fa-plus-circle" style="margin-right: 8px;"></i> Tạo CV mới từ đầu
+                    </div>
+                    <div class="source-item" data-source="manage" onclick="selectModalSource(this)">
+                        <i class="far fa-copy" style="margin-right: 8px;"></i> Mở từ danh sách CV đã lưu
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; font-size:12.5px; color:#475569; line-height:1.6;">
+                <div style="font-weight:700; color:#0f172a; margin-bottom:4px;"><i class="fas fa-check-circle text-success"></i> Tính năng nổi bật trong Editor:</div>
+                <div>• Đổi màu chủ đề, font chữ, cỡ chữ tự do</div>
+                <div>• Thêm/ẩn/sắp xếp 11+ mục chuyên môn</div>
+                <div>• Đổi qua lại 8 mẫu CV giữ nguyên nội dung</div>
+                <div>• Tải ảnh đại diện hoặc chọn từ Thư viện Media</div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-create-cv" id="btnContinueEditor">
+                    <i class="fas fa-magic"></i> Bắt đầu thiết kế CV này
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/cv-templates-gallery.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && typeof closePreview === 'function') closePreview();
+        });
+    </script>
+}

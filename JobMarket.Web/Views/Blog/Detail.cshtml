@@ -1,0 +1,80 @@
+@model JobMarket.Models.Entities.Post
+@{
+    ViewData["Title"] = Model.Title;
+    string returnCat = ViewBag.ReturnCategory as string ?? Model.Category ?? "Tất cả";
+    var relatedPosts = ViewBag.RelatedPosts as List<JobMarket.Models.Entities.Post> ?? new List<JobMarket.Models.Entities.Post>();
+}
+
+<div class="container" style="padding: 45px 0 70px; max-width: 860px;">
+    <div style="margin-bottom: 20px; display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:14px; color:#64748b;">
+        <a asp-controller="Blog" asp-action="Index" style="color:#00b14f; text-decoration:none; font-weight:600; white-space:nowrap;">Cẩm nang nghề nghiệp</a>
+        <i class="fas fa-chevron-right" style="font-size:11px;"></i>
+        <a asp-controller="Blog" asp-action="Index" asp-route-category="@Model.Category" style="color:#00b14f; text-decoration:none; font-weight:600; white-space:nowrap;">@Model.Category</a>
+        <i class="fas fa-chevron-right" style="font-size:11px;"></i>
+        <span style="color:var(--text-body, #334155); min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">@Model.Title</span>
+    </div>
+
+    <article class="post-detail" style="background:var(--bg-white, #fff); padding: 36px 40px; border-radius: 14px; box-shadow: 0 4px 20px rgba(15,23,42,0.06); border: 1px solid var(--border, #e2e8f0);">
+        <div class="post-meta" style="margin-bottom: 18px; color: var(--text-muted, #64748b); display:flex; align-items:center; flex-wrap:wrap; gap:14px;">
+            <a asp-controller="Blog" asp-action="Index" asp-route-category="@Model.Category" class="badge" style="background: #00b14f; color: white; padding: 6px 14px; border-radius: 20px; text-decoration:none; font-size:13px;">
+                @Model.Category
+            </a>
+            <span><i class="far fa-calendar-alt"></i> @Model.CreatedAt.ToString("dd/MM/yyyy")</span>
+            <span><i class="far fa-eye"></i> @Model.ViewCount lượt xem</span>
+        </div>
+
+        <h1 style="font-size: 28px; font-weight: 800; color: var(--text-dark, #0f172a); margin-bottom: 24px; line-height: 1.35;">@Model.Title</h1>
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Title" style="width: 100%; max-height: 420px; object-fit: cover; border-radius: 12px; margin-bottom: 28px;" />
+        }
+
+        <div class="post-content" style="font-size: 16.5px; line-height: 1.8; color: var(--text-body, #1e293b);">
+            @Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Content))
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ExternalLink))
+        {
+            <div style="margin-top: 30px; padding: 18px 20px; background: var(--surface-2, #f8fafc); border-left: 4px solid #00b14f; border-radius: 6px;">
+                <p style="margin-bottom: 8px; font-weight: 600; color:var(--text-dark, #0f172a);">Nguồn tham khảo:</p>
+                <a href="@Model.ExternalLink" target="_blank" class="btn btn-sm btn-primary-round">
+                    <i class="fas fa-external-link-alt"></i> Xem bài báo gốc
+                </a>
+            </div>
+        }
+
+        <div style="margin-top: 36px; padding-top: 24px; border-top: 1px solid var(--border, #e2e8f0); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+            <a asp-controller="Blog" asp-action="Index" asp-route-category="@(returnCat == "Tất cả" ? "" : returnCat)" class="btn btn-outline-round" style="font-weight:600;">
+                <i class="fas fa-arrow-left"></i> Quay lại chuyên mục @(returnCat == "Tất cả" ? "Cẩm nang" : returnCat)
+            </a>
+            @if (returnCat != "Tất cả")
+            {
+                <a asp-controller="Blog" asp-action="Index" class="btn btn-primary-round" style="font-size:13.5px;">
+                    Xem tất cả chuyên mục
+                </a>
+            }
+        </div>
+    </article>
+
+    @if (relatedPosts.Any())
+    {
+        <div style="margin-top: 40px;">
+            <h3 style="font-size: 20px; font-weight: 700; color: var(--text-dark, #0f172a); margin-bottom: 18px;">
+                Bài viết cùng chuyên mục "@Model.Category"
+            </h3>
+            <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px;">
+                @foreach (var rel in relatedPosts)
+                {
+                    <div style="background:var(--bg-white, #fff); border:1px solid var(--border, #e2e8f0); border-radius:10px; overflow:hidden; padding:16px;">
+                        <span style="font-size:11.5px; font-weight:700; color:#00b14f;">@rel.Category</span>
+                        <h4 style="font-size:15px; font-weight:700; margin:6px 0 8px; line-height:1.4;">
+                            <a asp-action="Detail" asp-route-id="@rel.PostID" asp-route-returnCategory="@returnCat" style="color:var(--text-dark, #0f172a); text-decoration:none;">@rel.Title</a>
+                        </h4>
+                        <div style="font-size:12px; color:var(--text-muted, #64748b);"><i class="far fa-calendar-alt"></i> @rel.CreatedAt.ToString("dd/MM/yyyy")</div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>

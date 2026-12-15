@@ -1,0 +1,108 @@
+@model IEnumerable<JobMarket.Models.Entities.Job>
+@{
+    ViewData["Title"] = "Kiểm duyệt Tin đăng";
+    Layout = "_AdminLayout";
+    string st = ViewBag.CurrentStatus ?? "";
+}
+
+<div class="admin-toolbar">
+    <div class="admin-toolbar-group">
+        <a asp-action="Index" asp-route-status="" class="@(string.IsNullOrEmpty(st) ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Tất cả</a>
+        <a asp-action="Index" asp-route-status="Pending" class="@(st == "Pending" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Chờ duyệt</a>
+        <a asp-action="Index" asp-route-status="Active" class="@(st == "Active" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Đã duyệt</a>
+        <a asp-action="Index" asp-route-status="Rejected" class="@(st == "Rejected" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Đã từ chối</a>
+    </div>
+</div>
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Công ty</th>
+                <th>Tiêu đề Công việc</th>
+                <th>Mức lương</th>
+                <th>Ngày đăng</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" style="text-align:center; color:var(--muted);">Chưa có dữ liệu</td></tr>
+            }
+            @foreach (var job in Model)
+            {
+                <tr>
+                    <td>#@job.JobID</td>
+                    <td style="min-width:140px;">
+                        <div style="font-weight:600;">@job.Company?.CompanyName</div>
+                        <div class="admin-hint">ID: @job.CompanyID</div>
+                    </td>
+                    <td style="min-width:200px;">
+                        <div class="cell-wrap" style="font-weight:600; color:var(--text-strong);">@job.Title</div>
+                        <div class="admin-hint" style="color:#3b82f6;">@job.Location | @job.JobType</div>
+                    </td>
+                    <td style="white-space:nowrap;">@job.SalaryText</td>
+                    <td style="white-space:nowrap;">@job.CreatedAt.ToString("dd/MM/yyyy")</td>
+                    <td style="white-space:nowrap;">
+                        @if (job.Status == "Pending")
+                        {
+                            <span class="badge-soft amber">Chờ duyệt</span>
+                        }
+                        else if (job.Status == "Active")
+                        {
+                            <span class="badge-soft">Đã duyệt</span>
+                        }
+                        else if (job.Status == "Rejected")
+                        {
+                            <span class="badge-soft red">Đã từ chối</span>
+                        }
+                        else
+                        {
+                            <span class="badge-soft blue">@job.Status</span>
+                        }
+                    </td>
+                    <td class="table-actions" style="white-space:nowrap;">
+                        <div style="display:inline-flex; gap:6px;">
+                            @if (job.Status == "Pending")
+                            {
+                                <form asp-action="Approve" method="post" style="display:inline;" data-confirm="Xác nhận DUYỆT tin này?">
+                                    <input type="hidden" name="id" value="@job.JobID" />
+                                    <button type="submit" class="btn-outline-round btn-sm-pad btn-success-outline">
+                                        <i class="fas fa-check"></i> Duyệt
+                                    </button>
+                                </form>
+                                <form asp-action="Reject" method="post" style="display:inline;" data-confirm="Xác nhận TỪ CHỐI tin này?">
+                                    <input type="hidden" name="id" value="@job.JobID" />
+                                    <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline">
+                                        <i class="fas fa-times"></i> Từ chối
+                                    </button>
+                                </form>
+                            }
+                            else if (job.Status == "Active")
+                            {
+                                <form asp-action="Reject" method="post" style="display:inline;" data-confirm="Hủy duyệt tin này?">
+                                    <input type="hidden" name="id" value="@job.JobID" />
+                                    <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline">
+                                        <i class="fas fa-ban"></i> Hủy duyệt
+                                    </button>
+                                </form>
+                            }
+                            else if (job.Status == "Rejected")
+                            {
+                                <form asp-action="Approve" method="post" style="display:inline;" data-confirm="Khôi phục và duyệt tin này?">
+                                    <input type="hidden" name="id" value="@job.JobID" />
+                                    <button type="submit" class="btn-outline-round btn-sm-pad btn-success-outline">
+                                        <i class="fas fa-redo"></i> Khôi phục
+                                    </button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

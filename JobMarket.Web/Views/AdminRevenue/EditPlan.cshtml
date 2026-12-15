@@ -1,0 +1,63 @@
+@model JobMarket.Models.Entities.SubscriptionPlan
+@{
+    ViewData["Title"] = "Chỉnh sửa Gói dịch vụ";
+    Layout = "_AdminLayout";
+}
+
+<div style="margin-bottom: 18px;">
+    <a asp-action="Plans" class="btn btn-outline-round btn-sm"><i class="fas fa-arrow-left"></i> Quay lại danh sách</a>
+</div>
+
+<div class="admin-card" style="max-width: 820px;">
+    <div class="panel-head" style="margin-bottom: 20px;">
+        <h3>Chỉnh sửa Gói dịch vụ</h3>
+        <p>Cập nhật thông tin giá, thời hạn và mô tả quyền lợi của gói</p>
+    </div>
+
+    <form asp-action="EditPlan" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="PlanID" />
+        <input type="hidden" asp-for="CreatedAt" />
+
+        <div class="admin-field">
+            <label asp-for="Name" class="admin-label">Tên gói</label>
+            <input asp-for="Name" class="admin-input" placeholder="Ví dụ: Gói JobMarket Pro 30 ngày" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="admin-form-grid-2">
+            <div class="admin-field">
+                <label asp-for="Price" class="admin-label">Giá (VNĐ)</label>
+                <input asp-for="Price" class="admin-input" type="number" step="1000" placeholder="Ví dụ: 299000" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+            <div class="admin-field">
+                <label asp-for="DurationDays" class="admin-label">Thời hạn (Ngày)</label>
+                <input asp-for="DurationDays" class="admin-input" type="number" placeholder="Ví dụ: 30" />
+                <span asp-validation-for="DurationDays" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="admin-field">
+            <label asp-for="Description" class="admin-label">Mô tả quyền lợi gói dịch vụ</label>
+            <textarea asp-for="Description" id="editPlanDescEditor" data-ckeditor="true" data-ck-height="200" data-ck-compact="true" class="admin-textarea" rows="4" placeholder="Mô tả các quyền lợi của gói..."></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="admin-form-actions">
+            <button type="submit" class="btn btn-primary-round">
+                <i class="fas fa-save"></i> Cập nhật thay đổi
+            </button>
+            <a asp-action="Plans" class="btn btn-outline-round">
+                Hủy bỏ
+            </a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    
+    <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+}

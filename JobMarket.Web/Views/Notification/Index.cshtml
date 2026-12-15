@@ -1,0 +1,81 @@
+@model List<JobMarket.Models.Entities.Notification>
+@{
+    ViewData["Title"] = "Trung tâm thông báo";
+    string filter = ViewBag.Filter;
+    int page = ViewBag.Page, pages = ViewBag.Pages;
+}
+<style>
+  .nt-wrap,.nt-wrap *{box-sizing:border-box}
+  .nt-wrap{max-width:860px;margin:28px auto;padding:0 16px}
+  .nt-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .nt-tabs{display:flex;flex-wrap:wrap;gap:6px}
+  .nt-tabs a{display:inline-block;padding:7px 16px;border-radius:20px;color:var(--text-body,#374151);text-decoration:none;font-size:14px;border:1px solid var(--border,#e5e7eb);background:var(--bg-white,#fff)}
+  .nt-tabs a.on{background:#00b14f;color:#fff;border-color:#00b14f}
+  .nt-item{display:flex;gap:12px;align-items:flex-start;background:var(--bg-white,#fff);border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+  .nt-item.unread{border-left:4px solid #00b14f;background:rgba(0,177,79,0.08)}
+  .nt-body{flex:1;min-width:0}
+  .nt-title{font-weight:600;overflow-wrap:anywhere;color:var(--text-dark,#111827)}
+  .nt-msg{color:var(--text-body,#4b5563);font-size:14px;margin:3px 0;overflow-wrap:anywhere}
+  .nt-time{font-size:12px;color:var(--text-muted,#9ca3af)}
+  .nt-act{flex-shrink:0}
+  .nt-act form{display:inline}
+  .nt-act button,.nt-act a{background:none;border:0;color:#00b14f;cursor:pointer;font-size:13px;text-decoration:none;padding:2px 6px}
+  .nt-act .del{color:#ef4444}
+  .nt-pager{text-align:center;margin-top:16px}
+  .nt-pager a{display:inline-block;padding:6px 12px;margin:0 2px;border:1px solid var(--border,#e5e7eb);border-radius:8px;text-decoration:none;color:var(--text-body,#374151)}
+  .nt-pager a.on{background:#00b14f;color:#fff;border-color:#00b14f}
+  @@media(max-width:576px){
+    .nt-wrap{margin:16px auto;padding:0 12px}
+    .nt-item{flex-direction:column;padding:12px}
+    .nt-act{width:100%;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #f3f4f6;padding-top:8px}
+  }
+</style>
+<div class="nt-wrap">
+  <div class="nt-top">
+    <h2 style="margin:0"><i class="fas fa-bell"></i> Thông báo <small style="font-size:14px;color:#6b7280">(@ViewBag.Unread chưa đọc)</small></h2>
+    <form method="post" asp-action="ReadAllForm" asp-route-filter="@filter">
+      <button class="btn" type="submit" style="background:#00b14f;color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer">Đánh dấu tất cả đã đọc</button>
+    </form>
+  </div>
+  <div class="nt-tabs" style="margin-bottom:14px">
+    <a asp-action="Index" asp-route-filter="all" class="@(filter=="all"?"on":"")">Tất cả</a>
+    <a asp-action="Index" asp-route-filter="unread" class="@(filter=="unread"?"on":"")">Chưa đọc</a>
+    <a asp-action="Index" asp-route-filter="read" class="@(filter=="read"?"on":"")">Đã đọc</a>
+  </div>
+
+  @if (!Model.Any())
+  {
+      <div style="text-align:center;color:#9ca3af;padding:48px 0"><i class="far fa-bell-slash" style="font-size:40px"></i><p>Không có thông báo nào.</p></div>
+  }
+  @foreach (var n in Model)
+  {
+      <div class="nt-item @(n.IsRead ? "" : "unread")">
+        <div class="nt-body">
+          <div class="nt-title">@n.Title</div>
+          <div class="nt-msg">@Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(System.Net.WebUtility.HtmlDecode(n.Message ?? "")))</div>
+          <div class="nt-time">@n.CreatedAt.ToString("HH:mm dd/MM/yyyy")</div>
+        </div>
+        <div class="nt-act">
+          @if (!string.IsNullOrEmpty(n.LinkUrl) && Url.IsLocalUrl(n.LinkUrl))
+          {
+              <form method="post" asp-action="ReadForm" asp-route-id="@n.NotificationID" asp-route-filter="@filter" asp-route-go="@n.LinkUrl"><button type="submit">Xem</button></form>
+          }
+          @if (!n.IsRead)
+          {
+              <form method="post" asp-action="ReadForm" asp-route-id="@n.NotificationID" asp-route-filter="@filter"><button type="submit">Đã đọc</button></form>
+          }
+          <form method="post" asp-action="Delete" asp-route-id="@n.NotificationID" asp-route-filter="@filter" onsubmit="return confirm('Xóa thông báo này?')"><button class="del" type="submit">Xóa</button></form>
+        </div>
+      </div>
+  }
+
+  @if (pages > 1)
+  {
+      <div class="nt-pager">
+        @for (int i = 1; i <= pages; i++)
+        {
+            <a asp-action="Index" asp-route-filter="@filter" asp-route-page="@i" class="@(i==page?"on":"")">@i</a>
+        }
+      </div>
+  }
+</div>

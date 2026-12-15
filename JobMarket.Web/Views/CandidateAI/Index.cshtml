@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = "AI chấm điểm CV – Việc làm";
+    var cvs = (List<JobMarket.BLL.Services.CandidateCvItem>)ViewBag.Cvs;
+    var jobs = (List<JobMarket.BLL.Services.CandidateJobItem>)ViewBag.Jobs;
+    int? selJob = ViewBag.SelectedJobId as int?;
+    int? selCv = ViewBag.SelectedResumeId as int?;
+    var err = TempData["Error"] as string;
+}
+<link rel="stylesheet" href="~/css/candidate-ai.css" asp-append-version="true" />
+
+<div class="cai-hero">
+    <div class="cai-container">
+        <h1><i class="fas fa-robot"></i> Trợ lý AI cho ứng viên</h1>
+        <p>Chọn một CV và một tin tuyển dụng — AI chấm điểm phù hợp, chỉ ra kỹ năng còn thiếu, lộ trình học và cách sửa CV.</p>
+        <div class="cai-tabs">
+            <a class="active" asp-action="Index">Chấm điểm CV – JD</a>
+            <a asp-action="Top">Top việc làm phù hợp nhất</a>
+        </div>
+    </div>
+</div>
+
+<div class="cai-container cai-main">
+    @if (!string.IsNullOrEmpty(err))
+    {
+        <div class="cai-alert"><i class="fas fa-triangle-exclamation"></i> @err</div>
+    }
+
+    @if (!cvs.Any())
+    {
+        <div class="cai-card cai-empty">
+            <i class="fas fa-file-circle-plus"></i>
+            <h3>Bạn chưa có CV nào được lưu</h3>
+            <p>Hãy tạo CV trực tuyến trước để AI có thể phân tích.</p>
+            <a class="cai-btn" asp-controller="CV" asp-action="Templates">Tạo CV ngay</a>
+        </div>
+    }
+    else
+    {
+        <form asp-action="Analyze" method="post" id="caiForm" class="cai-card cai-form">
+            <div class="cai-grid2">
+                <div>
+                    <label for="resumeId"><span class="cai-step">1</span> Chọn CV của bạn</label>
+                    <select name="resumeId" id="resumeId" required>
+                        @foreach (var c in cvs)
+                        {
+                            <option value="@c.ResumeId" selected="@(selCv.HasValue ? selCv == c.ResumeId : c.IsDefault)">
+                                @c.Title@(c.IsDefault ? " (mặc định)" : "") — @c.UpdatedAt.ToString("dd/MM/yyyy")
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="jobId"><span class="cai-step">2</span> Chọn tin tuyển dụng</label>
+                    <input type="text" id="jobFilter" placeholder="Gõ để lọc theo tên vị trí / công ty..." autocomplete="off" />
+                    <select name="jobId" id="jobId" required size="1">
+                        @foreach (var j in jobs)
+                        {
+                            <option value="@j.JobId" selected="@(selJob == j.JobId)">@j.Title — @j.Company</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="cai-btn cai-btn-lg" id="caiSubmit"><i class="fas fa-wand-magic-sparkles"></i> Phân tích mức độ phù hợp</button>
+            <p class="cai-note">Lần đầu có thể mất 10–20 giây do AI nạp mô hình; kết quả được lưu đệm cho những lần sau.</p>
+        </form>
+    }
+</div>
+
+<div class="cai-loading" id="caiLoading" hidden>
+    <div class="cai-spinner"></div>
+    <p>AI đang đọc CV và phân tích tin tuyển dụng...</p>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        var f = document.getElementById('caiForm');
+        if (!f) return;
+        f.addEventListener('submit', function () {
+            document.getElementById('caiLoading').hidden = false;
+            document.getElementById('caiSubmit').disabled = true;
+        });
+        var filter = document.getElementById('jobFilter'), sel = document.getElementById('jobId');
+        var all = Array.prototype.map.call(sel.options, function (o) { return { v: o.value, t: o.text, s: o.selected }; });
+        filter.addEventListener('input', function () {
+            var q = filter.value.trim().toLowerCase();
+            sel.innerHTML = '';
+            all.filter(function (o) { return !q || o.t.toLowerCase().indexOf(q) >= 0; }).forEach(function (o) {
+                var op = new Option(o.t, o.v); sel.add(op);
+            });
+        });
+    })();
+</script>
+}

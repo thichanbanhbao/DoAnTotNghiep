@@ -1,0 +1,151 @@
+@model JobMarket.BLL.Services.CandidateAnalysis
+@using System.Text.Json
+@{
+    ViewData["Title"] = "Kết quả phân tích AI";
+    var m = Model.Match;
+    double D(string ratioKey, string scoreKey)
+    {
+        if (m.Details == null) return 0;
+        if (m.Details.TryGetValue(ratioKey, out var r)) return Math.Round(Math.Min(1, Math.Max(0, r)) * 100, 1);
+        if (m.Details.TryGetValue(scoreKey, out var s)) return Math.Round(Math.Min(100, Math.Max(0, s)), 1);
+        return 0;
+    }
+    var skill = m.SkillCoverage ?? D("Skill Ratio", "Skill Score");
+    var exp = D("Exp Ratio", "Exp Score");
+    var edu = D("Edu Ratio", "Edu Score");
+    var sem = D("Semantic Cosine", "Semantic Score");
+    var color = m.Score >= 75 ? "#00b14f" : (m.Score >= 45 ? "#f5a623" : "#e5484d");
+    var tierText = m.Tier == "High" ? "Rất phù hợp" : (m.Tier == "Medium" ? "Khá phù hợp" : "Cần cải thiện");
+    var radarJson = JsonSerializer.Serialize(new[] { skill, exp, edu, sem });
+    var cvOnly = m.CvSkills.Except(m.JdSkills).ToList();
+}
+<link rel="stylesheet" href="~/css/candidate-ai.css" asp-append-version="true" />
+
+<div class="cai-hero">
+    <div class="cai-container">
+        <h1><i class="fas fa-chart-pie"></i> Kết quả phân tích AI</h1>
+        <p>CV “@Model.Cv.Title” so với vị trí “@Model.Job.Title” tại @Model.Job.Company</p>
+        <div class="cai-tabs">
+            <a class="active" asp-action="Index">Chấm điểm CV – JD</a>
+            <a asp-action="Top">Top việc làm phù hợp nhất</a>
+        </div>
+    </div>
+</div>
+
+<div class="cai-container cai-main">
+    <div class="cai-card">
+        <div class="cai-score-wrap">
+            <div class="cai-ring" id="ring" style="--p:0;--c:@color"><span><b id="scoreNum">0</b><small>%</small></span></div>
+            <div class="cai-meta">
+                <span class="cai-tier @m.Tier">@tierText</span>
+                <h2>@Model.Job.Title</h2>
+                <div>@Model.Job.Company@(string.IsNullOrEmpty(Model.Job.Location) ? "" : " · " + Model.Job.Location)@(string.IsNullOrEmpty(Model.Job.Salary) ? "" : " · " + Model.Job.Salary)</div>
+                <p style="margin-top:10px">
+                    Khớp <b>@m.MatchedSkills.Count</b>/<b>@m.JdSkills.Count</b> kỹ năng yêu cầu.
+                    Kinh nghiệm CV ≈ <b>@m.CvExpYears.ToString("0.#")</b> năm, yêu cầu ≈ <b>@m.JdExpYears.ToString("0.#")</b> năm.
+                </p>
+                <div class="cai-actions">
+                    <a class="cai-btn" asp-controller="Job" asp-action="Detail" asp-route-id="@Model.Job.JobId">Xem tin tuyển dụng</a>
+                    <a class="cai-btn cai-btn-ghost" asp-action="Index" asp-route-resumeId="@Model.Cv.ResumeId" asp-route-jobId="@Model.Job.JobId">Chọn tin khác</a>
+                    <a class="cai-btn cai-btn-ghost" asp-controller="CV" asp-action="Create" asp-route-id="@Model.Cv.ResumeId">Sửa CV</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cai-two">
+        <div class="cai-card">
+            <h3><i class="fas fa-bullseye"></i> Biểu đồ phù hợp</h3>
+            <canvas id="radar" height="260"></canvas>
+        </div>
+        <div class="cai-card">
+            <h3><i class="fas fa-sliders"></i> Chi tiết tiêu chí</h3>
+            @foreach (var (label, val) in new[] { ("Kỹ năng", skill), ("Kinh nghiệm", exp), ("Học vấn", edu), ("Ngữ nghĩa nội dung", sem) })
+            {
+                <div class="cai-bar"><div class="lbl"><span>@label</span><span>@val.ToString("0.#")%</span></div>
+                    <div class="track"><div class="fill" data-w="@val.ToString(System.Globalization.CultureInfo.InvariantCulture)"></div></div></div>
+            }
+            <p class="cai-note">Điểm tổng do mô hình Random Forest dự đoán từ các đặc trưng trên.</p>
+        </div>
+    </div>
+
+    <div class="cai-two">
+        <div class="cai-card">
+            <h3><i class="fas fa-circle-check"></i> Kỹ năng đã khớp (@m.MatchedSkills.Count)</h3>
+            <div class="cai-chips">
+                @foreach (var s in m.MatchedSkills) { <span class="cai-chip ok">@s</span> }
+                @if (!m.MatchedSkills.Any()) { <span class="cai-note">Chưa có kỹ năng nào khớp.</span> }
+            </div>
+            @if (cvOnly.Any())
+            {
+                <h3 style="margin-top:18px"><i class="fas fa-plus"></i> Kỹ năng khác trong CV</h3>
+                <div class="cai-chips">@foreach (var s in cvOnly) { <span class="cai-chip neutral">@s</span> }</div>
+            }
+        </div>
+        <div class="cai-card">
+            <h3><i class="fas fa-circle-exclamation"></i> Kỹ năng còn thiếu — Skill Gap (@m.MissingSkills.Count)</h3>
+            <div class="cai-chips">
+                @foreach (var s in m.MissingSkills) { <span class="cai-chip miss">@s</span> }
+                @if (!m.MissingSkills.Any()) { <span class="cai-chip ok">Bạn đã đáp ứng đủ kỹ năng yêu cầu 🎉</span> }
+            </div>
+        </div>
+    </div>
+
+    @if (m.Roadmap.Any())
+    {
+        <div class="cai-card">
+            <h3><i class="fas fa-route"></i> Lộ trình học bổ sung</h3>
+            <div style="padding-left:10px">
+                @foreach (var r in m.Roadmap)
+                {
+                    var pcls = r.Priority == "Trung bình" ? "Trung" : r.Priority;
+                    <div class="cai-road">
+                        <h4>@r.Skill <span class="pri @pcls">Ưu tiên @r.Priority</span> <span class="cai-note">· ~@r.Estimate · @r.Group</span></h4>
+                        <div>@r.Plan</div>
+                        <ul>@foreach (var res in r.Resources) { <li>@res</li> }</ul>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="cai-card">
+        <h3><i class="fas fa-pen-to-square"></i> Gợi ý chỉnh sửa CV</h3>
+        @foreach (var t in m.CvTips)
+        {
+            <div class="cai-tip @t.Severity"><div><b>@t.Title</b><span>@t.Detail</span></div></div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+    (function () {
+        var target = @m.Score.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var ring = document.getElementById('ring'), num = document.getElementById('scoreNum');
+        var t0 = null;
+        function step(ts) {
+            if (!t0) t0 = ts;
+            var p = Math.min(1, (ts - t0) / 1000), v = target * p;
+            ring.style.setProperty('--p', v); num.textContent = v.toFixed(1);
+            if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+        document.querySelectorAll('.fill').forEach(function (el) {
+            setTimeout(function () { el.style.width = el.dataset.w + '%'; }, 100);
+        });
+        if (window.Chart) {
+            new Chart(document.getElementById('radar'), {
+                type: 'radar',
+                data: {
+                    labels: ['Kỹ năng', 'Kinh nghiệm', 'Học vấn', 'Ngữ nghĩa'],
+                    datasets: [{ label: 'Mức phù hợp (%)', data: @Html.Raw(radarJson),
+                        backgroundColor: 'rgba(0,177,79,.25)', borderColor: '#00b14f', pointBackgroundColor: '#00b14f' }]
+                },
+                options: { scales: { r: { min: 0, max: 100, ticks: { stepSize: 25 } } }, plugins: { legend: { display: false } } }
+            });
+        }
+    })();
+</script>
+}

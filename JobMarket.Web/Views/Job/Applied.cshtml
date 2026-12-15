@@ -1,0 +1,193 @@
+@model List<JobMarket.Models.ViewModels.JobItemViewModel>
+@{
+    ViewData["Title"] = "Việc làm đã ứng tuyển - Job Market";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/applied.css" asp-append-version="true" />
+}
+
+<div class="applied-page">
+    <div class="container">
+        <div class="search-content-grid">
+            <!-- Main Content -->
+            <main class="applied-main">
+                <div class="applied-header">
+                    <h1>Việc làm đã ứng tuyển</h1>
+                    <select class="status-filter" id="appliedStatusFilter">
+                        <option value="ALL">Tất cả trạng thái</option>
+                        <option value="Chờ duyệt">Chờ duyệt</option>
+                        <option value="Đã xem">Đã xem</option>
+                        <option value="Phỏng vấn">Phỏng vấn</option>
+                        <option value="Trúng tuyển">Trúng tuyển</option>
+                        <option value="Từ chối">Từ chối</option>
+                    </select>
+                </div>
+
+                <div id="myInterviews"></div>
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        fetch('/Ats/MyInterviews', { credentials: 'same-origin' })
+                            .then(function (r) { return r.ok ? r.text() : ''; })
+                            .then(function (html) { document.getElementById('myInterviews').innerHTML = html; })
+                            .catch(function () { });
+                    });
+                </script>
+
+                @if (!Model.Any())
+                {
+                    <div class="applied-empty-container">
+                        <div class="empty-illustration">
+                            <!-- TODO: Phân bổ hình ảnh folder xanh như trong TopCV -->
+                            <img src="https://cdni.iconscout.com/illustration/premium/thumb/empty-folder-5321681-4451000.png" alt="Empty" />
+                        </div>
+                        <h2>Bạn chưa ứng tuyển công việc nào!</h2>
+                        <p>Bạn chưa ứng tuyển công việc nào!<br />Bắt đầu sự nghiệp mơ ước với hàng nghìn việc làm chất lượng tại Job Market</p>
+                        <a asp-action="Index" class="btn-search-now">Tìm việc ngay</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="job-list">
+                        @foreach (var job in Model)
+                        {
+                            <div class="job-card" data-status="@string.Join(",", job.Tags)" data-href="@Url.Action("Detail", "Job", new { id = job.Id })">
+                                <div class="job-logo">
+                                    <img src="@(string.IsNullOrEmpty(job.CompanyLogo) ? "/images/default-company.png" : job.CompanyLogo)" alt="@job.CompanyName" onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                                </div>
+                                <div class="job-info">
+                                    <div class="job-top-info">
+                                        <a asp-action="Detail" asp-route-id="@job.Id" class="job-title-card">@job.Title</a>
+                                        <div class="job-salary">@job.Salary</div>
+                                    </div>
+                                    <div class="job-company">@job.CompanyName</div>
+                                    <div class="job-meta">
+                                        <span><i class="fas fa-map-marker-alt"></i> @job.Location</span>
+                                        <span><i class="far fa-clock"></i> @job.TimePosted</span>
+                                    </div>
+                                    <div class="job-tags">
+                                        @foreach (var tag in job.Tags)
+                                        {
+                                            <span class="tag" style="background: @(tag == "Trúng tuyển" ? "#dcfce7" : tag == "Từ chối" ? "#fee2e2" : tag == "Phỏng vấn" ? "#ede9fe" : "#e6f7ff"); color: @(tag == "Trúng tuyển" ? "#166534" : tag == "Từ chối" ? "#991b1b" : tag == "Phỏng vấn" ? "#6d28d9" : "#1890ff");">@tag</span>
+                                        }
+                                    </div>
+                                    @{
+                                        var st = job.Tags.FirstOrDefault() ?? "Chờ duyệt";
+                                        int stepIdx = st == "Đã xem" ? 2 : st == "Phỏng vấn" ? 3 : (st == "Trúng tuyển" || st == "Từ chối") ? 4 : 1;
+                                        bool isRejected = st == "Từ chối";
+                                    }
+                                    <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:10px; font-size:11.5px;">
+                                        <span style="padding:2px 8px; border-radius:999px; font-weight:700; background:@(stepIdx >= 1 ? "#dcfce7;color:#166534" : "#f1f5f9;color:#94a3b8");">1. Đã nộp</span>
+                                        <span style="color:#cbd5e1;">→</span>
+                                        <span style="padding:2px 8px; border-radius:999px; font-weight:700; background:@(stepIdx >= 2 ? "#dcfce7;color:#166534" : "#f1f5f9;color:#94a3b8");">2. Đã xem</span>
+                                        <span style="color:#cbd5e1;">→</span>
+                                        <span style="padding:2px 8px; border-radius:999px; font-weight:700; background:@(stepIdx >= 3 ? "#dcfce7;color:#166534" : "#f1f5f9;color:#94a3b8");">3. Phỏng vấn</span>
+                                        <span style="color:#cbd5e1;">→</span>
+                                        <span style="padding:2px 8px; border-radius:999px; font-weight:700; background:@(stepIdx >= 4 ? (isRejected ? "#fee2e2;color:#991b1b" : "#dcfce7;color:#166534") : "#f1f5f9;color:#94a3b8");">
+                                            4. @(isRejected ? "Từ chối" : "Kết quả")
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="job-actions" style="display:flex; flex-direction:column; gap:8px; align-items:flex-end;">
+                                    <a asp-controller="CV" asp-action="Manage" class="btn-apply-small" style="background: #ecfdf5; color: #059669; padding:7px 14px; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;">Quản lý CV</a>
+                                    @if (stepIdx < 4)
+                                    {
+                                        <button type="button" class="btn-apply-small" onclick="withdrawApplication(@job.Id, this)" style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:7px 14px; font-weight:600; cursor:pointer; white-space:nowrap;">Rút hồ sơ</button>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </main>
+
+            <!-- Sidebar -->
+            <aside class="applied-sidebar">
+                <div class="profile-manage-card">
+                    <div class="profile-manage-title">Quản lý hồ sơ</div>
+                    
+                    <div class="toggle-group">
+                        <span class="toggle-label" id="jobSeekLabel">Đang Tắt tìm việc</span>
+                        <label class="switch">
+                            <input type="checkbox" id="jobSeekSwitch">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="profile-tip">
+                        Bật tìm việc giúp hồ sơ của bạn nổi bật hơn và được chú ý nhiều hơn trong danh sách tìm kiếm của NTD.
+                    </div>
+
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid #eee;" />
+
+                    <div class="toggle-group">
+                        <span class="toggle-label" style="color: #00b14f;">Cho phép NTD tìm kiếm hồ sơ</span>
+                        <label class="switch">
+                            <input type="checkbox" id="allowSearchSwitch" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <p style="font-size: 12px; color: #888;">Khi có cơ hội việc làm phù hợp, NTD sẽ liên hệ trao đổi với bạn qua:</p>
+                    <ul style="font-size: 12px; color: #666; margin-top: 10px; padding-left: 15px;">
+                        <li>Nhắn tin qua Job Market Connect</li>
+                        <li>Email và Số điện thoại của bạn</li>
+                    </ul>
+                </div>
+
+                <div class="upgrade-card">
+                    <h3>Bạn có muốn CV của mình được ưu tiên xem trước?</h3>
+                    <p style="font-size: 13px; margin-bottom: 20px; opacity: 0.9;">TRẢI NGHIỆM NGAY HUY HIỆU TÌM VIỆC TÍCH CỰC</p>
+                    <a asp-controller="Premium" asp-action="Index" class="btn-buy-now" style="display:inline-block; text-decoration:none; text-align:center;">Nâng cấp Premium</a>
+                </div>
+            </aside>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            var filter = document.getElementById('appliedStatusFilter');
+            if (filter) {
+                filter.addEventListener('change', function () {
+                    var val = (filter.value || 'ALL').toLowerCase();
+                    document.querySelectorAll('.job-list .job-card').forEach(function (card) {
+                        var st = (card.getAttribute('data-status') || '').toLowerCase();
+                        card.style.display = (val === 'all' || st.indexOf(val) !== -1) ? '' : 'none';
+                    });
+                });
+            }
+            var sw = document.getElementById('jobSeekSwitch');
+            var lbl = document.getElementById('jobSeekLabel');
+            if (sw && lbl) {
+                try { sw.checked = localStorage.getItem('jm_job_seek') === '1'; } catch (e) { }
+                lbl.textContent = sw.checked ? 'Đang Bật tìm việc' : 'Đang Tắt tìm việc';
+                lbl.style.color = sw.checked ? '#00b14f' : '';
+                sw.addEventListener('change', function () {
+                    try { localStorage.setItem('jm_job_seek', sw.checked ? '1' : '0'); } catch (e) { }
+                    lbl.textContent = sw.checked ? 'Đang Bật tìm việc' : 'Đang Tắt tìm việc';
+                    lbl.style.color = sw.checked ? '#00b14f' : '';
+                });
+            }
+        })();
+        function withdrawApplication(jobId, btn) {
+            if (!window.confirm('Bạn có chắc muốn rút hồ sơ khỏi tin tuyển dụng này?')) return;
+            var m = document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/);
+            var headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+            if (m) headers['X-XSRF-TOKEN'] = decodeURIComponent(m[1]);
+            fetch('/Job/Withdraw', {
+                method: 'POST',
+                headers: headers,
+                body: 'jobId=' + encodeURIComponent(jobId)
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (data && data.success) {
+                    var card = btn.closest('.job-card');
+                    if (card) card.remove();
+                } else {
+                    window.alert((data && data.message) || 'Không thể rút hồ sơ.');
+                }
+            });
+        }
+    </script>
+}

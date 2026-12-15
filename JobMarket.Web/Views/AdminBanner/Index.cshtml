@@ -1,0 +1,138 @@
+@model IEnumerable<JobMarket.Models.Entities.Banner>
+@{
+    ViewData["Title"] = "Quản lý Banner & Slider";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-table-container" style="margin-bottom: 24px;">
+    <div class="panel-head">
+        <div>
+            <h3><i class="fas fa-plus-circle" style="color:var(--primary); margin-right:6px;"></i> Thêm Banner Quảng cáo / Slider mới</h3>
+            <p>Tùy biến hình ảnh hiển thị trên trang chủ và các trang chiến dịch</p>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div class="admin-form-grid-3">
+            <div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Chọn tệp hình ảnh</label>
+                    <input type="file" name="imageFile" class="admin-input" accept="image/*" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Hoặc chọn từ Thư viện Media / nhập URL</label>
+                    <div class="admin-input-group">
+                        <input type="text" name="ImageUrl" id="bannerImageUrlInput" class="admin-input" placeholder="/uploads/banners/..." />
+                        <button type="button" class="btn-outline-round btn-success-outline" onclick="JM_CK.openFinder('bannerImageUrlInput', 'bannerPreviewImg', 'Images', 'Images:/banners/')">
+                            <i class="fas fa-folder-open"></i> Thư viện Media
+                        </button>
+                    </div>
+                    <img id="bannerPreviewImg" src="" alt="Preview" style="display:none; margin-top:8px; max-height:70px; border-radius:6px; border:1px solid var(--card-border);" />
+                </div>
+            </div>
+
+            <div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Tiêu đề Banner (Title)</label>
+                    <input type="text" name="Title" class="admin-input" placeholder="VD: Tìm việc nhanh cùng Top Doanh nghiệp" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Link điều hướng khi click (URL)</label>
+                    <input type="text" name="LinkUrl" class="admin-input" placeholder="/Job hoặc https://..." />
+                </div>
+            </div>
+
+            <div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Phụ đề ngắn gọn (Subtitle)</label>
+                    <input type="text" name="Subtitle" class="admin-input" placeholder="Mô tả thông điệp quảng bá..." />
+                </div>
+                <div class="admin-form-grid-2">
+                    <div class="admin-form-group">
+                        <label class="admin-label">Thứ tự hiển thị</label>
+                        <input type="number" name="SortOrder" class="admin-input" value="0" />
+                    </div>
+                    <div class="admin-form-group">
+                        <button type="submit" class="btn-primary-round btn-full">
+                            <i class="fas fa-save"></i> Lưu Banner
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="admin-table-container">
+    <div class="panel-head">
+        <div>
+            <h3>Danh sách Banner hiện có</h3>
+            <p>Quản trị bật/tắt hoặc điều chỉnh vị trí hiển thị</p>
+        </div>
+        <span class="badge-soft blue">Tổng: @Model.Count() banner</span>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Hình ảnh xem trước</th>
+                <th>Thông tin Banner</th>
+                <th>Thứ tự</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="5" style="text-align:center; padding: 30px; color:var(--muted);">Chưa có banner nào được đăng tải</td></tr>
+            }
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="admin-banner-thumb">
+                            <img src="@b.ImageUrl" alt="Banner" onerror="this.onerror=null;this.src='/images/default-banner.jpg';" />
+                        </div>
+                    </td>
+                    <td style="min-width:200px;">
+                        <div style="font-weight:700; color:var(--text-strong);">@b.Title</div>
+                        <div class="admin-hint cell-wrap" style="margin-top:2px;">@b.Subtitle</div>
+                        <div class="admin-hint cell-wrap" style="color:#3b82f6; margin-top:4px;"><i class="fas fa-link"></i> @b.LinkUrl</div>
+                    </td>
+                    <td><span class="badge-soft blue">@b.SortOrder</span></td>
+                    <td style="white-space:nowrap;">
+                        @if (b.IsActive)
+                        {
+                            <span class="badge-soft"><i class="fas fa-check-circle"></i> Đang hiển thị</span>
+                        }
+                        else
+                        {
+                            <span class="badge-soft red"><i class="fas fa-eye-slash"></i> Đang ẩn</span>
+                        }
+                    </td>
+                    <td class="table-actions" style="white-space:nowrap;">
+                        <div style="display:inline-flex; gap:6px;">
+                            <form asp-action="ToggleActive" method="post" style="display:inline;">
+                                <input type="hidden" name="id" value="@b.BannerID" />
+                                <button type="submit" class="btn-outline-round btn-sm-pad @(b.IsActive ? "btn-danger-outline" : "btn-success-outline")">
+                                    <i class="fas @(b.IsActive ? "fa-eye-slash" : "fa-eye")"></i> @(b.IsActive ? "Ẩn" : "Hiện")
+                                </button>
+                            </form>
+                            <form asp-action="Delete" method="post" style="display:inline;" data-confirm="Xác nhận xóa banner này?">
+                                <input type="hidden" name="id" value="@b.BannerID" />
+                                <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline">
+                                    <i class="fas fa-trash-alt"></i> Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    
+    <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+}

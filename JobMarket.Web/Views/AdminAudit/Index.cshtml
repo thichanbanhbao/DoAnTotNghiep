@@ -1,0 +1,61 @@
+﻿@model List<JobMarket.Models.Entities.AuditLog>
+@{
+    ViewData["Title"] = "Nhật ký hoạt động";
+    Layout = "_AdminLayout";
+    int page = ViewBag.Page; int pages = ViewBag.TotalPages;
+    var actions = ViewBag.Actions as List<string> ?? new List<string>();
+    string selAction = ViewBag.Act ?? "";
+}
+
+<div class="admin-table-container">
+    <form method="get" class="filter-bar">
+        <div><label>Từ khóa</label><input type="text" name="q" value="@ViewBag.Q" placeholder="Người dùng, chi tiết, IP..." /></div>
+        <div><label>Hành động</label>
+            <select name="act">
+                <option value="">Tất cả</option>
+                @foreach (var a in actions) { <option value="@a" selected="@(a == selAction)">@a</option> }
+            </select></div>
+        <div><label>Từ ngày</label><input type="date" name="from" value="@ViewBag.From" /></div>
+        <div><label>Đến ngày</label><input type="date" name="to" value="@ViewBag.To" /></div>
+        <button type="submit" class="btn-primary-round"><i class="fas fa-filter"></i> Lọc</button>
+        <a class="btn-outline-round" asp-action="Index">Xóa lọc</a>
+        <a class="btn-outline-round" asp-action="Export" asp-route-q="@ViewBag.Q" asp-route-act="@ViewBag.Act" asp-route-from="@ViewBag.From" asp-route-to="@ViewBag.To"><i class="fas fa-file-csv"></i> Xuất CSV</a>
+    </form>
+
+    <div style="color:var(--muted); font-size:13px; margin-bottom:10px;">Tổng cộng <b>@ViewBag.Total</b> bản ghi</div>
+
+    <table class="admin-table" data-no-enhance>
+        <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Đối tượng</th><th>Chi tiết</th><th>IP</th></tr></thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="6" style="text-align:center; color:#888;">Chưa có bản ghi nào.</td></tr>
+            }
+            @foreach (var l in Model)
+            {
+                <tr>
+                    <td style="white-space:nowrap">@l.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss")</td>
+                    <td class="cell-wrap" style="min-width:150px;">@(l.UserName ?? "—")</td>
+                    <td style="white-space:nowrap"><span class="badge-soft @(l.Action.Contains("Xóa") || l.Action.Contains("Khóa") || l.Action.Contains("Gỡ") || l.Action.Contains("Từ chối") ? "red" : (l.Action.Contains("Xuất") ? "blue" : ""))">@l.Action</span></td>
+                    <td>@l.Entity</td>
+                    <td class="cell-wrap" style="min-width:220px; max-width:380px;">@l.Details</td>
+                    <td>@l.IP</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (pages > 1)
+    {
+        <div class="table-pager">
+            @{
+                var routeBase = new Dictionary<string, string?> { ["q"] = ViewBag.Q, ["act"] = ViewBag.Act, ["from"] = ViewBag.From, ["to"] = ViewBag.To };
+            }
+            @for (int p = Math.Max(1, page - 3); p <= Math.Min(pages, page + 3); p++)
+            {
+                var rv = new Dictionary<string, string?>(routeBase) { ["page"] = p.ToString() };
+                <a class="btn-outline-round @(p == page ? "active" : "")" style="@(p == page ? "background:var(--primary);color:#fff;border-color:var(--primary)" : "")" asp-action="Index" asp-all-route-data="rv">@p</a>
+            }
+        </div>
+    }
+</div>

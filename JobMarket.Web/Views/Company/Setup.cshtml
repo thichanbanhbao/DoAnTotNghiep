@@ -1,0 +1,95 @@
+@model JobMarket.Models.ViewModels.CompanyProfileViewModel
+@{
+    ViewData["Title"] = "Khởi tạo Hồ sơ Công ty";
+}
+
+<div class="employer-dashboard" style="padding: 60px 0; background: #f8f9fa; min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="dashboard-main" style="background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 40px;">
+                    <div class="text-center" style="margin-bottom: 40px;">
+                        <div style="width: 80px; height: 80px; background: #e6f7ef; color: #00b14f; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 30px;">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <h2 style="font-size: 28px; font-weight: 700; color: #333;">Chào mừng Nhà tuyển dụng!</h2>
+                        <p style="color: #666; font-size: 16px;">Để bắt đầu đăng tin, vui lòng cung cấp thông tin cơ bản về công ty của bạn.</p>
+                    </div>
+
+                    <form asp-action="Setup" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="CompanyName" class="form-label" style="font-weight: 600;"></label>
+                            <input asp-for="CompanyName" class="form-control form-control-lg" style="border-radius: 8px;" placeholder="Tên công ty chính thức" />
+                            <span asp-validation-for="CompanyName" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="Industry" class="form-label" style="font-weight: 600;"></label>
+                                <input asp-for="Industry" class="form-control" style="border-radius: 8px; padding: 10px;" placeholder="VD: Công nghệ phần mềm" />
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label asp-for="Website" class="form-label" style="font-weight: 600;"></label>
+                                <input asp-for="Website" class="form-control" style="border-radius: 8px; padding: 10px;" placeholder="https://company.vn" />
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="Address" class="form-label" style="font-weight: 600;"></label>
+                            <input asp-for="Address" class="form-control" style="border-radius: 8px; padding: 10px;" placeholder="Địa chỉ văn phòng chính" />
+                        </div>
+
+                        <div class="mb-4">
+                            <label asp-for="LogoFile" class="form-label" style="font-weight: 600;"></label>
+                            <div id="setupLogoPreviewBox" style="margin-bottom:10px; display:none;">
+                                <img id="setupLogoPreviewImg" src="" alt="Logo Preview" style="max-height:90px; border:1px solid #e2e8f0; border-radius:8px; padding:6px;" />
+                            </div>
+                            <input asp-for="LogoFile" class="form-control mb-2" type="file" accept="image/*" style="border-radius: 8px;" />
+                            <div class="input-group">
+                                <input asp-for="CurrentLogoUrl" id="setupLogoUrlInput" class="form-control" placeholder="Hoặc chọn / dán đường dẫn Logo từ Thư viện Media..." style="border-radius: 8px 0 0 8px;" />
+                                <button type="button" class="btn btn-outline-success" onclick="JM_CK.openFinder('setupLogoUrlInput', 'setupLogoPreviewImg', 'Images', 'Images:/companies/')" style="border-radius: 0 8px 8px 0; font-weight:600;">
+                                    <i class="fas fa-folder-open"></i> Chọn từ Thư viện
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mb-4" style="padding: 20px; background: #f8f9fa; border-radius: 8px; border: 1px dashed #00b14f;">
+                            <label asp-for="BusinessLicenseFile" class="form-label" style="font-weight: 600;"></label>
+                            <input asp-for="BusinessLicenseFile" class="form-control mb-2" type="file" style="border-radius: 8px;" />
+                            <div class="input-group">
+                                <input asp-for="CurrentLicenseUrl" id="setupLicenseUrlInput" class="form-control" placeholder="Hoặc chọn tệp Giấy phép từ Thư viện Media..." style="border-radius: 8px 0 0 8px;" />
+                                <button type="button" class="btn btn-outline-success" onclick="JM_CK.openFinder('setupLicenseUrlInput', null, 'Files', 'Files:/certificates/')" style="border-radius: 0 8px 8px 0; font-weight:600;">
+                                    <i class="fas fa-folder-open"></i> Duyệt Thư viện
+                                </button>
+                            </div>
+                            <div class="form-text mt-2">Chứng nhận / Giấy phép kinh doanh giúp tin tuyển dụng của bạn uy tín hơn.</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                                <label asp-for="Description" class="form-label" style="font-weight: 600; margin-bottom:0;"></label>
+                                <button type="button" class="btn btn-sm btn-outline-success" onclick="JM_CK.insertTemplate('CompanyDescriptionEditor', 'company_description')">
+                                    <i class="fas fa-magic"></i> Chèn mẫu giới thiệu chuẩn
+                                </button>
+                            </div>
+                            <textarea asp-for="Description" id="CompanyDescriptionEditor" data-ckeditor="true" data-ck-height="240" data-ck-compact="true" class="form-control" rows="5" style="border-radius: 8px;" placeholder="Giới thiệu ngắn về công ty của bạn..."></textarea>
+                        </div>
+
+                        <div style="margin-top: 40px;">
+                            <button type="submit" class="btn btn-primary-round w-100" style="padding: 15px; font-size: 18px; font-weight: 600;">Tiếp tục & Hoàn tất thiết lập</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    
+    
+    <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+}

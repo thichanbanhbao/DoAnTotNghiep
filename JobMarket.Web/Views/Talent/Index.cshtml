@@ -1,0 +1,76 @@
+﻿@model List<JobMarket.Web.Controllers.TalentItemViewModel>
+@{
+    ViewData["Title"] = "Tìm kiếm Hồ sơ Ứng viên - Job Market";
+    string query = ViewBag.Query as string ?? "";
+}
+
+<div style="background:var(--bg-light,#f8fafc); min-height:calc(100vh - 180px); padding:32px 0 56px;">
+    <div class="container">
+        <div style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 62%,#047857 100%); color:#fff; border-radius:16px; padding:26px 30px; margin-bottom:22px;">
+            <h1 style="margin:0 0 6px; font-size:24px; font-weight:800; color:#fff;"><i class="fas fa-user-astronaut"></i> Tìm kiếm Hồ sơ Ứng viên (Talent Search)</h1>
+            <p style="margin:0 0 18px; font-size:14px; color:rgba(255,255,255,0.88);">Chủ động tìm kiếm CV ứng viên phù hợp theo kỹ năng, vị trí chuyên môn hoặc tên ứng viên.</p>
+            <form method="get" asp-action="Index" style="display:flex; gap:10px; flex-wrap:wrap; max-width:680px;">
+                <input type="search" name="q" value="@query" placeholder="Nhập kỹ năng (.NET, React, Kế toán, Marketing...) hoặc tên ứng viên..."
+                       style="flex:1; min-width:240px; height:44px; padding:0 16px; border-radius:10px; border:none; font-size:14px; outline:none;" />
+                <button type="submit" class="btn btn-primary-round" style="height:44px; padding:0 22px; background:#00b14f; color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;">
+                    <i class="fas fa-search"></i> Tìm hồ sơ
+                </button>
+            </form>
+        </div>
+
+        <div style="margin-bottom:14px; font-size:14px; color:var(--text-body,#475569); font-weight:600;">
+            Tìm thấy <strong style="color:#00b14f;">@Model.Count</strong> hồ sơ ứng viên@(string.IsNullOrEmpty(query) ? "" : $" cho từ khóa \"{query}\"")
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:42px 20px; text-align:center; color:#64748b;">
+                Không tìm thấy hồ sơ nào phù hợp với từ khóa của bạn.
+            </div>
+        }
+        else
+        {
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
+                @foreach (var item in Model)
+                {
+                    <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:18px 20px; display:flex; flex-direction:column; gap:12px; box-shadow:0 2px 8px rgba(15,23,42,0.04);">
+                        <div style="display:flex; gap:12px; align-items:center;">
+                            <img src="@(string.IsNullOrEmpty(item.AvatarUrl) ? "/images/default-avatar.png" : item.AvatarUrl)"
+                                 alt="@item.CandidateName"
+                                 onerror="this.onerror=null;this.src='/images/default-avatar.png';"
+                                 style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid var(--border,#e2e8f0); flex-shrink:0;" />
+                            <div style="min-width:0; flex:1;">
+                                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                    <div style="font-weight:700; font-size:15px; color:var(--text-dark,#0f172a); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@item.CandidateName</div>
+                                    @if (item.IsBoosted)
+                                    {
+                                        <span style="font-size:10.5px; font-weight:700; background:#fef3c7; color:#b45309; padding:2px 7px; border-radius:999px;"><i class="fas fa-crown"></i> Nổi bật</span>
+                                    }
+                                </div>
+                                <div style="font-size:13px; font-weight:600; color:#00b14f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@item.ResumeTitle</div>
+                            </div>
+                        </div>
+
+                        <p style="margin:0; font-size:13px; color:var(--text-body,#475569); line-height:1.55; min-height:40px;">
+                            @(string.IsNullOrWhiteSpace(item.Snippet) ? "Ứng viên đã đính kèm hồ sơ CV chi tiết." : item.Snippet)
+                        </p>
+
+                        <div style="margin-top:auto; padding-top:10px; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span style="font-size:11.5px; color:#94a3b8;">Cập nhật: @item.UpdatedAt.ToString("dd/MM/yyyy")</span>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <a href="/Profile/Portfolio/@item.UserId"
+                                   style="padding:7px 11px; border-radius:8px; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-id-badge"></i> Portfolio
+                                </a>
+                                <a href="/CV/View/@item.ResumeId"
+                                   style="padding:7px 11px; border-radius:8px; background:rgba(0,177,79,0.12); color:#10b981; font-weight:700; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                                    <i class="fas fa-eye"></i> Xem CV
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

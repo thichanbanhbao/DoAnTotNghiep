@@ -1,0 +1,200 @@
+@model IEnumerable<JobMarket.Models.Entities.SubscriptionPlan>
+@{
+    ViewData["Title"] = "JobMarket Pro - Nâng cấp tài khoản Premium";
+    bool isPremium = ViewBag.IsPremium ?? false;
+    string role = ViewBag.UserRole ?? "";
+    int? activePlanId = ViewBag.ActivePlanId as int?;
+    decimal activePlanPrice = ViewBag.ActivePlanPrice ?? 0m;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/premium.css" asp-append-version="true" />
+}
+
+<div class="premium-page">
+    @* --- Hero --- *@
+    <section class="premium-hero">
+        <div class="premium-hero-badge">
+            <i class="fas fa-crown"></i> JOBMARKET PRO
+        </div>
+        <h1>Mở khóa toàn bộ sức mạnh<br>tìm kiếm và tuyển dụng</h1>
+        <p>
+            @(role == "Employer"
+                ? "Nâng cấp lên JobMarket Pro để mở khóa AI chấm điểm & xếp hạng CV ứng viên, đăng tin không giới hạn và nổi bật uy tín doanh nghiệp."
+                : "Nâng cấp lên JobMarket Pro để trải nghiệm các tính năng AI, rải CV tự động, trang trí Portfolio và nổi bật hơn trong mắt nhà tuyển dụng.")
+        </p>
+
+        @if (isPremium)
+        {
+            <div class="premium-already">
+                <i class="fas fa-check-circle"></i>
+                Bạn đang sử dụng gói Premium
+            </div>
+            @if (ViewBag.ExpirationDate != null)
+            {
+                <div style="margin-top: 15px; color: rgba(255,255,255,0.8); font-size: 14px;">
+                    <i class="far fa-calendar-alt"></i> Hết hạn vào: <strong>@(((DateTime)ViewBag.ExpirationDate).ToString("dd/MM/yyyy"))</strong>
+                </div>
+            }
+        }
+    </section>
+
+    @* --- Plans --- *@
+    <section class="premium-plans">
+        <h2 class="premium-plans-title">@(role == "Employer" ? "Gói dịch vụ tuyển dụng doanh nghiệp" : "Chọn gói nâng cấp dành cho bạn")</h2>
+        <div class="plans-grid">
+            @* Basic Plan / Free Tier *@
+            <div class="plan-card">
+                <div class="plan-name">@(role == "Employer" ? "Gói Cơ Bản (NTD)" : "Basic")</div>
+                <div class="plan-price free">Miễn phí</div>
+                <div class="plan-desc">@(role == "Employer" ? "Dành cho nhà tuyển dụng mới bắt đầu" : "Gói cơ bản cho mọi người dùng")</div>
+                <ul class="plan-features">
+                    @if (role == "Employer")
+                    {
+                        <li><i class="fas fa-check"></i> Đăng tin tuyển dụng tiêu chuẩn (giới hạn)</li>
+                        <li><i class="fas fa-check"></i> Xem danh sách ứng viên nộp hồ sơ</li>
+                        <li><i class="fas fa-check"></i> Quản lý hồ sơ công ty cơ bản</li>
+                        <li><i class="fas fa-xmark"></i> Không giới hạn số lượng tin tuyển dụng</li>
+                        <li><i class="fas fa-xmark"></i> AI Lọc & Chấm điểm ứng viên tự động</li>
+                        <li><i class="fas fa-xmark"></i> Huy hiệu "Doanh nghiệp xác thực & Uy tín"</li>
+                        <li><i class="fas fa-xmark"></i> Đẩy top tin tuyển dụng liên tục</li>
+                    }
+                    else
+                    {
+                        <li><i class="fas fa-check"></i> Tìm kiếm việc làm không giới hạn</li>
+                        <li><i class="fas fa-check"></i> Tạo và quản lý CV</li>
+                        <li><i class="fas fa-check"></i> Ứng tuyển việc làm</li>
+                        <li><i class="fas fa-check"></i> Lưu việc làm yêu thích</li>
+                        <li><i class="fas fa-xmark"></i> Xem số lượng ứng viên đã nộp vào job</li>
+                        <li><i class="fas fa-xmark"></i> Huy hiệu "🔥 Nhu cầu cao" nổi bật trước NTD</li>
+                        <li><i class="fas fa-xmark"></i> Đẩy top hồ sơ tìm việc lên đầu trang</li>
+                    }
+                </ul>
+                @if (!isPremium)
+                {
+                    <div class="btn-plan basic">Đang sử dụng</div>
+                }
+                else
+                {
+                    <div class="btn-plan basic" style="opacity:0.6;">Gói miễn phí</div>
+                }
+            </div>
+
+            @* Dynamic Subscription Plans from DB *@
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var plan in Model)
+                {
+                    <div class="plan-card featured">
+                        <div class="plan-name">@plan.Name</div>
+                        <div class="plan-price premium-price">
+                            @String.Format("{0:N0}", plan.Price)<span class="currency">đ</span> 
+                            <span class="period">/ @plan.DurationDays ngày</span>
+                        </div>
+                        <div class="plan-desc">@(string.IsNullOrEmpty(plan.Description) ? (role == "Employer" ? "Dành cho doanh nghiệp tuyển dụng đột phá" : "Dành cho cá nhân muốn nổi bật") : plan.Description)</div>
+                        <ul class="plan-features">
+                            @if (role == "Employer")
+                            {
+                                <li><i class="fas fa-check"></i> <span>Đăng tin tuyển dụng không giới hạn</span></li>
+                                <li><i class="fas fa-crown"></i> <span><strong>AI Lọc &amp; Chấm điểm CV ứng viên</strong> (độc quyền Elite)</span></li>
+                                <li><i class="fas fa-crown"></i> <span><strong>Huy hiệu "Doanh nghiệp Uy tín"</strong> nổi bật trang chủ</span></li>
+                                <li><i class="fas fa-crown"></i> <span><strong>Đẩy top tin tuyển dụng</strong> ưu tiên tiếp cận ứng viên</span></li>
+                                <li><i class="fas fa-crown"></i> <span>So sánh ứng viên &amp; bảng Kanban ATS chuyên sâu</span></li>
+                                <li><i class="fas fa-crown"></i> <span>Chuyên viên CSKH hỗ trợ tuyển dụng 24/7</span></li>
+                            }
+                            else
+                            {
+                                <li><i class="fas fa-check"></i> <span>Tất cả tính năng Basic</span></li>
+                                <li><i class="fas fa-crown"></i> <span><strong>Đẩy Top CV (24h)</strong> lên đầu Kho hồ sơ NTD (/Talent)</span></li>
+                                <li><i class="fas fa-crown"></i> <span><strong>Xem chi tiết NTD nào đã xem CV</strong> của bạn</span></li>
+                                <li><i class="fas fa-crown"></i> <span><strong>Trang trí Giải thưởng &amp; Bằng khen</strong> trên Profile cá nhân</span></li>
+                                <li><i class="fas fa-crown"></i> <span><strong>Xem số lượng ứng viên</strong> cạnh tranh cho mỗi job</span></li>
+                                <li><i class="fas fa-crown"></i> <span>Huy hiệu "🔥 Nhu cầu cao" &amp; nhận thông báo việc làm tức thì</span></li>
+                            }
+                        </ul>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            if (isPremium && activePlanId == plan.PlanID)
+                            {
+                                <button class="btn-plan upgrade" disabled>
+                                    <i class="fas fa-check-circle"></i> Đang sử dụng gói này
+                                </button>
+                            }
+                            else if (isPremium && plan.Price > activePlanPrice)
+                            {
+                                <a href="/Payment?planId=@plan.PlanID" class="btn-plan upgrade" style="background: rgba(243, 156, 18, 0.2); color: #f39c12; border: 1px solid #f39c12;">
+                                    <i class="fas fa-arrow-up"></i> Nâng cấp lên gói này
+                                </a>
+                            }
+                            else if (isPremium)
+                            {
+                                <button class="btn-plan upgrade" disabled style="opacity: 0.55; cursor: not-allowed; background: #eee; color: #777;">
+                                    <i class="fas fa-ban"></i> Không thể hạ cấp gói
+                                </button>
+                            }
+                            else
+                            {
+                                <a href="/Payment?planId=@plan.PlanID" class="btn-plan upgrade">
+                                    <i class="fas fa-crown"></i> Nâng cấp ngay
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <a href="/Account/Login" class="btn-plan upgrade">
+                                <i class="fas fa-sign-in-alt"></i> Đăng nhập để nâng cấp
+                            </a>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </section>
+
+    @* --- Features Detail --- *@
+    <section class="premium-features">
+        <h2 class="premium-features-title">Tính năng Premium nổi bật</h2>
+        <div class="features-grid">
+            @if (role == "Employer")
+            {
+                <div class="feature-card">
+                    <div class="feature-icon blue"><i class="fas fa-robot"></i></div>
+                    <h4>AI Chấm điểm & Xếp hạng ứng viên</h4>
+                    <p>Hệ thống AI phân tích năng lực và tự động chấm điểm độ phù hợp của từng ứng viên đối với yêu cầu tuyển dụng.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon orange"><i class="fas fa-bolt"></i></div>
+                    <h4>Đăng tin & Đẩy top không giới hạn</h4>
+                    <p>Tiếp cận hàng triệu lượt xem từ các ứng viên tiềm năng mỗi ngày với vị trí ưu tiên hàng đầu.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon green"><i class="fas fa-shield-alt"></i></div>
+                    <h4>Huy hiệu Doanh nghiệp Uy tín</h4>
+                    <p>Khẳng định thương hiệu tuyển dụng chuyên nghiệp, gia tăng tỷ lệ ứng tuyển chất lượng cao.</p>
+                </div>
+            }
+            else
+            {
+                <div class="feature-card">
+                    <div class="feature-icon orange"><i class="fas fa-chart-bar"></i></div>
+                    <h4>Thống kê lượt ứng tuyển</h4>
+                    <p>Xem số lượng ứng viên đã nộp vào từng công việc để biết mức độ cạnh tranh trước khi nộp hồ sơ.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon green"><i class="fas fa-fire"></i></div>
+                    <h4>Huy hiệu 🔥 Nhu cầu cao</h4>
+                    <p>Được gắn badge đặc biệt giúp CV của bạn nổi bật hàng đầu trong danh sách của nhà tuyển dụng.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon blue"><i class="fas fa-star"></i></div>
+                    <h4>Ưu tiên hiển thị hồ sơ</h4>
+                    <p>Hồ sơ cá nhân được ưu tiên đề xuất tới hàng nghìn nhà tuyển dụng đang tìm kiếm nhân tài.</p>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+}

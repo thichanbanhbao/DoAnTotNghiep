@@ -1,0 +1,102 @@
+using JobMarket.DAL.Data;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace JobMarket.Web.Controllers
+{
+    public class CompanyCardVM
+    {
+        public int CompanyID { get; set; }
+        public string CompanyName { get; set; } = "";
+        public string? LogoUrl { get; set; }
+        public string? Industry { get; set; }
+        public string? Address { get; set; }
+        public bool IsVerified { get; set; }
+        public int OpenJobs { get; set; }
+        public double AvgRating { get; set; }
+        public int ReviewCount { get; set; }
+    }
+
+    public class ReviewItemVM
+    {
+        public int Rating { get; set; }
+        public string? Comment { get; set; }
+        public string UserName { get; set; } = "";
+        public DateTime CreatedAt { get; set; }
+    }
+
+    public class CompanyDirectoryController : Controller
+    {
+        private readonly JobMarketDbContext _db;
+        public CompanyDirectoryController(JobMarketDbContext db) { _db = db; }
+
+        [HttpGet]
+        public async Task<IActionResult> Index(string? q, string? industry, bool verified = false, int page = 1)
+        {
+            if (User.IsInRole("Employer"))
+            {
+                return RedirectToAction("Profile", "Company");
+            }
+            const int pageSize = 12;
+            var query = _db.Companies.AsNoTracking().Where(c => !c.User.IsLocked);
+            if (!string.IsNullOrWhiteSpace(q))
+            {
+                q = q.Trim();
+                if (q.Length > 100) q = q[..100];
+                query = query.Where(c => c.CompanyName.Contains(q) || (c.Address != null && c.Address.Contains(q)));
+            }
+            if (!string.IsNullOrWhiteSpace(industry)) query = query.Where(c => c.Industry == industry);
+            if (verified) query = query.Where(c => c.IsVerified);
+
+            int total = await query.CountAsync();
+            int pages = Math.Max(1, (int)Math.Ceiling(total / (double)pageSize));
+            page = Math.Clamp(page, 1, pages);
+
+            var items = await query
+                .OrderByDescending(c => c.IsVerified)
+                .ThenByDescending(c => c.Jobs.Count(j => j.Status == "Active"))
+                .ThenBy(c => c.CompanyName)
+                .Skip((page - 1) * pageSize).Take(pageSize)
+                .Select(c => new CompanyCardVM
+                {
+                    CompanyID = c.CompanyID, CompanyName = c.CompanyName, LogoUrl = c.LogoUrl,
+                    Industry = c.Industry, Address = c.Address, IsVerified = c.IsVerified,
+                    OpenJobs = c.Jobs.Count(j => j.Status == "Active"),
+                    ReviewCount = _db.CompanyReviews.Count(r => r.CompanyID == c.CompanyID && r.Status == "Approved"),
+                    AvgRating = _db.CompanyReviews.Where(r => r.CompanyID == c.CompanyID && r.Status == "Approved").Average(r => (double?)r.Rating) ?? 0
+                }).ToListAsync();
+
+            ViewBag.Industries = await _db.Companies.Where(c => c.Industry != null && c.Industry != "")
+                .Select(c => c.Industry!).Distinct().OrderBy(x => x).ToListAsync();
+            ViewBag.Q = q; ViewBag.Industry = industry; ViewBag.Verified = verified;
+            ViewBag.Page = page; ViewBag.Pages = pages; ViewBag.Total = total;
+            return View(items);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Detail(int id)
+        {
+            var company = await _db.Companies.AsNoTracking().Include(c => c.User)
+                .FirstOrDefaultAsync(c => c.CompanyID == id && !c.User.IsLocked);
+            if (company == null) return NotFound();
+
+            ViewBag.Jobs = await _db.Jobs.AsNoTracking()
+                .Where(j => j.CompanyID == id && j.Status == "Active")
+                .OrderByDescending(j => j.CreatedAt).ToListAsync();
+
+            var approved = _db.CompanyReviews.AsNoTracking().Where(r => r.CompanyID == id && r.Status == "Approved");
+            ViewBag.Reviews = await (from r in approved
+                                     join u in _db.Users on r.UserID equals u.UserID
+                                     orderby r.CreatedAt descending
+                                     select new ReviewItemVM { Rating = r.Rating, Comment = r.Comment, UserName = u.FullName, CreatedAt = r.CreatedAt })
+                                    .Take(50).ToListAsync();
+            ViewBag.ReviewCount = await approved.CountAsync();
+            ViewBag.AvgRating = await approved.Select(r => (double?)r.Rating).AverageAsync() ?? 0.0;
+
+            int me = JobMarket.Web.Services.ChatAccess.GetUserId(User);
+            ViewBag.CanReview = User.IsInRole("Candidate") && await CompanyReviewController.CanReviewAsync(_db, me, id);
+            ViewBag.MyReview = me > 0 ? await _db.CompanyReviews.AsNoTracking().FirstOrDefaultAsync(r => r.CompanyID == id && r.UserID == me) : null;
+            return View(company);
+        }
+    }
+}

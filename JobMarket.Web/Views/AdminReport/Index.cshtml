@@ -1,0 +1,151 @@
+@model IEnumerable<JobMarket.Models.Entities.JobReport>
+@{
+    ViewData["Title"] = "Quản lý & Xử lý Báo cáo Vi phạm";
+    Layout = "_AdminLayout";
+    string currentStatus = ViewBag.CurrentStatus ?? "";
+    string Tab(string s) => currentStatus == s ? "background:var(--primary);color:#fff;border-color:var(--primary);" : "";
+}
+
+<div class="admin-toolbar">
+    <div class="admin-toolbar-group">
+        <a asp-action="Index" asp-route-status="" class="btn-outline-round btn-sm-pad" style="@Tab("")">Tất cả</a>
+        <a asp-action="Index" asp-route-status="Pending" class="btn-outline-round btn-sm-pad" style="@Tab("Pending")">Chờ xử lý</a>
+        <a asp-action="Index" asp-route-status="Resolved" class="btn-outline-round btn-sm-pad" style="@Tab("Resolved")">Đã xử lý vi phạm</a>
+        <a asp-action="Index" asp-route-status="Dismissed" class="btn-outline-round btn-sm-pad" style="@Tab("Dismissed")">Đã bác bỏ</a>
+    </div>
+</div>
+
+<div class="admin-table-container">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th style="white-space:nowrap;">Mã BC</th>
+                <th>Công việc bị báo cáo</th>
+                <th>Công ty / NTD</th>
+                <th>Người báo cáo</th>
+                <th>Lý do &amp; Chi tiết</th>
+                <th style="white-space:nowrap;">Thời gian</th>
+                <th style="white-space:nowrap;">Trạng thái</th>
+                <th style="white-space:nowrap;">Biện pháp xử lý</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model == null || !Model.Any())
+            {
+                <tr>
+                    <td colspan="8" style="text-align: center; color: var(--muted); padding: 30px;">
+                        <i class="fas fa-check-circle" style="font-size:32px; color:var(--primary); margin-bottom:10px; display:block;"></i>
+                        Hiện tại không có báo cáo nào cần xử lý.
+                    </td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td style="font-weight:700; white-space:nowrap;">#@r.ReportID</td>
+                        <td style="min-width:140px;">
+                            @if (r.Job != null)
+                            {
+                                <div class="cell-wrap" style="font-weight:600;">
+                                    <a href="/Job/Detail/@r.JobID" target="_blank" rel="noopener noreferrer" style="color:var(--primary); text-decoration:none;">
+                                        @r.Job.Title <i class="fas fa-external-link-alt" style="font-size:11px;"></i>
+                                    </a>
+                                </div>
+                                <div class="admin-hint" style="margin-top:4px;">Trạng thái tin: <span class="badge-soft @(r.Job.Status == "Active" ? "" : "amber")">@r.Job.Status</span></div>
+                            }
+                            else
+                            {
+                                <span class="admin-hint">Tin tuyển dụng đã bị xóa</span>
+                            }
+                        </td>
+                        <td style="min-width:120px;">
+                            @if (r.Job?.Company != null)
+                            {
+                                <div style="font-weight:600;">@r.Job.Company.CompanyName</div>
+                                <div class="admin-hint cell-wrap">@(r.Job.Company.User?.Email ?? "N/A")</div>
+                            }
+                            else
+                            {
+                                <span class="admin-hint">N/A</span>
+                            }
+                        </td>
+                        <td style="min-width:120px;">
+                            <div style="font-weight:500;">@(r.User?.FullName ?? "Ứng viên")</div>
+                            <div class="admin-hint cell-wrap">@(r.User?.Email ?? "")</div>
+                        </td>
+                        <td style="min-width:170px; max-width:230px;">
+                            <div style="color:#ef4444; font-weight:600; font-size:13px; margin-bottom:4px;">
+                                <i class="fas fa-exclamation-triangle"></i> @r.Reason
+                            </div>
+                            @if (!string.IsNullOrEmpty(r.Details))
+                            {
+                                <div class="cell-wrap" style="font-size:12.5px; color:var(--text); background:var(--th-bg); padding:6px 10px; border-radius:6px; border-left:3px solid #ef4444;">
+                                    @r.Details
+                                </div>
+                            }
+                        </td>
+                        <td class="admin-hint" style="white-space:nowrap;">@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td style="white-space:nowrap;">
+                            @if (r.Status == "Pending")
+                            {
+                                <span class="badge-soft red">Chờ xử lý</span>
+                            }
+                            else if (r.Status == "Resolved")
+                            {
+                                <span class="badge-soft">Đã xử lý</span>
+                            }
+                            else
+                            {
+                                <span class="badge-soft blue">Đã bác bỏ</span>
+                            }
+                        </td>
+                        <td style="min-width: 190px;">
+                            @if (r.Status == "Pending")
+                            {
+                                <div style="display:flex; flex-direction:column; gap:6px;">
+                                    @if (r.Job != null && r.Job.Status == "Active")
+                                    {
+                                        <form asp-action="RemoveJob" method="post" data-confirm="Bạn có chắc chắn muốn GỠ BỎ tin tuyển dụng vi phạm này không?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="reportId" value="@r.ReportID" />
+                                            <input type="hidden" name="jobId" value="@r.JobID" />
+                                            <button type="submit" class="btn-outline-round btn-sm-pad btn-amber-outline btn-full">
+                                                <i class="fas fa-ban"></i> Gỡ tin vi phạm
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (r.Job?.Company?.User != null && r.Job.Company.User.Role != "Banned")
+                                    {
+                                        <form asp-action="BanEmployer" method="post" data-confirm="CẢNH BÁO: Khóa toàn bộ tài khoản Nhà tuyển dụng này và hạ tất cả tin đăng?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="reportId" value="@r.ReportID" />
+                                            <input type="hidden" name="userId" value="@r.Job.Company.UserID" />
+                                            <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline btn-full">
+                                                <i class="fas fa-user-slash"></i> Khóa tài khoản NTD
+                                            </button>
+                                        </form>
+                                    }
+
+                                    <form asp-action="Dismiss" method="post" data-confirm="Bác bỏ báo cáo này (Báo cáo không đúng thực tế)?">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@r.ReportID" />
+                                        <button type="submit" class="btn-outline-round btn-sm-pad btn-full">
+                                            <i class="fas fa-times"></i> Bác bỏ báo cáo
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="admin-hint"><i class="fas fa-check"></i> Đã hoàn tất</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

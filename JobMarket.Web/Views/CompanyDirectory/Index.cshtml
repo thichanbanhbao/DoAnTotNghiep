@@ -1,0 +1,85 @@
+@model List<JobMarket.Web.Controllers.CompanyCardVM>
+@{
+    ViewData["Title"] = "Danh bạ công ty";
+    string? q = ViewBag.Q; string? industry = ViewBag.Industry; bool verified = ViewBag.Verified;
+    int page = ViewBag.Page, pages = ViewBag.Pages;
+}
+<style>
+  .cd-wrap,.cd-wrap *{box-sizing:border-box}
+  .cd-wrap{max-width:1180px;margin:28px auto;padding:0 16px}
+  .cd-hero{background:linear-gradient(135deg,#00b14f,#047857);color:#fff;border-radius:16px;padding:32px;margin-bottom:22px}
+  .cd-hero h1{margin:0 0 6px;font-size:28px;color:#fff}
+  .cd-filter{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .cd-filter input,.cd-filter select{padding:10px 14px;border-radius:10px;border:1px solid var(--border,#e5e7eb);min-width:200px;font:inherit;background:var(--bg-white,#fff);color:var(--text-dark,#111827)}
+  .cd-filter button{background:#111827;color:#fff;border:0;border-radius:10px;padding:10px 22px;cursor:pointer;font-weight:600}
+  .cd-filter label{display:flex;align-items:center;gap:6px;color:#fff}
+  .cd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .cd-card{background:var(--bg-white,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:.2s;display:block}
+  .cd-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.09);border-color:#00b14f}
+  .cd-logo{width:72px;height:72px;border:1px solid var(--border,#eee);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface-2,#fff);margin-bottom:12px;font-size:26px;font-weight:700;color:#00b14f}
+  .cd-logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .cd-name{font-weight:700;font-size:16px;overflow-wrap:anywhere;color:var(--text-dark,#111827)}
+  .cd-ver{color:#00b14f;font-size:14px}
+  .cd-meta{color:var(--text-muted,#6b7280);font-size:13px;margin-top:4px}
+  .cd-jobs{margin-top:10px;display:inline-block;background:rgba(0,177,79,0.12);color:#10b981;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:600}
+  .cd-pager{text-align:center;margin:22px 0}
+  .cd-pager a{display:inline-block;padding:6px 12px;margin:0 2px;border:1px solid var(--border,#e5e7eb);border-radius:8px;text-decoration:none;color:var(--text-body,#374151)}
+  .cd-pager a.on{background:#00b14f;color:#fff;border-color:#00b14f}
+  @@media(max-width:640px){
+    .cd-wrap{margin:16px auto;padding:0 12px}
+    .cd-hero{padding:20px 16px}
+    .cd-hero h1{font-size:22px}
+    .cd-filter{flex-direction:column;align-items:stretch}
+    .cd-filter input,.cd-filter select,.cd-filter button{width:100%;min-width:0}
+    .cd-grid{grid-template-columns:1fr}
+  }
+</style>
+<div class="cd-wrap">
+  <div class="cd-hero">
+    <h1><i class="fas fa-building"></i> Danh bạ công ty</h1>
+    <div>Khám phá @ViewBag.Total công ty đang tuyển dụng trên JobMarket</div>
+    <form method="get" class="cd-filter">
+      <input type="text" name="q" value="@q" maxlength="100" placeholder="Tên công ty, địa điểm..." />
+      <select name="industry">
+        <option value="">Tất cả ngành</option>
+        @foreach (string i in ViewBag.Industries)
+        {
+            <option value="@i" selected="@(i == industry)">@i</option>
+        }
+      </select>
+      <label><input type="checkbox" name="verified" value="true" checked="@verified" style="min-width:0" /> Đã xác thực</label>
+      <button type="submit"><i class="fas fa-search"></i> Tìm kiếm</button>
+    </form>
+  </div>
+
+  @if (!Model.Any())
+  {
+      <p style="text-align:center;color:#9ca3af;padding:40px 0">Không tìm thấy công ty phù hợp.</p>
+  }
+  <div class="cd-grid">
+    @foreach (var c in Model)
+    {
+        <a class="cd-card" asp-action="Detail" asp-route-id="@c.CompanyID">
+          <div class="cd-logo">
+            @if (!string.IsNullOrEmpty(c.LogoUrl)) { <img src="@c.LogoUrl" alt="@c.CompanyName" loading="lazy" onerror="this.onerror=null;this.src='/images/default-company.png';" /> }
+            else { @(c.CompanyName.Substring(0, 1).ToUpper()) }
+          </div>
+          <div class="cd-name">@c.CompanyName @if (c.IsVerified) { <i class="fas fa-circle-check cd-ver" title="Đã xác thực"></i> }</div>
+          <div class="cd-meta">@(c.Industry ?? "Chưa cập nhật ngành")</div>
+          <div class="cd-meta"><i class="fas fa-location-dot"></i> @(c.Address ?? "—")</div>
+          @if (c.ReviewCount > 0) { <div class="cd-meta" style="color:#f59e0b"><i class="fas fa-star"></i> @c.AvgRating.ToString("0.0") <span style="color:#9ca3af">(@c.ReviewCount đánh giá)</span></div> }
+          <span class="cd-jobs">@c.OpenJobs việc đang tuyển</span>
+        </a>
+    }
+  </div>
+
+  @if (pages > 1)
+  {
+      <div class="cd-pager">
+        @for (int i = 1; i <= pages; i++)
+        {
+            <a asp-action="Index" asp-route-q="@q" asp-route-industry="@industry" asp-route-verified="@(verified ? "true" : null)" asp-route-page="@i" class="@(i == page ? "on" : "")">@i</a>
+        }
+      </div>
+  }
+</div>

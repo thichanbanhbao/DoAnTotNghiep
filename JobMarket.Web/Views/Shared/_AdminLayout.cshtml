@@ -1,0 +1,149 @@
+﻿@using JobMarket.Web.Services
+@{
+    var ctrl = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    var allMenu = new List<(string Header, string Ctrl, string Act, string Icon, string Text)>
+    {
+        ("Hệ thống", "Admin", "Index", "fa-chart-line", "Dashboard"),
+        ("Hệ thống", "AdminStaff", "Index", "fa-user-shield", "Quản lý Nhân sự Admin"),
+        ("Hệ thống", "AdminAudit", "Index", "fa-clipboard-list", "Nhật ký hoạt động"),
+        ("Hệ thống", "AdminExport", "Index", "fa-file-export", "Xuất báo cáo"),
+        ("Nghiệp vụ cốt lõi", "AdminUser", "Index", "fa-users", "Quản lý Người dùng"),
+        ("Nghiệp vụ cốt lõi", "AdminJob", "Index", "fa-file-alt", "Kiểm duyệt Tin"),
+        ("Nghiệp vụ cốt lõi", "AdminReport", "Index", "fa-flag", "Xử lý Báo cáo vi phạm"),
+        ("Nghiệp vụ cốt lõi", "AdminCompany", "Index", "fa-building", "Xác thực Công ty"),
+        ("Nghiệp vụ cốt lõi", "AdminReview", "Index", "fa-star", "Duyệt đánh giá công ty"),
+        ("Nghiệp vụ cốt lõi", "AdminSupport", "Index", "fa-headset", "Hỗ trợ & Khiếu nại"),
+        ("Doanh thu & Kinh doanh", "AdminRevenue", "Index", "fa-chart-pie", "Báo cáo Doanh thu"),
+        ("Doanh thu & Kinh doanh", "AdminRevenue", "Transactions", "fa-file-invoice-dollar", "Lịch sử Giao dịch"),
+        ("Doanh thu & Kinh doanh", "AdminRevenue", "Plans", "fa-crown", "Quản lý Gói dịch vụ"),
+        ("Công cụ & CMS", "AdminMarketing", "Index", "fa-bullhorn", "Chiến dịch Marketing"),
+        ("Công cụ & CMS", "AdminBanner", "Index", "fa-images", "Quản lý Banner"),
+        ("Công cụ & CMS", "AdminPartner", "Index", "fa-handshake", "Quản lý Đối tác"),
+        ("Công cụ & CMS", "AdminBlog", "Index", "fa-newspaper", "Blog & Cẩm nang"),
+    };
+    var menu = allMenu.Where(m => AdminRbac.CanAccessController(User, m.Ctrl)).ToList();
+    bool IsActive(string c, string a) => ctrl == c && (c != "AdminRevenue" || act == a || (a == "Plans" && act.EndsWith("Plan")));
+    var current = menu.FirstOrDefault(m => IsActive(m.Ctrl, m.Act));
+    var groupName = current.Header ?? "Hệ thống";
+    var roleBadgeText = AdminRbac.GetUserRoleLabel(User);
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <script src="~/js/csrf.js" asp-append-version="true"></script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Quản trị JobMarket</title>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('admin-theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+                if (localStorage.getItem('admin-collapsed') === '1') document.documentElement.classList.add('sidebar-collapsed');
+            } catch (e) { }
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="admin-wrapper">
+        <aside class="admin-sidebar" id="adminSidebar">
+            <div class="admin-sidebar-header">
+                <a asp-controller="Admin" asp-action="Index">
+                    <i class="fas fa-briefcase"></i> <b class="brand-text">Job<span>Market</span></b>
+                </a>
+            </div>
+
+            <ul class="admin-menu" id="adminMenu">
+                @{ string lastHeader = ""; }
+                @foreach (var m in menu)
+                {
+                    if (m.Header != lastHeader)
+                    {
+                        lastHeader = m.Header;
+                        <li class="admin-menu-header">@m.Header</li>
+                    }
+                    <li data-menu-text="@m.Text.ToLowerInvariant()">
+                        <a asp-controller="@m.Ctrl" asp-action="@m.Act" class="@(IsActive(m.Ctrl, m.Act) ? "active" : "")" title="@m.Text">
+                            <i class="fas @m.Icon"></i> <span class="menu-text">@m.Text</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <div class="admin-main">
+            <header class="admin-header">
+                <div class="header-left">
+                    <button type="button" class="icon-btn" id="sidebarToggle" title="Thu gọn/mở rộng menu" aria-label="Thu gọn menu"><i class="fas fa-bars"></i></button>
+                    <div class="admin-search">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="adminSearch" placeholder="Tìm menu chức năng... (nhấn /)" autocomplete="off" aria-label="Tìm menu chức năng" />
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button type="button" class="icon-btn" id="themeToggle" title="Chế độ sáng/tối" aria-label="Chế độ sáng/tối"><i class="fas fa-moon"></i></button>
+                    <a class="icon-btn" href="/" target="_blank" title="Xem trang web" aria-label="Xem trang web"><i class="fas fa-external-link-alt"></i></a>
+                    <div class="header-user">
+                        <div class="header-user-info">
+                            <span class="avatar">@((User.Identity?.Name ?? "A").Substring(0, 1).ToUpperInvariant())</span>
+                            <span class="user-name">@User.Identity?.Name</span>
+                            @if (!string.IsNullOrEmpty(roleBadgeText))
+                            {
+                                <span class="badge-soft blue" style="font-size:11px; padding:2px 8px; white-space:nowrap;">@roleBadgeText</span>
+                            }
+                        </div>
+                        <form asp-controller="AdminAccount" asp-action="Logout" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-outline-round btn-logout"><i class="fas fa-sign-out-alt"></i> <span class="logout-text">Đăng xuất</span></button>
+                        </form>
+                    </div>
+                </div>
+            </header>
+
+            <div class="admin-content">
+                <div class="page-head">
+                    <h2 class="page-title">@ViewData["Title"]</h2>
+                    <nav class="breadcrumb-admin" aria-label="breadcrumb">
+                        <a asp-controller="Admin" asp-action="Index"><i class="fas fa-home"></i> Quản trị</a>
+                        @if (ctrl != "Admin")
+                        {
+                            <span class="sep">/</span><span>@groupName</span>
+                        }
+                        <span class="sep">/</span><span class="current">@ViewData["Title"]</span>
+                    </nav>
+                </div>
+
+                @if (TempData["SuccessMessage"] != null)
+                {
+                    <div class="toast-data" data-type="success" data-msg="@TempData["SuccessMessage"]"></div>
+                }
+                @if (TempData["ErrorMessage"] != null)
+                {
+                    <div class="toast-data" data-type="error" data-msg="@TempData["ErrorMessage"]"></div>
+                }
+
+                @RenderBody()
+            </div>
+
+            <footer class="admin-footer">&copy; 2026 Admin Panel - JobMarket</footer>
+        </div>
+    </div>
+
+    <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+    <script src="~/js/security-guard.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

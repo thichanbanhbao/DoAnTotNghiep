@@ -1,0 +1,570 @@
+using JobMarket.DAL.Repositories;
+using JobMarket.Models.Entities;
+using JobMarket.Models.ViewModels;
+using Microsoft.EntityFrameworkCore;
+
+namespace JobMarket.BLL.Services
+{
+    /// <summary>
+    /// Service quản lý việc làm
+    /// </summary>
+    public class JobService
+    {
+        private readonly JobRepository _jobRepo;
+        private readonly CompanyRepository _companyRepo;
+        private readonly ApplicationRepository _appRepo;
+        private readonly SavedJobRepository _savedJobRepo;
+
+        public JobService(JobRepository jobRepo, CompanyRepository companyRepo, ApplicationRepository appRepo, SavedJobRepository savedJobRepo)
+        {
+            _jobRepo = jobRepo;
+            _companyRepo = companyRepo;
+            _appRepo = appRepo;
+            _savedJobRepo = savedJobRepo;
+        }
+
+        // Tìm kiếm việc làm (kèm gợi ý cá nhân hóa dựa trên lịch sử tìm kiếm & ngành nghề quan tâm)
+        public async Task<JobSearchViewModel> SearchJobsAsync(JobSearchViewModel searchParams, int? currentUserId = null, string? lastSearchHistory = null)
+        {
+            var jobs = await _jobRepo.GetActiveJobsAsync(
+                searchParams.Keyword, 
+                searchParams.Location,
+                searchParams.CategoryId,
+                searchParams.SelectedJobTypes,
+                searchParams.SelectedSalaries,
+                searchParams.SelectedExperiences,
+                searchParams.SortOrder,
+                searchParams.Badge,
+                searchParams.SelectedBadges);
+
+            var categories = await _jobRepo.GetCategoriesAsync();
+
+            searchParams.Categories = categories;
+            searchParams.Jobs = jobs.Select(j => MapToJobItem(j)).ToList();
+
+            // Gợi ý việc làm theo lịch sử tìm kiếm hoặc công việc ứng viên đang quan tâm (ngành nghề đã ứng tuyển/đã lưu)
+            await PopulateRecommendedJobsAsync(searchParams, currentUserId, lastSearchHistory);
+
+            return searchParams;
+        }
+
+        private async Task PopulateRecommendedJobsAsync(JobSearchViewModel searchParams, int? currentUserId, string? lastSearchHistory)
+        {
+            try
+            {
+                var targetCategoryIds = new HashSet<int>();
+                var targetKeywords = new List<string>();
+                string reason = "Việc làm gợi ý phù hợp nhất với bạn";
+
+                // 1. Phân tích lịch sử ứng tuyển & lưu việc của User nếu đã đăng nhập
+                if (currentUserId.HasValue && currentUserId.Value > 0)
+                {
+                    var userApplications = await _appRepo.GetByUserIdAsync(currentUserId.Value);
+                    if (userApplications.Any())
+                    {
+                        var recentApp = userApplications.First();
+                        if (recentApp.Job?.CategoryID.HasValue == true)
+                        {
+                            targetCategoryIds.Add(recentApp.Job.CategoryID.Value);
+                            reason = $"Gợi ý dựa trên công việc bạn vừa ứng tuyển: {recentApp.Job.Category?.CategoryName ?? recentApp.Job.Title}";
+                        }
+                    }
+
+                    if (!targetCategoryIds.Any())
+                    {
+                        var savedJobIds = await _savedJobRepo.GetSavedJobIdsAsync(currentUserId.Value);
+                        if (savedJobIds.Any())
+                        {
+                            var firstSaved = await _jobRepo.GetByIdAsync(savedJobIds.First());
+                            if (firstSaved?.CategoryID.HasValue == true)
+                            {
+                                targetCategoryIds.Add(firstSaved.CategoryID.Value);
+                                reason = $"Gợi ý từ danh sách việc làm bạn đang quan tâm: {firstSaved.Category?.CategoryName ?? firstSaved.Title}";
+                            }
+                        }
+                    }
+                }
+
+                // 2. Phân tích từ khóa tìm kiếm gần nhất từ Cookie hoặc Query
+                if (!string.IsNullOrEmpty(lastSearchHistory))
+                {
+                    targetKeywords.Add(lastSearchHistory.Trim());
+                    if (!targetCategoryIds.Any())
+                    {
+                        reason = $"Gợi ý việc làm liên quan đến từ khóa bạn vừa tìm: \"{lastSearchHistory}\"";
+                    }
+                }
+
+                // Nếu người dùng đang chọn lọc 1 ngành nghề cụ thể -> ưu tiên tuyệt đối đúng ngành đang lọc
+                if (searchParams.CategoryId.HasValue && searchParams.CategoryId.Value > 0)
+                {
+                    targetCategoryIds.Clear();
+                    targetCategoryIds.Add(searchParams.CategoryId.Value);
+                    var catObj = searchParams.Categories.FirstOrDefault(c => c.CategoryID == searchParams.CategoryId.Value);
+                    if (catObj != null)
+                    {
+                        reason = $"Gợi ý thêm các việc làm hấp dẫn thuộc nhóm ngành {catObj.CategoryName}";
+                    }
+                }
+
+                // Lấy tất cả việc làm active để lọc gợi ý
+                var allActiveJobs = await _jobRepo.GetActiveJobsAsync();
+                var currentResultJobIds = searchParams.Jobs.Select(j => j.Id).ToHashSet();
+
+                var recommendedQuery = allActiveJobs.AsEnumerable();
+
+                if (targetCategoryIds.Any())
+                {
+                    recommendedQuery = recommendedQuery.Where(j => j.CategoryID.HasValue && targetCategoryIds.Contains(j.CategoryID.Value));
+                }
+                else if (targetKeywords.Any())
+                {
+                    var kw = targetKeywords.First().ToLower();
+                    recommendedQuery = recommendedQuery.Where(j => 
+                        j.Title.ToLower().Contains(kw) || 
+                        (j.Category != null && j.Category.CategoryName.ToLower().Contains(kw)) ||
+                        (j.Description != null && j.Description.ToLower().Contains(kw)));
+                }
+                else
+                {
+                    // Mặc định: Lấy các việc làm IT hoặc việc làm Hot được quan tâm nhiều nhất
+                    recommendedQuery = recommendedQuery.Where(j => j.IsHot || j.IsUrgent || (j.CategoryID.HasValue && j.CategoryID == 1));
+                    reason = "Việc làm nổi bật & xu hướng tuyển dụng mới nhất";
+                }
+
+                // Sắp xếp các việc làm gợi ý: Ưu tiên lương cao nhất (xếp từ cao tới thấp theo mức lương)
+                var sortedRecs = recommendedQuery
+                    .OrderByDescending(j => _jobRepo.GetJobMaxSalary(j))
+                    .ThenByDescending(j => j.CreatedAt)
+                    .Take(4)
+                    .Select(j => MapToJobItem(j))
+                    .ToList();
+
+                searchParams.RecommendedJobs = sortedRecs;
+                searchParams.RecommendationReason = reason;
+            }
+            catch
+            {
+                // Fallback im lặng nếu có ngoại lệ để không ngắt luồng tìm kiếm
+            }
+        }
+
+        private JobItemViewModel MapToJobItem(Job j)
+        {
+            return new JobItemViewModel
+            {
+                Id = j.JobID,
+                Title = j.Title,
+                CompanyName = j.Company?.CompanyName ?? "Doanh nghiệp tuyển dụng",
+                CompanyLogo = j.Company?.LogoUrl ?? "",
+                Location = j.Location ?? "",
+                Salary = FormatSalary(j.SalaryText, j.SalaryMin, j.SalaryMax),
+                TimePosted = GetTimeAgo(j.CreatedAt),
+                IsHot = j.IsHot,
+                IsNew = j.IsNew,
+                IsUrgent = j.IsUrgent,
+                ApplicantsCount = j.Applications?.Count ?? 0,
+                Tags = new List<string> { j.JobType ?? "Full-time", j.Category?.CategoryName ?? "" }
+            };
+        }
+
+        public async Task<List<Category>> GetCategoriesAsync()
+        {
+            return await _jobRepo.GetCategoriesAsync();
+        }
+
+        // Lấy danh sách việc làm nổi bật cho trang chủ
+        public async Task<List<JobItemViewModel>> GetFeaturedJobsAsync(int limit = 6)
+        {
+            var jobs = await _jobRepo.GetFeaturedJobsAsync(limit);
+
+            return jobs.Select(j => new JobItemViewModel
+            {
+                Id = j.JobID,
+                Title = j.Title,
+                CompanyName = j.Company.CompanyName,
+                CompanyLogo = j.Company.LogoUrl ?? "",
+                Location = j.Location ?? "Thỏa thuận",
+                Salary = FormatSalary(j.SalaryText, j.SalaryMin, j.SalaryMax),
+                TimePosted = GetTimeAgo(j.CreatedAt),
+                IsHot = j.IsHot,
+                Tags = new List<string> { j.JobType ?? "Full-time", j.Category?.CategoryName ?? "" }.Where(t => !string.IsNullOrEmpty(t)).ToList()
+            }).ToList();
+        }
+
+        // Lấy danh sách job đã đăng bởi employer
+        public async Task<EmployerDashboardViewModel> GetEmployerDashboardAsync(int userId)
+        {
+            var jobs = await _jobRepo.GetJobsByCompanyUserIdAsync(userId);
+
+            var company = await _companyRepo.GetByUserIdAsync(userId);
+
+            var dashboard = new EmployerDashboardViewModel
+            {
+                ActiveJobs = jobs.Count(j => j.Status == "Active"),
+                TotalApplications = jobs.Sum(j => j.Applications.Count),
+                TotalViews = jobs.Count * 150, // Giả lập lượt xem
+                IsCompanyVerified = company?.IsVerified ?? false,
+                CompanyName = company?.CompanyName ?? "",
+                PostedJobs = jobs.Select(j => new PostedJobItemViewModel
+                {
+                    Id = j.JobID,
+                    Title = j.Title,
+                    Category = j.Category?.CategoryName ?? "",
+                    Location = j.Location ?? "",
+                    Salary = FormatSalary(j.SalaryText, j.SalaryMin, j.SalaryMax),
+                    DatePosted = j.CreatedAt,
+                    Status = j.Status,
+                    ApplicantCount = j.Applications.Count,
+                    NewApplicantCount = j.Applications.Count(a => a.Status == "Pending")
+                }).ToList()
+            };
+
+            return dashboard;
+        }
+
+        // Đăng tin tuyển dụng mới
+        public async Task<Job?> CreateJobAsync(JobPostViewModel model, int userId)
+        {
+            var company = await _companyRepo.GetByUserIdAsync(userId);
+            if (company == null) return null;
+
+            var formattedSalary = FormatSalary(model.SalaryRange);
+            var (minSalary, maxSalary) = ParseMinMaxSalary(formattedSalary);
+
+            // Tìm CategoryID tương ứng theo Industry
+            int? categoryId = null;
+            if (!string.IsNullOrEmpty(model.Industry))
+            {
+                var categories = await _jobRepo.GetCategoriesAsync();
+                var cat = categories.FirstOrDefault(c => 
+                    c.CategoryName.Contains(model.Industry, StringComparison.OrdinalIgnoreCase) ||
+                    (model.Industry == "IT" && (c.CategoryName.Contains("IT") || c.CategoryName.Contains("Phần mềm"))) ||
+                    (model.Industry == "Marketing" && c.CategoryName.Contains("Marketing")) ||
+                    (model.Industry == "Sales" && (c.CategoryName.Contains("Kinh doanh") || c.CategoryName.Contains("Bán hàng"))) ||
+                    (model.Industry == "Finance" && (c.CategoryName.Contains("Tài chính") || c.CategoryName.Contains("Kế toán"))) ||
+                    (model.Industry == "HR" && (c.CategoryName.Contains("Nhân sự") || c.CategoryName.Contains("Hành chính"))));
+                if (cat != null)
+                {
+                    categoryId = cat.CategoryID;
+                }
+            }
+
+            var job = new Job
+            {
+                CompanyID = company.CompanyID,
+                CategoryID = categoryId,
+                Title = model.Title,
+                Location = model.Location,
+                SalaryText = formattedSalary,
+                SalaryMin = minSalary,
+                SalaryMax = maxSalary,
+                JobType = model.JobType,
+                Experience = model.Experience,
+                Description = model.Description,
+                Requirements = model.Requirements,
+                Benefits = model.Benefits,
+                ExpirationDate = model.ExpiryDate,
+                IsNew = true,
+                Status = "Active"
+            };
+
+            await _jobRepo.AddAsync(job);
+            return job;
+        }
+
+        // Lấy job để chỉnh sửa (chỉ employer sở hữu)
+        public async Task<JobPostViewModel?> GetJobForEditAsync(int jobId, int userId)
+        {
+            var job = await _jobRepo.GetByIdForEditAsync(jobId, userId);
+            if (job == null) return null;
+
+            // Map legacy values to new standardized values for UI consistency
+            var location = job.Location ?? "";
+            if (location == "Hanoi") location = "Hà Nội";
+            else if (location == "HCM" || location == "TP.HCM") location = "TP. Hồ Chí Minh";
+            else if (location == "Danang") location = "Đà Nẵng";
+            else if (location == "Cauth") location = "Cần Thơ";
+            else if (location == "Other") location = "Khác";
+
+            var jobType = job.JobType ?? "Toàn thời gian";
+            if (jobType == "FullTime") jobType = "Toàn thời gian";
+            else if (jobType == "PartTime") jobType = "Bán thời gian";
+            else if (jobType == "Intern") jobType = "Thực tập";
+
+            return new JobPostViewModel
+            {
+                Title = job.Title,
+                Location = location,
+                SalaryRange = job.SalaryText ?? "",
+                JobType = jobType,
+                Description = job.Description ?? "",
+                Requirements = job.Requirements ?? "",
+                Benefits = job.Benefits ?? "",
+                ExpiryDate = job.ExpirationDate ?? DateTime.Now.AddDays(30),
+                Industry = job.Category?.CategoryName ?? "IT",
+                Experience = string.IsNullOrWhiteSpace(job.Experience) ? "None" : job.Experience
+            };
+        }
+
+        // Cập nhật tin tuyển dụng
+        public async Task<bool> UpdateJobAsync(int jobId, JobPostViewModel model, int userId)
+        {
+            var job = await _jobRepo.GetByIdForEditAsync(jobId, userId);
+            if (job == null) return false;
+
+            var formattedSalary = FormatSalary(model.SalaryRange);
+            var (minSalary, maxSalary) = ParseMinMaxSalary(formattedSalary);
+
+            // Tìm CategoryID tương ứng theo Industry
+            int? categoryId = job.CategoryID;
+            if (!string.IsNullOrEmpty(model.Industry))
+            {
+                var categories = await _jobRepo.GetCategoriesAsync();
+                var cat = categories.FirstOrDefault(c => 
+                    c.CategoryName.Contains(model.Industry, StringComparison.OrdinalIgnoreCase) ||
+                    (model.Industry == "IT" && (c.CategoryName.Contains("IT") || c.CategoryName.Contains("Phần mềm"))) ||
+                    (model.Industry == "Marketing" && c.CategoryName.Contains("Marketing")) ||
+                    (model.Industry == "Sales" && (c.CategoryName.Contains("Kinh doanh") || c.CategoryName.Contains("Bán hàng"))) ||
+                    (model.Industry == "Finance" && (c.CategoryName.Contains("Tài chính") || c.CategoryName.Contains("Kế toán"))) ||
+                    (model.Industry == "HR" && (c.CategoryName.Contains("Nhân sự") || c.CategoryName.Contains("Hành chính"))));
+                if (cat != null)
+                {
+                    categoryId = cat.CategoryID;
+                }
+            }
+
+            job.Title = model.Title;
+            job.CategoryID = categoryId;
+            job.Location = model.Location;
+            job.SalaryText = formattedSalary;
+            job.SalaryMin = minSalary;
+            job.SalaryMax = maxSalary;
+            job.JobType = model.JobType;
+            job.Experience = model.Experience;
+            job.Description = model.Description;
+            job.Requirements = model.Requirements;
+            job.Benefits = model.Benefits;
+            job.ExpirationDate = model.ExpiryDate;
+
+            await _jobRepo.UpdateAsync(job);
+            return true;
+        }
+
+        // Lấy chi tiết job dành riêng cho nhà tuyển dụng (Dashboard View)
+        public async Task<EmployerJobDetailViewModel?> GetEmployerJobDetailAsync(int jobId, int userId)
+        {
+            var job = await _jobRepo.GetByIdForEditAsync(jobId, userId);
+            if (job == null) return null;
+
+            var apps = await _appRepo.GetByJobIdAsync(jobId);
+
+            return new EmployerJobDetailViewModel
+            {
+                JobId = job.JobID,
+                Title = job.Title,
+                Salary = FormatSalary(job.SalaryText, job.SalaryMin, job.SalaryMax),
+                Location = job.Location ?? "",
+                JobType = job.JobType ?? "Toàn thời gian",
+                Description = job.Description,
+                Requirements = job.Requirements,
+                Benefits = job.Benefits,
+                Status = job.Status ?? "Active",
+                IsHot = job.IsHot,
+                IsNew = job.IsNew,
+                IsUrgent = job.IsUrgent,
+                CreatedAt = job.CreatedAt,
+                ExpirationDate = job.ExpirationDate,
+                CategoryName = job.Category?.CategoryName ?? "",
+                TotalApplicants = apps.Count,
+                NewApplicants = apps.Count(a => a.Status == "Pending"),
+                InterviewingApplicants = apps.Count(a => a.Status == "Interviewing"),
+                AcceptedApplicants = apps.Count(a => a.Status == "Accepted"),
+                RejectedApplicants = apps.Count(a => a.Status == "Rejected"),
+                RecentApplicants = apps.Take(5).Select(a => new ApplicantViewModel
+                {
+                    Id = a.ApplicationID,
+                    FullName = a.User?.FullName ?? "Ứng viên ẩn danh",
+                    Email = a.User?.Email ?? "",
+                    Phone = a.User?.Phone ?? "",
+                    AppliedDate = a.AppliedAt,
+                    Status = a.Status ?? "Pending",
+                    ResumeUrl = a.Resume != null ? (string.IsNullOrEmpty(a.Resume.FileUrl) ? $"/CV/View/{a.Resume.ResumeID}?jobId={a.JobID}" : a.Resume.FileUrl) : "#"
+                }).ToList()
+            };
+        }
+
+        // Cập nhật trạng thái tin tuyển dụng (Active, Closed, Hidden)
+        public async Task<bool> UpdateJobStatusAsync(int jobId, string status, int userId)
+        {
+            var job = await _jobRepo.GetByIdForEditAsync(jobId, userId);
+            if (job == null) return false;
+
+            job.Status = status;
+            await _jobRepo.UpdateAsync(job);
+            return true;
+        }
+
+        // Xóa tin tuyển dụng
+        public async Task<bool> DeleteJobAsync(int jobId, int userId)
+        {
+            var job = await _jobRepo.GetByIdForEditAsync(jobId, userId);
+            if (job == null) return false;
+
+            await _jobRepo.DeleteAsync(job);
+            return true;
+        }
+
+        // Lấy chi tiết 1 job (cho trang Detail)
+        public async Task<JobDetailViewModel?> GetJobDetailAsync(int jobId, int? userId)
+        {
+            var job = await _jobRepo.GetByIdAsync(jobId);
+            if (job == null) return null;
+
+            bool isPremium = false;
+            bool isSaved = false;
+            bool hasApplied = false;
+            bool isAuthenticated = userId.HasValue && userId.Value > 0;
+
+            if (isAuthenticated)
+            {
+                var user = await _appRepo.GetUserByIdAsync(userId!.Value);
+                isPremium = user?.HasActivePremium ?? false;
+                isSaved = (await _savedJobRepo.GetSavedJobIdsAsync(userId.Value)).Contains(jobId);
+                hasApplied = await _appRepo.HasAppliedAsync(userId.Value, jobId);
+            }
+
+            var relatedJobs = await _jobRepo.GetRelatedJobsAsync(job.CategoryID, job.JobID, 4);
+            var recommendedItems = relatedJobs
+                .OrderByDescending(rj => _jobRepo.GetJobMaxSalary(rj))
+                .Select(rj => MapToJobItem(rj))
+                .ToList();
+
+            return new JobDetailViewModel
+            {
+                JobId = job.JobID,
+                Title = job.Title,
+                Salary = FormatSalary(job.SalaryText, job.SalaryMin, job.SalaryMax),
+                Location = job.Location ?? "",
+                JobType = job.JobType ?? "Full-time",
+                Description = job.Description,
+                Requirements = job.Requirements,
+                Benefits = job.Benefits,
+                IsHot = job.IsHot,
+                IsNew = job.IsNew,
+                CreatedAt = job.CreatedAt,
+                ExpirationDate = job.ExpirationDate,
+                CategoryName = job.Category?.CategoryName ?? "",
+                CompanyId = job.CompanyID,
+                CompanyName = job.Company.CompanyName,
+                CompanyLogo = job.Company.LogoUrl ?? "",
+                CompanyIndustry = job.Company.Industry ?? "",
+                CompanyAddress = job.Company.Address ?? "",
+                CompanyDescription = job.Company.Description,
+                ApplicantsCount = job.Applications?.Count ?? 0,
+                IsCurrentUserPremium = isPremium,
+                IsAuthenticated = isAuthenticated,
+                IsSaved = isSaved,
+                HasApplied = hasApplied,
+                RecommendedJobs = recommendedItems
+            };
+        }
+
+        /// <summary>
+        /// Chuẩn hóa định dạng hiển thị mức lương đồng nhất trên toàn hệ thống
+        /// Tự động chuyển đổi các dạng: "20.000.000 - 30.000.000 VND", "20 million", "20M" -> "20 - 30 Triệu"
+        /// </summary>
+        public static string FormatSalary(string? salaryText, decimal? min = null, decimal? max = null)
+        {
+            if (string.IsNullOrWhiteSpace(salaryText) || salaryText.Trim() == "0")
+            {
+                if (min.HasValue && max.HasValue && min > 0 && max > 0)
+                    return $"{min:G29} - {max:G29} Triệu";
+                if (min.HasValue && min > 0) return $"Từ {min:G29} Triệu";
+                if (max.HasValue && max > 0) return $"Lên tới {max:G29} Triệu";
+                return "Thỏa thuận";
+            }
+
+            var text = salaryText.Trim();
+            var lower = text.ToLower();
+
+            if (lower.Contains("thỏa thuận") || lower.Contains("thoa thuan") || lower.Contains("negotiable") || lower == "thoathuan")
+                return "Thỏa thuận";
+
+            // Giữ chuẩn USD nếu NTD chọn trả bằng USD
+            if (lower.Contains("usd") || lower.Contains("$"))
+            {
+                var numOnly = System.Text.RegularExpressions.Regex.Replace(text, @"(?i)(usd|\$)", "").Trim();
+                return $"{numOnly} USD";
+            }
+
+            // Thay million / tr / trieu -> Triệu
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?i)\b(million|triệu|trieu|tr)\b", "Triệu");
+
+            // Quy đổi số lớn dạng 15.000.000 - 25.000.000 hoặc 15000000 - 25000000 VND
+            var matchRange = System.Text.RegularExpressions.Regex.Match(text, @"(\d+[\d\.,]*)\s*[-–—tođến]+\s*(\d+[\d\.,]*)");
+            if (matchRange.Success)
+            {
+                var num1Str = matchRange.Groups[1].Value.Replace(".", "").Replace(",", "").Trim();
+                var num2Str = matchRange.Groups[2].Value.Replace(".", "").Replace(",", "").Trim();
+                if (decimal.TryParse(num1Str, out decimal n1) && decimal.TryParse(num2Str, out decimal n2))
+                {
+                    if (n1 >= 1000000) n1 /= 1000000m;
+                    if (n2 >= 1000000) n2 /= 1000000m;
+                    return $"{n1:0.#} - {n2:0.#} Triệu";
+                }
+            }
+
+            // Quy đổi số đơn lẻ dạng 15.000.000 VND -> 15 Triệu
+            var singleMatch = System.Text.RegularExpressions.Regex.Match(text, @"(\d+[\d\.,]*)");
+            if (singleMatch.Success)
+            {
+                var numStr = singleMatch.Groups[1].Value.Replace(".", "").Replace(",", "").Trim();
+                if (decimal.TryParse(numStr, out decimal singleNum))
+                {
+                    if (singleNum >= 1000000) singleNum /= 1000000m;
+                    if (lower.Contains("trên") || lower.Contains("từ") || lower.Contains(">"))
+                        return $"Từ {singleNum:0.#} Triệu";
+                    if (lower.Contains("dưới") || lower.Contains("tới") || lower.Contains("<"))
+                        return $"Lên tới {singleNum:0.#} Triệu";
+                    if (!text.Contains("Triệu", StringComparison.OrdinalIgnoreCase))
+                        return $"{singleNum:0.#} Triệu";
+                }
+            }
+
+            // Xóa chữ VND, VNĐ dư thừa nếu đã có chữ Triệu
+            text = System.Text.RegularExpressions.Regex.Replace(text, @"(?i)\s*(vnd|vnđ)\b", "").Trim();
+
+            return text;
+        }
+
+        private static (decimal? Min, decimal? Max) ParseMinMaxSalary(string salaryFormatted)
+        {
+            var matchRange = System.Text.RegularExpressions.Regex.Match(salaryFormatted, @"(\d+[\d\.]*)\s*[-–—tođến]+\s*(\d+[\d\.]*)");
+            if (matchRange.Success)
+            {
+                if (decimal.TryParse(matchRange.Groups[1].Value, out decimal min) &&
+                    decimal.TryParse(matchRange.Groups[2].Value, out decimal max))
+                {
+                    return (min, max);
+                }
+            }
+            var singleMatch = System.Text.RegularExpressions.Regex.Match(salaryFormatted, @"(\d+[\d\.]*)");
+            if (singleMatch.Success && decimal.TryParse(singleMatch.Groups[1].Value, out decimal val))
+            {
+                return (val, val);
+            }
+            return (null, null);
+        }
+
+        // Helper: Tính thời gian đã đăng
+        private string GetTimeAgo(DateTime date)
+        {
+            var diff = DateTime.Now - date;
+            if (diff.TotalMinutes < 60) return $"{(int)diff.TotalMinutes} phút trước";
+            if (diff.TotalHours < 24) return $"{(int)diff.TotalHours} giờ trước";
+            if (diff.TotalDays < 30) return $"{(int)diff.TotalDays} ngày trước";
+            return date.ToString("dd/MM/yyyy");
+        }
+    }
+}

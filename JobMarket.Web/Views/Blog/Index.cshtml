@@ -1,0 +1,77 @@
+@model IEnumerable<JobMarket.Models.Entities.Post>
+@{
+    string currentCat = ViewBag.CurrentCategory as string ?? "Tất cả";
+    var categories = ViewBag.Categories as List<string> ?? new List<string> { "Tất cả", "Phỏng vấn", "Góc chuyên gia", "Kỹ năng", "Xu hướng", "Lương thưởng" };
+    ViewData["Title"] = currentCat == "Tất cả" ? "Cẩm nang Nghề nghiệp & Góc Chuyên gia" : $"Chuyên mục: {currentCat}";
+}
+
+<section class="ds-dark-hero ds-page-hero"><div class="container"><span class="ds-eyebrow" style="background:rgba(255,255,255,.14);color:#a7f3d0">Cẩm nang</span><h1 style="color:#fff">@ViewData["Title"]</h1><p>Kiến thức phỏng vấn, góc nhìn chuyên gia nhân sự và xu hướng phát triển sự nghiệp</p></div></section>
+<div class="container" style="padding: 36px 0 60px;">
+
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:30px; border-bottom:1px solid var(--border, #e2e8f0); padding-bottom:16px;">
+        @foreach (var cat in categories)
+        {
+            bool isActive = string.Equals(currentCat, cat, StringComparison.OrdinalIgnoreCase);
+            string displayLabel = cat switch
+            {
+                "Phỏng vấn" => "Kỹ năng phỏng vấn",
+                "Góc chuyên gia" => "Góc nhìn chuyên gia",
+                "Kỹ năng" => "Kỹ năng nghề nghiệp",
+                "Xu hướng" => "Xu hướng thị trường",
+                "Lương thưởng" => "Lương thưởng & Phúc lợi",
+                _ => "Tất cả bài viết"
+            };
+            <a asp-controller="Blog" asp-action="Index" asp-route-category="@(cat == "Tất cả" ? "" : cat)"
+               style="padding: 9px 18px; border-radius: 24px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; @(isActive ? "background: #00b14f; color: #fff; box-shadow: 0 4px 12px rgba(0,177,79,0.25);" : "background: var(--surface-2, #f1f5f9); color: var(--text-body, #334155); border: 1px solid var(--border, transparent);")">
+                @displayLabel
+            </a>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div style="text-align:center; padding: 60px 20px; background: var(--bg-white, #f8fafc); border-radius: 12px; border: 1px dashed var(--border, #cbd5e1);">
+            <i class="far fa-newspaper" style="font-size: 48px; color: #94a3b8; margin-bottom: 14px;"></i>
+            <h3 style="font-size: 18px; color: #334155;">Chưa có bài viết nào trong chuyên mục "@currentCat"</h3>
+            <p style="color: #64748b; margin-bottom: 18px;">Hãy chọn xem các chuyên mục khác trong Cẩm nang nghề nghiệp.</p>
+            <a asp-controller="Blog" asp-action="Index" class="btn btn-primary-round">Xem tất cả bài viết</a>
+        </div>
+    }
+    else
+    {
+        <div class="news-grid">
+            @foreach (var post in Model)
+            {
+                <article class="news-card" style="display:flex; flex-direction:column; justify-content:space-between;">
+                    <div>
+                        <div class="news-image">
+                            @if (!string.IsNullOrEmpty(post.ImageUrl))
+                            {
+                                <img src="@post.ImageUrl" alt="@post.Title" style="width: 100%; height: 210px; object-fit: cover;" onerror="this.src='/images/default-banner.jpg'" />
+                            }
+                            else
+                            {
+                                <div class="news-image-placeholder">
+                                    <i class="fas fa-newspaper"></i>
+                                </div>
+                            }
+                            <span class="news-category">@post.Category</span>
+                        </div>
+                        <div class="news-content">
+                            <h3>
+                                <a asp-action="Detail" asp-route-id="@post.PostID" asp-route-returnCategory="@currentCat">@post.Title</a>
+                            </h3>
+                            <p>@post.Summary</p>
+                        </div>
+                    </div>
+                    <div class="news-content" style="padding-top:0;">
+                        <div class="news-meta" style="border-top: 1px solid #f1f5f9; padding-top: 12px; display:flex; justify-content:space-between;">
+                            <span><i class="far fa-calendar-alt"></i> @post.CreatedAt.ToString("dd/MM/yyyy")</span>
+                            <span><i class="far fa-eye"></i> @post.ViewCount lượt xem</span>
+                        </div>
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</div>

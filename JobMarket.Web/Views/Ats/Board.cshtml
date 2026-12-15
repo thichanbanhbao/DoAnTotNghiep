@@ -1,0 +1,318 @@
+@model JobMarket.Models.ViewModels.AtsBoardViewModel
+@{
+    ViewData["Title"] = "Bảng tuyển dụng ATS - " + Model.JobTitle;
+    var cols = new[] {
+        ("Pending", "Chờ duyệt", "#fa8c16", "fa-inbox"),
+        ("Reviewed", "Đã xem", "#1890ff", "fa-eye"),
+        ("Interviewing", "Phỏng vấn", "#722ed1", "fa-calendar-check"),
+        ("Accepted", "Trúng tuyển", "#52c41a", "fa-trophy"),
+        ("Rejected", "Từ chối", "#f5222d", "fa-ban")
+    };
+}
+
+@section Styles {
+    <style>
+        .ats-page { padding: 30px 0 50px; background: var(--bg-light, #f4f6f8); min-height: calc(100vh - 200px); }
+        .ats-page .container { max-width: 1380px; }
+        .ats-head { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:20px; }
+        .ats-head h1 { font-size: 22px; margin: 4px 0 0; color:var(--text-dark, #1e293b); }
+        .ats-bc { font-size: 13px; color:var(--text-muted, #64748b); } .ats-bc a { color:#00b14f; text-decoration:none; }
+        .ats-tools { display:flex; gap:8px; flex-wrap:wrap; }
+        .ats-btn { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border-radius:8px; border:1px solid var(--border, #d9dee5); background:var(--surface-2, #fff); color:var(--text-dark, #1e293b); font-weight:600; font-size:13px; text-decoration:none; cursor:pointer; white-space:nowrap; }
+        .ats-btn:hover { border-color:#00b14f; }
+        .ats-btn.primary { background:#00b14f; border-color:#00b14f; color:#fff; } .ats-btn.primary:hover { background:#008f3f; }
+        .ats-btn:disabled { opacity:.6; cursor:not-allowed; }
+        .ats-mobile-tabs { display:none; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px; -webkit-overflow-scrolling:touch; }
+        .ats-tab { flex:0 0 auto; padding:6px 12px; border-radius:20px; border:1px solid var(--border, #d9dee5); background:var(--surface-2, #fff); font-size:12px; font-weight:600; color:var(--text-body, #475569); cursor:pointer; }
+        .ats-tab.active { background:#00b14f; border-color:#00b14f; color:#fff; }
+        .ats-board { display:grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap:12px; padding-bottom:10px; }
+        .ats-col { background:var(--bg-white, #eef1f5); border:1px solid var(--border, transparent); border-radius:12px; display:flex; flex-direction:column; min-height:420px; min-width:0; }
+        .ats-col-head { padding:12px 14px; font-weight:700; font-size:14px; display:flex; justify-content:space-between; align-items:center; border-top:4px solid var(--c); border-radius:12px 12px 0 0; background:var(--surface-2, #fff); color:var(--text-dark, #1e293b); }
+        .ats-col-head .cnt { background:var(--c); color:#fff; border-radius:12px; padding:1px 9px; font-size:12px; }
+        .ats-list { flex:1; padding:10px; display:flex; flex-direction:column; gap:10px; min-height:340px; }
+        .ats-card { background:var(--surface-2, #fff); border-radius:10px; padding:12px; box-shadow:0 1px 4px rgba(0,0,0,.08); cursor:grab; border-left:3px solid var(--c); min-width:0; }
+        .ats-card:active { cursor:grabbing; }
+        .ats-card.sortable-ghost { opacity:.35; }
+        .ats-card h4 { margin:0 0 4px; font-size:14px; color:var(--text-dark, #1e293b); display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap; }
+        .ats-card .meta { font-size:12px; color:var(--text-muted, #64748b); line-height:1.55; word-break:break-word; overflow-wrap:anywhere; }
+        .ai-chip { font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; background:var(--surface-2, #e2e8f0); color:var(--text-body, #475569); }
+        .ai-hi { background:#dcfce7; color:#16a34a; } .ai-mid { background:#fef3c7; color:#d97706; } .ai-lo { background:#fee2e2; color:#dc2626; }
+        .skills { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; }
+        .skills span { font-size:11px; background:rgba(0,177,79,0.14); color:#10b981; border:1px solid rgba(0,177,79,0.35); padding:1px 7px; border-radius:4px; }
+        .itv { margin-top:6px; font-size:12px; color:#a855f7; font-weight:600; }
+        .card-actions { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
+        .card-actions a, .card-actions button { font-size:12px; padding:4px 9px; border-radius:6px; border:1px solid var(--border, #d9dee5); background:var(--bg-white, #fff); color:var(--text-dark, #334155); text-decoration:none; cursor:pointer; white-space:nowrap; }
+        .card-actions .cv { background:#00b14f; border-color:#00b14f; color:#fff; }
+        .ats-toast { position:fixed; right:20px; bottom:20px; background:#1e293b; color:#fff; padding:10px 16px; border-radius:8px; z-index:100000; display:none; font-size:14px; }
+        .ats-toast.err { background:#dc2626; }
+        .ats-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:99999; align-items:center; justify-content:center; }
+        .ats-modal .box { background:var(--bg-white, #fff); border:1px solid var(--border, transparent); border-radius:12px; width:92%; max-width:480px; padding:22px; color:var(--text-dark, #1e293b); }
+        .ats-modal label { display:block; font-size:13px; font-weight:600; color:var(--text-body, #475569); margin:10px 0 4px; }
+        .ats-modal input, .ats-modal select, .ats-modal textarea { width:100%; padding:9px 11px; border:1px solid var(--border, #cbd5e1); background:var(--surface-2, #fff); color:var(--text-dark, #1e293b); border-radius:6px; font-size:14px; box-sizing:border-box; }
+        @@media (max-width: 1100px) {
+            .ats-board { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; gap:12px; }
+            .ats-col { flex:0 0 280px; scroll-snap-align:start; }
+        }
+        @@media (max-width: 768px) {
+            .ats-mobile-tabs { display:flex; }
+            .ats-col { flex:0 0 84vw; max-width:330px; min-height:320px; }
+            .ats-board.single-col { display:block; overflow-x:visible; }
+            .ats-board.single-col .ats-col { width:100%; max-width:none; }
+        }
+    </style>
+}
+
+<div class="ats-page">
+    <div class="container">
+        @Html.AntiForgeryToken()
+        <div class="ats-head">
+            <div>
+                <div class="ats-bc"><a asp-controller="Job" asp-action="Posted">Quản lý tuyển dụng</a> / <span>Bảng ATS</span></div>
+                <h1>@Model.JobTitle</h1>
+                <div class="ats-bc">Kéo thả thẻ ứng viên giữa các cột để cập nhật trạng thái. Kéo vào “Phỏng vấn” để đặt lịch.</div>
+            </div>
+            <div class="ats-tools">
+                <button type="button" class="ats-btn primary" id="btnAi" @(Model.IsPremium ? "" : "disabled title=\"Chỉ dành cho Premium\"")>
+                    <i class="fas fa-robot"></i> Chấm điểm AI
+                </button>
+                <button type="button" class="ats-btn" id="btnCompare" disabled><i class="fas fa-balance-scale"></i> So sánh (<span id="cmpCnt">0</span>)</button>
+                <a class="ats-btn" asp-controller="Ats" asp-action="Export" asp-route-id="@Model.JobId" asp-route-format="xlsx"><i class="fas fa-file-excel"></i> Xuất Excel</a>
+                <a class="ats-btn" asp-controller="Ats" asp-action="Export" asp-route-id="@Model.JobId" asp-route-format="csv"><i class="fas fa-file-csv"></i> CSV</a>
+                <a class="ats-btn" asp-controller="Job" asp-action="Applicants" asp-route-id="@Model.JobId"><i class="fas fa-list"></i> Dạng danh sách</a>
+            </div>
+        </div>
+
+        <div class="ats-mobile-tabs" id="atsMobileTabs">
+            <button type="button" class="ats-tab active" data-col="all">Tất cả (vuốt ngang)</button>
+            @foreach (var col in cols)
+            {
+                <button type="button" class="ats-tab" data-col="@col.Item1">@col.Item2 (@Model.Cards.Count(c => c.Status == col.Item1))</button>
+            }
+        </div>
+
+        <div class="ats-board" id="atsBoard">
+            @foreach (var col in cols)
+            {
+                var items = Model.Cards.Where(c => c.Status == col.Item1).ToList();
+                <div class="ats-col" data-col="@col.Item1" style="--c:@col.Item3">
+                    <div class="ats-col-head"><span><i class="fas @col.Item4"></i> @col.Item2</span><span class="cnt">@items.Count</span></div>
+                    <div class="ats-list" data-status="@col.Item1">
+                        @foreach (var c in items)
+                        {
+                            <div class="ats-card" style="--c:@col.Item3" data-id="@c.ApplicationId" data-name="@c.FullName" data-email="@c.Email">
+                                <h4>
+                                    <span><input type="checkbox" class="cmp-chk" value="@c.ApplicationId" title="Chọn để so sánh" /> @c.FullName</span>
+                                    @if (c.IsAutoApplied)
+                                    {
+                                        <span style="background:#fef3c7;color:#b45309;border:1px solid #fde68a;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;" title="Ứng viên dùng Rải CV Pro"><i class="fas fa-paper-plane"></i> Rải CV Pro</span>
+                                    }
+                                    @if (c.AiScore.HasValue)
+                                    {
+                                        <span class="ai-chip @(c.AiScore >= 70 ? "ai-hi" : c.AiScore >= 45 ? "ai-mid" : "ai-lo")" data-ai>AI @c.AiScore%</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="ai-chip" data-ai style="display:none"></span>
+                                    }
+                                </h4>
+                                <div class="meta">
+                                    <div><i class="fas fa-envelope"></i> @c.Email</div>
+                                    @if (!string.IsNullOrEmpty(c.Phone)) { <div><i class="fas fa-phone"></i> @c.Phone</div> }
+                                    <div><i class="far fa-clock"></i> @c.AppliedAt.ToString("dd/MM/yyyy")</div>
+                                </div>
+                                <div class="skills" data-skills>
+                                    @foreach (var s in c.Skills) { <span>@s</span> }
+                                </div>
+                                @if (c.NextInterview.HasValue)
+                                {
+                                    <div class="itv"><i class="fas fa-calendar-alt"></i> PV: @c.NextInterview.Value.ToString("HH:mm dd/MM/yyyy")</div>
+                                }
+                                <div class="card-actions">
+                                    @if (c.ResumeUrl != null)
+                                    {
+                                        <a class="cv" href="@c.ResumeUrl"><i class="fas fa-file-alt"></i> Xem CV</a>
+                                    }
+                                    <a href="/Profile/Portfolio/@c.UserId" target="_blank" rel="noopener"><i class="fas fa-id-badge"></i> Portfolio</a>
+                                    <a href="/Chat/Start?userId=@c.UserId"><i class="far fa-comment-dots"></i> Nhắn tin</a>
+                                    <button type="button" onclick="openSchedule(@c.ApplicationId, this)"><i class="far fa-calendar-plus"></i> Đặt lịch</button>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="ats-modal" id="itvModal">
+    <div class="box">
+        <h3 style="margin:0 0 6px"><i class="far fa-calendar-plus" style="color:#722ed1"></i> Đặt lịch phỏng vấn</h3>
+        <div id="itvWho" style="font-size:13px;color:#64748b"></div>
+        <input type="hidden" id="itvAppId" />
+        <label>Thời gian *</label>
+        <input type="datetime-local" id="itvWhen" />
+        <label>Hình thức *</label>
+        <select id="itvMode"><option value="Online">Online</option><option value="Offline">Trực tiếp (Offline)</option></select>
+        <label id="itvPlaceLabel">Link họp *</label>
+        <input type="text" id="itvPlace" maxlength="500" placeholder="https://meet.google.com/..." />
+        <label>Ghi chú cho ứng viên</label>
+        <textarea id="itvNote" rows="3" maxlength="1000"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">
+            <button type="button" class="ats-btn" onclick="closeSchedule(true)">Hủy</button>
+            <button type="button" class="ats-btn primary" id="itvSubmit" onclick="submitSchedule()"><i class="fas fa-paper-plane"></i> Xác nhận &amp; gửi</button>
+        </div>
+    </div>
+</div>
+<div class="ats-toast" id="atsToast"></div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+    <script>
+        (function () {
+            var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            var jobId = @Model.JobId;
+            var pending = null; // { card, fromList, fromIndex } khi chờ đặt lịch
+
+            function toast(msg, err) {
+                var t = document.getElementById('atsToast');
+                t.textContent = msg; t.className = 'ats-toast' + (err ? ' err' : ''); t.style.display = 'block';
+                clearTimeout(t._h); t._h = setTimeout(function () { t.style.display = 'none'; }, 3200);
+            }
+            function post(url, body, json) {
+                var headers = { 'RequestVerificationToken': token };
+                if (json) headers['Content-Type'] = 'application/json';
+                return fetch(url, { method: 'POST', headers: headers, body: body, credentials: 'same-origin' }).then(function (r) { return r.json(); });
+            }
+            function recount() {
+                document.querySelectorAll('.ats-col').forEach(function (col) {
+                    col.querySelector('.cnt').textContent = col.querySelectorAll('.ats-card').length;
+                });
+            }
+            function recolor(card, list) {
+                card.style.setProperty('--c', getComputedStyle(list.closest('.ats-col')).getPropertyValue('--c'));
+            }
+            function revert(p) {
+                var ref = p.fromList.children[p.fromIndex] || null;
+                p.fromList.insertBefore(p.card, ref);
+                recolor(p.card, p.fromList); recount();
+            }
+
+            document.querySelectorAll('.ats-list').forEach(function (list) {
+                new Sortable(list, {
+                    group: 'ats', animation: 150, ghostClass: 'sortable-ghost', filter: 'input,a,button', preventOnFilter: false,
+                    onEnd: function (evt) {
+                        if (evt.from === evt.to) return;
+                        var card = evt.item, status = evt.to.dataset.status;
+                        var from = { card: card, fromList: evt.from, fromIndex: evt.oldIndex };
+                        recolor(card, evt.to); recount();
+                        if (status === 'Interviewing') {
+                            pending = from;
+                            openSchedule(card.dataset.id, null);
+                            return;
+                        }
+                        post('/Ats/Move', new URLSearchParams({ applicationId: card.dataset.id, status: status })).then(function (d) {
+                            if (d.success) toast('Đã chuyển hồ sơ: ' + card.dataset.name);
+                            else { toast(d.message || 'Lỗi', true); revert(from); }
+                        }).catch(function () { toast('Lỗi kết nối máy chủ', true); revert(from); });
+                    }
+                });
+            });
+
+            var modal = document.getElementById('itvModal');
+            window.openSchedule = function (id, btn) {
+                var card = document.querySelector('.ats-card[data-id="' + id + '"]');
+                document.getElementById('itvAppId').value = id;
+                document.getElementById('itvWho').textContent = card ? card.dataset.name + ' (' + card.dataset.email + ')' : '';
+                var d = new Date(Date.now() + 86400000); d.setMinutes(0, 0, 0); d.setHours(9);
+                var pad = function (n) { return String(n).padStart(2, '0'); };
+                document.getElementById('itvWhen').value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':00';
+                document.getElementById('itvPlace').value = '';
+                document.getElementById('itvNote').value = '';
+                modal.style.display = 'flex';
+            };
+            window.closeSchedule = function (cancelled) {
+                modal.style.display = 'none';
+                if (cancelled && pending) { revert(pending); }
+                pending = null;
+            };
+            document.getElementById('itvMode').addEventListener('change', function () {
+                var on = this.value === 'Online';
+                document.getElementById('itvPlaceLabel').textContent = on ? 'Link họp *' : 'Địa điểm *';
+                document.getElementById('itvPlace').placeholder = on ? 'https://meet.google.com/...' : 'Địa chỉ phòng phỏng vấn';
+            });
+            window.submitSchedule = function () {
+                var when = document.getElementById('itvWhen').value;
+                var place = document.getElementById('itvPlace').value.trim();
+                if (!when) { toast('Vui lòng chọn thời gian', true); return; }
+                if (!place) { toast('Vui lòng nhập link/địa điểm', true); return; }
+                var btn = document.getElementById('itvSubmit'); btn.disabled = true;
+                var id = parseInt(document.getElementById('itvAppId').value);
+                post('/Ats/Schedule', JSON.stringify({
+                    applicationId: id, scheduledAt: when,
+                    mode: document.getElementById('itvMode').value, locationOrLink: place,
+                    note: document.getElementById('itvNote').value
+                }), true).then(function (d) {
+                    btn.disabled = false;
+                    if (d.success) {
+                        toast(d.message);
+                        var wasPending = pending; pending = null;
+                        modal.style.display = 'none';
+                        if (!wasPending) { location.reload(); return; } // đặt lịch từ nút -> tải lại để cột đúng
+                        else location.reload();
+                    } else toast(d.message || 'Lỗi', true);
+                }).catch(function () { btn.disabled = false; toast('Lỗi kết nối máy chủ', true); });
+            };
+
+            var cmpBtn = document.getElementById('btnCompare');
+            document.addEventListener('change', function (e) {
+                if (!e.target.classList.contains('cmp-chk')) return;
+                var sel = document.querySelectorAll('.cmp-chk:checked');
+                if (sel.length > 3) { e.target.checked = false; toast('Chỉ so sánh tối đa 3 ứng viên', true); sel = document.querySelectorAll('.cmp-chk:checked'); }
+                document.getElementById('cmpCnt').textContent = sel.length;
+                cmpBtn.disabled = sel.length < 2;
+            });
+            cmpBtn.addEventListener('click', function () {
+                var ids = Array.prototype.map.call(document.querySelectorAll('.cmp-chk:checked'), function (c) { return c.value; });
+                location.href = '/Ats/Compare?jobId=' + jobId + '&ids=' + ids.join(',');
+            });
+            var ai = document.getElementById('btnAi');
+            var tabs = document.getElementById('atsMobileTabs');
+            if (tabs) tabs.addEventListener('click', function (e) {
+                var btn = e.target.closest('.ats-tab'); if (!btn) return;
+                tabs.querySelectorAll('.ats-tab').forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                var col = btn.dataset.col, board = document.getElementById('atsBoard');
+                board.classList.toggle('single-col', col !== 'all');
+                board.querySelectorAll('.ats-col').forEach(function (el) {
+                    el.style.display = (col === 'all' || el.dataset.col === col) ? '' : 'none';
+                });
+            });
+            if (ai && !ai.disabled) ai.addEventListener('click', function () {
+                var old = ai.innerHTML; ai.disabled = true; ai.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang chấm...';
+                post('/Ats/ScoreAI', new URLSearchParams({ jobId: jobId })).then(function (d) {
+                    ai.disabled = false; ai.innerHTML = old;
+                    if (!d.success) {
+                        if (d.requirePremium) {
+                            if (confirm((d.message || 'Tính năng AI Lọc CV chỉ dành cho gói Business Elite.') + '\n\nChuyển đến trang nâng cấp gói ngay?')) {
+                                window.location.href = '/Premium';
+                            }
+                        } else {
+                            toast(d.message || 'Lỗi', true);
+                        }
+                        return;
+                    }
+                    d.results.forEach(function (r) {
+                        var card = document.querySelector('.ats-card[data-id="' + r.id + '"]'); if (!card) return;
+                        var chip = card.querySelector('[data-ai]');
+                        chip.style.display = ''; chip.textContent = 'AI ' + r.score + '%';
+                        chip.className = 'ai-chip ' + (r.score >= 70 ? 'ai-hi' : r.score >= 45 ? 'ai-mid' : 'ai-lo');
+                        var box = card.querySelector('[data-skills]'); box.textContent = '';
+                        (r.skills || []).forEach(function (s) { var sp = document.createElement('span'); sp.textContent = s; box.appendChild(sp); });
+                    });
+                    toast('Đã chấm điểm AI cho ' + d.results.length + ' hồ sơ');
+                }).catch(function () { ai.disabled = false; ai.innerHTML = old; toast('Lỗi kết nối máy chủ', true); });
+            });
+        })();
+    </script>
+}

@@ -1,0 +1,117 @@
+@using JobMarket.Web.Services
+@model JobMarket.Models.Entities.Company
+@{
+    ViewData["Title"] = Model.CompanyName;
+    var jobs = (List<JobMarket.Models.Entities.Job>)ViewBag.Jobs;
+    bool safeSite = !string.IsNullOrWhiteSpace(Model.Website) &&
+        (Model.Website!.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || Model.Website.StartsWith("https://", StringComparison.OrdinalIgnoreCase));
+}
+<style>
+  .cp-wrap,.cp-wrap *{box-sizing:border-box}
+  .cp-wrap{max-width:1000px;margin:28px auto;padding:0 16px}
+  .cp-head{display:flex;gap:20px;align-items:center;background:var(--bg-white,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:24px;flex-wrap:wrap}
+  .cp-head > div{min-width:0}
+  .cp-logo{width:110px;height:110px;border:1px solid var(--border,#eee);border-radius:14px;background:var(--surface-2,#fff);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:40px;font-weight:700;color:#00b14f;flex-shrink:0}
+  .cp-logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .cp-head h1{margin:0 0 6px;font-size:26px;overflow-wrap:anywhere;color:var(--text-dark,#111827)}
+  .cp-ver{display:inline-block;background:rgba(0,177,79,0.12);color:#10b981;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:600}
+  .cp-info{color:var(--text-muted,#6b7280);font-size:14px;margin-top:6px;overflow-wrap:anywhere}
+  .cp-box{background:var(--bg-white,#fff);border:1px solid var(--border,#e5e7eb);border-radius:16px;padding:22px;margin-top:18px}
+  .cp-box h2{font-size:18px;margin:0 0 12px;border-left:4px solid #00b14f;padding-left:10px;color:var(--text-dark,#111827)}
+  .cp-desc{overflow-wrap:anywhere;color:var(--text-body,#374151)}
+  .cp-desc img{max-width:100%;height:auto}
+  .cp-desc table{max-width:100%;display:block;overflow-x:auto}
+  .cp-job{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border,#f3f4f6);text-decoration:none;color:inherit;flex-wrap:wrap}
+  .cp-job:last-child{border:0}
+  .cp-job:hover .t{color:#00b14f}
+  .cp-job .t{font-weight:600;color:var(--text-dark,#111827)}
+  .cp-job .m{color:var(--text-muted,#6b7280);font-size:13px}
+  .cp-job .s{color:#00b14f;font-weight:600}
+  @@media(max-width:640px){
+    .cp-wrap{margin:16px auto;padding:0 12px}
+    .cp-head{padding:16px;gap:14px}
+    .cp-logo{width:76px;height:76px;font-size:30px}
+    .cp-head h1{font-size:20px}
+    .cp-box{padding:16px}
+  }
+</style>
+<div class="cp-wrap">
+  <div class="cp-head">
+    <div class="cp-logo">
+      @if (!string.IsNullOrEmpty(Model.LogoUrl)) { <img src="@Model.LogoUrl" alt="@Model.CompanyName" onerror="this.onerror=null;this.src='/images/default-company.png';" /> }
+      else { @(Model.CompanyName.Substring(0, 1).ToUpper()) }
+    </div>
+    <div style="flex:1">
+      <h1>@Model.CompanyName</h1>
+      @if (Model.IsVerified) { <span class="cp-ver"><i class="fas fa-circle-check"></i> Đã xác thực</span> }
+      <div class="cp-info">
+        @if (!string.IsNullOrEmpty(Model.Industry)) { <span><i class="fas fa-industry"></i> @Model.Industry</span> }
+        @if (!string.IsNullOrEmpty(Model.Address)) { <span> &nbsp;·&nbsp; <i class="fas fa-location-dot"></i> @Model.Address</span> }
+        @if (safeSite) { <span> &nbsp;·&nbsp; <a href="@Model.Website" target="_blank" rel="noopener noreferrer nofollow"><i class="fas fa-globe"></i> Website</a></span> }
+      </div>
+    </div>
+    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
+    {
+        <a href="/Chat/Start?userId=@Model.UserID" style="background:#00b14f;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none"><i class="fas fa-comment"></i> Nhắn tin</a>
+    }
+  </div>
+
+  <div class="cp-box">
+    <h2>Giới thiệu công ty</h2>
+    <div class="cp-desc">
+      @if (string.IsNullOrWhiteSpace(Model.Description)) { <em style="color:#9ca3af">Công ty chưa cập nhật phần giới thiệu.</em> }
+      else { @Html.Raw(HtmlSafe.Sanitize(Model.Description)) }
+    </div>
+  </div>
+
+  <div class="cp-box" id="reviews">
+    <h2>Đánh giá từ ứng viên (@ViewBag.ReviewCount)</h2>
+    @if ((int)ViewBag.ReviewCount > 0)
+    {
+        <div style="font-size:20px;color:#f59e0b;margin-bottom:10px"><b>@(((double)ViewBag.AvgRating).ToString("0.0"))</b> / 5 &nbsp;<span style="font-size:16px">@(new string('★', (int)Math.Round((double)ViewBag.AvgRating)))@(new string('☆', 5 - (int)Math.Round((double)ViewBag.AvgRating)))</span></div>
+    }
+    @if (TempData["ReviewOk"] is string rok) { <div style="background:#ecfdf5;color:#047857;padding:9px 12px;border-radius:8px;margin-bottom:10px">@rok</div> }
+    @if (TempData["ReviewError"] is string rer) { <div style="background:#fef2f2;color:#b91c1c;padding:9px 12px;border-radius:8px;margin-bottom:10px">@rer</div> }
+    @foreach (var rv in (List<JobMarket.Web.Controllers.ReviewItemVM>)ViewBag.Reviews)
+    {
+        <div style="padding:10px 0;border-bottom:1px solid #f3f4f6">
+          <div><b>@rv.UserName</b> <span style="color:#f59e0b">@(new string('★', rv.Rating))@(new string('☆', 5 - rv.Rating))</span> <small style="color:#9ca3af">@rv.CreatedAt.ToString("dd/MM/yyyy")</small></div>
+          @if (!string.IsNullOrWhiteSpace(rv.Comment)) { <div style="white-space:pre-wrap;color:#374151;font-size:14px">@rv.Comment</div> }
+        </div>
+    }
+    @if ((int)ViewBag.ReviewCount == 0) { <p style="color:#9ca3af">Chưa có đánh giá nào.</p> }
+
+    @if ((bool)ViewBag.CanReview)
+    {
+        var my = ViewBag.MyReview as JobMarket.Models.Entities.CompanyReview;
+        <form method="post" asp-controller="CompanyReview" asp-action="Submit" style="margin-top:16px;border-top:1px dashed #e5e7eb;padding-top:14px">
+          <input type="hidden" name="companyId" value="@Model.CompanyID" />
+          <h3 style="font-size:15px;margin:0 0 8px">@(my == null ? "Viết đánh giá của bạn" : "Cập nhật đánh giá của bạn") @if (my != null) { <small style="color:#6b7280">(@(my.Status == "Approved" ? "đã duyệt" : my.Status == "Rejected" ? "bị từ chối" : "đang chờ duyệt"))</small> }</h3>
+          <select name="rating" required style="padding:8px;border-radius:8px;border:1px solid var(--border,#d1d5db);background:var(--surface-2,#fff);color:var(--text-dark,#111827);max-width:100%">
+            @for (int s = 5; s >= 1; s--) { <option value="@s" selected="@(my?.Rating == s)">@s sao @(new string('★', s))</option> }
+          </select>
+          <textarea name="comment" maxlength="1000" rows="3" placeholder="Chia sẻ trải nghiệm ứng tuyển/làm việc (tối đa 1000 ký tự)" style="width:100%;margin-top:8px;padding:10px;border:1px solid #d1d5db;border-radius:8px;font:inherit;box-sizing:border-box">@my?.Comment</textarea>
+          <button type="submit" style="margin-top:8px;background:#00b14f;color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer">Gửi đánh giá</button>
+        </form>
+    }
+    else if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
+    {
+        <p style="color:#9ca3af;font-size:13px;margin-top:10px">Bạn cần ứng tuyển vào công ty này để có thể đánh giá.</p>
+    }
+  </div>
+
+  <div class="cp-box">
+    <h2>Việc làm đang tuyển (@jobs.Count)</h2>
+    @if (!jobs.Any()) { <p style="color:#9ca3af">Hiện công ty chưa có vị trí nào đang tuyển.</p> }
+    @foreach (var j in jobs)
+    {
+        <a class="cp-job" href="/Job/Detail/@j.JobID">
+          <div>
+            <div class="t">@j.Title</div>
+            <div class="m"><i class="fas fa-location-dot"></i> @(j.Location ?? "—") &nbsp;·&nbsp; @(j.JobType ?? "")</div>
+          </div>
+          <div class="s">@(j.SalaryText ?? "Thỏa thuận")</div>
+        </a>
+    }
+  </div>
+</div>

@@ -1,0 +1,87 @@
+@model IEnumerable<JobMarket.Models.Entities.Transaction>
+@{
+    ViewData["Title"] = "Lịch sử Giao dịch & Thanh toán";
+    Layout = "_AdminLayout";
+}
+
+<div class="kpi-grid-3">
+    <div class="stat-card-grad green">
+        <div class="stat-card-label">Tổng tiền đã thu</div>
+        <div class="stat-card-value">@(((decimal?)ViewBag.TotalRevenue)?.ToString("N0") ?? "0") VNĐ</div>
+    </div>
+    <div class="stat-card-grad blue">
+        <div class="stat-card-label">Tổng số GD thành công</div>
+        <div class="stat-card-value">@(ViewBag.TotalTransactions ?? 0)</div>
+    </div>
+    <div class="stat-card-grad purple">
+        <div class="stat-card-label">Tài khoản Premium kích hoạt</div>
+        <div class="stat-card-value">@(ViewBag.PremiumUsers ?? 0)</div>
+    </div>
+</div>
+
+<div class="admin-table-container">
+    <div class="panel-head">
+        <div>
+            <h3>Tất cả giao dịch hệ thống</h3>
+            <p>Chi tiết các đơn thanh toán và nâng cấp gói từ người dùng</p>
+        </div>
+        <div class="admin-toolbar-group">
+            <a asp-action="Index" class="btn-outline-round btn-sm-pad"><i class="fas fa-chart-line"></i> Biểu đồ Doanh thu</a>
+            <a asp-action="Plans" class="btn-primary-round btn-sm-pad"><i class="fas fa-crown"></i> Cấu hình gói dịch vụ</a>
+        </div>
+    </div>
+
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Mã GD</th>
+                <th>Khách hàng</th>
+                <th>Vai trò</th>
+                <th>Gói dịch vụ</th>
+                <th>Số tiền</th>
+                <th>Ngày tạo</th>
+                <th>Trạng thái</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" style="text-align:center; padding: 30px; color:var(--muted);">Chưa có giao dịch nào phát sinh trong hệ thống</td></tr>
+            }
+            @foreach (var t in Model)
+            {
+                <tr>
+                    <td style="font-weight:700;">#@t.TransactionID</td>
+                    <td>
+                        <div style="font-weight:600; color:var(--text-strong);">@t.User?.FullName</div>
+                        <div class="admin-hint cell-wrap">@t.User?.Email</div>
+                    </td>
+                    <td>
+                        <span class="badge-soft @(t.User?.Role == "Employer" ? "blue" : "")">@(t.User?.Role == "Employer" ? "Nhà tuyển dụng" : "Ứng viên")</span>
+                    </td>
+                    <td>
+                        <span class="badge-soft @(t.Plan?.Price >= 500000 ? "amber" : "blue")">
+                            <i class="fas @(t.Plan?.Price >= 500000 ? "fa-briefcase" : "fa-user-tie")"></i> @t.Plan?.Name
+                        </span>
+                    </td>
+                    <td style="font-weight:700; color:#16a34a; white-space:nowrap;">+@String.Format("{0:N0}", t.Amount) VNĐ</td>
+                    <td class="admin-hint" style="white-space:nowrap;">@t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>
+                        @if (t.Status == "Completed")
+                        {
+                            <span class="badge-soft">Thành công</span>
+                        }
+                        else if (t.Status == "Pending")
+                        {
+                            <span class="badge-soft amber">Chờ xử lý</span>
+                        }
+                        else
+                        {
+                            <span class="badge-soft red">Thất bại</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,778 @@
+@model IEnumerable<JobMarket.Models.ViewModels.JobItemViewModel>
+@{
+    ViewData["Title"] = "Job Market";
+    var savedJobIds = ViewBag.SavedJobIds as List<int> ?? new List<int>();
+    var appliedJobIds = ViewBag.AppliedJobIds as List<int> ?? new List<int>();
+    int statJobs = 0, statCompanies = 0, statCategories = 0;
+    if (ViewBag.TopIndustries != null) { foreach (var ti in ViewBag.TopIndustries) { statJobs += (int)ti.JobCount; statCategories++; } }
+    if (ViewBag.TopCompanies != null) { foreach (var tc in ViewBag.TopCompanies) { statCompanies++; } }
+}
+
+<!-- ============================================
+         PHẦN 3: BANNER CHÍNH (HERO SECTION)
+         Slider quảng cáo, ô tìm kiếm việc làm
+         ============================================ -->
+    <section class="hero" id="hero">
+      <!-- Slider nền - chứa các slide quảng cáo -->
+      <div class="hero-slider" id="heroSlider">
+        @if (ViewBag.Banners != null && ((IEnumerable<JobMarket.Models.Entities.Banner>)ViewBag.Banners).Any())
+        {
+            var banners = (IEnumerable<JobMarket.Models.Entities.Banner>)ViewBag.Banners;
+            int index = 0;
+            foreach (var b in banners)
+            {
+                <div class="hero-slide @(index == 0 ? "active" : "")" style="background-image: url('@b.ImageUrl'); background-size: cover; background-position: center;">
+                  <div class="hero-overlay"></div>
+                  <div class="container hero-content">
+                    <div class="hero-text">
+                      <h1>
+                        @if (!string.IsNullOrEmpty(b.Title))
+                        {
+                            @Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(b.Title))
+                        }
+                        else
+                        {
+                            <span>Tìm việc làm <span class="highlight">mơ ước</span> của bạn</span>
+                        }
+                      </h1>
+                      <p>
+                        @(b.Subtitle ?? "Kết nối với hơn 50,000+ nhà tuyển dụng uy tín trên khắp Việt Nam. Cơ hội nghề nghiệp đang chờ bạn!")
+                      </p>
+                      @if (!string.IsNullOrEmpty(b.LinkUrl))
+                      {
+                          <a href="@b.LinkUrl" class="btn btn-primary" style="margin-top: 20px;">Xem chi tiết</a>
+                      }
+                    </div>
+                  </div>
+                </div>
+                index++;
+            }
+        }
+        else
+        {
+            <!-- Slide mặc định nếu chưa có banner -->
+            <div class="hero-slide active">
+              <div class="hero-overlay"></div>
+              <div class="container hero-content">
+                <div class="hero-text">
+                  <h1>Tìm việc làm <span class="highlight">mơ ước</span> của bạn</h1>
+                  <p>Kết nối với hơn 50,000+ nhà tuyển dụng uy tín trên khắp Việt Nam. Cơ hội nghề nghiệp đang chờ bạn!</p>
+                </div>
+              </div>
+            </div>
+        }
+      </div>
+
+      <!-- Nút chuyển slide -->
+      <button class="slider-btn slider-prev" id="sliderPrev" aria-label="Slide trước">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      <button class="slider-btn slider-next" id="sliderNext" aria-label="Slide sau">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+      <!-- Chấm tròn chỉ slide hiện tại -->
+      <div class="slider-dots" id="sliderDots">
+        @if (ViewBag.Banners != null && ((IEnumerable<JobMarket.Models.Entities.Banner>)ViewBag.Banners).Any())
+        {
+            var banners = (IEnumerable<JobMarket.Models.Entities.Banner>)ViewBag.Banners;
+            int index = 0;
+            foreach (var b in banners)
+            {
+                <span class="dot @(index == 0 ? "active" : "")"></span>
+                index++;
+            }
+        }
+        else
+        {
+            <span class="dot active"></span>
+        }
+      </div>
+
+      <!-- Thanh tìm kiếm việc làm nổi -->
+      <div class="search-floating">
+        <div class="container">
+          <form class="search-box" id="searchBox" asp-controller="Job" asp-action="Index" method="get">
+            <!-- Ô nhập từ khóa -->
+            <div class="search-field">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                name="keyword"
+                placeholder="Tên công việc, vị trí, từ khóa..."
+                id="searchKeyword"
+              />
+            </div>
+            <!-- Chọn ngành nghề -->
+            <div class="search-field">
+              <i class="fas fa-th-large"></i>
+              <select name="categoryId" id="searchIndustry">
+                <option value="">Tất cả ngành nghề</option>
+                @if (ViewBag.Categories != null)
+                {
+                    foreach (var cat in ViewBag.Categories)
+                    {
+                        <option value="@cat.CategoryID">@cat.CategoryName</option>
+                    }
+                }
+              </select>
+            </div>
+            <!-- Chọn địa điểm -->
+            <div class="search-field">
+              <i class="fas fa-map-marker-alt"></i>
+              <select name="location" id="searchLocation">
+                <option value="">Tất cả địa điểm</option>
+                <option value="Hà Nội">Hà Nội</option>
+                <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                <option value="Đà Nẵng">Đà Nẵng</option>
+                <option value="Bình Dương">Bình Dương</option>
+                <option value="Đồng Nai">Đồng Nai</option>
+                <option value="Hải Phòng">Hải Phòng</option>
+                <option value="Cần Thơ">Cần Thơ</option>
+                <option value="Bắc Ninh">Bắc Ninh</option>
+                <option value="Bà Rịa - Vũng Tàu">Bà Rịa - Vũng Tàu</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <!-- Nút tìm kiếm -->
+            <button type="submit" class="btn btn-search" id="btnSearch">
+              <i class="fas fa-search"></i> Tìm kiếm
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- THỐNG KÊ ĐỘNG (nổi trên hero) -->
+    <section class="hm-stats">
+      <div class="container">
+        <div class="hm-stats-grid ds-reveal">
+          <div class="hm-stat"><strong class="stat-number" data-target="@statJobs">@statJobs</strong><span>Việc làm đang tuyển</span></div>
+          <div class="hm-stat"><strong class="stat-number" data-target="@statCompanies">@statCompanies</strong><span>Nhà tuyển dụng nổi bật</span></div>
+          <div class="hm-stat"><strong class="stat-number" data-target="@statCategories">@statCategories</strong><span>Ngành nghề phổ biến</span></div>
+          <div class="hm-stat"><strong>24/7</strong><span>Hỗ trợ &amp; chat trực tiếp</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 4: DỊCH VỤ NHANH (QUICK SERVICES)
+         Các icon dịch vụ chính của website
+         ============================================ -->
+    <section class="quick-services">
+      <div class="container">
+        <div class="services-grid">
+          <!-- Dịch vụ 1: Tìm việc -->
+          <a asp-controller="Job" asp-action="Index" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-search-dollar"></i>
+            </div>
+            <span>Tìm việc làm</span>
+          </a>
+          <!-- Dịch vụ 2: Tạo CV -->
+          <a asp-controller="CV" asp-action="Templates" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-file-alt"></i>
+            </div>
+            <span>Tạo CV</span>
+          </a>
+          <!-- Dịch vụ 3: Việc làm IT -->
+          <a asp-controller="Job" asp-action="Index" asp-route-categoryId="1" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-laptop-code"></i>
+            </div>
+            <span>Việc làm IT</span>
+          </a>
+          <!-- Dịch vụ 4: Việc làm Part-time -->
+          <a asp-controller="Job" asp-action="Index" asp-route-SelectedJobTypes="Bán thời gian" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <span>Part-time</span>
+          </a>
+          <!-- Dịch vụ 5: Phỏng vấn -->
+          <a asp-controller="Blog" asp-action="Index" asp-route-category="Phỏng vấn" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-comments"></i>
+            </div>
+            <span>Phỏng vấn</span>
+          </a>
+          <!-- Dịch vụ 6: Lương thưởng -->
+          <a asp-controller="Blog" asp-action="Index" asp-route-category="Lương thưởng" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-money-check-alt"></i>
+            </div>
+            <span>Lương thưởng</span>
+          </a>
+          <!-- Dịch vụ 7: Công ty top -->
+          <a href="/CompanyDirectory" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-building"></i>
+            </div>
+            <span>Công ty hàng đầu</span>
+          </a>
+          <!-- Dịch vụ 8: Trắc nghiệm -->
+          <a asp-controller="Tool" asp-action="Quiz" class="service-item">
+            <div class="service-icon">
+              <i class="fas fa-clipboard-check"></i>
+            </div>
+            <span>Trắc nghiệm</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 5: VIỆC LÀM NỔI BẬT (FEATURED JOBS)
+         Danh sách các công việc hấp dẫn
+         ============================================ -->
+    <section class="featured-jobs" id="viec-lam">
+      <div class="container">
+        <!-- Tiêu đề section với nút xem tất cả -->
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">
+              <i class="fas fa-fire"></i> Việc làm nổi bật
+            </h2>
+            <p class="section-subtitle">
+              Các cơ hội nghề nghiệp hấp dẫn đang chờ đón bạn
+            </p>
+          </div>
+          <a asp-controller="Job" asp-action="Index" class="btn btn-outline-sm"
+            >Xem tất cả <i class="fas fa-arrow-right"></i
+          ></a>
+        </div>
+
+        <!-- Lưới danh sách việc làm - 3 cột -->
+        <div class="job-grid">
+          @if (Model != null && Model.Any())
+          {
+              foreach (var job in Model)
+              {
+                  var isSaved = savedJobIds.Contains(job.Id);
+                  
+                  <div class="job-card" data-job-id="@job.Id">
+                    <div class="job-card-top">
+                      @if (job.IsHot)
+                      {
+                          <span class="job-badge hot">Hot</span>
+                      }
+                      else if (job.TimePosted.Contains("phút") || job.TimePosted.Contains("1 giờ"))
+                      {
+                          <span class="job-badge urgent">Gấp</span>
+                      }
+                      else
+                      {
+                          <span class="job-badge new">Mới</span>
+                      }
+                      
+                      <!-- Nút lưu việc -->
+                      <button class="btn-save" aria-label="Lưu việc" onclick="event.stopPropagation(); toggleSaveJob(@job.Id, this)">
+                        <i class="@(isSaved ? "fas" : "far") fa-heart" style="@(isSaved ? "color: #ff4757;" : "")"></i>
+                      </button>
+                    </div>
+                    
+                    <div class="job-header">
+                      @if (!string.IsNullOrEmpty(job.CompanyLogo))
+                      {
+                          <img src="@job.CompanyLogo" alt="@job.CompanyName" class="company-logo" style="width: 48px; height: 48px; object-fit: contain; border-radius: 4px; border: 1px solid #f0f0f0;"  onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                      }
+                      else
+                      {
+                          <div class="company-logo-placeholder">
+                            <i class="fas fa-building"></i>
+                          </div>
+                      }
+                      <div class="job-title-group">
+                        <h3 class="job-title" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px;">
+                            <a asp-controller="Job" asp-action="Detail" asp-route-id="@job.Id" style="color: inherit; text-decoration: none;" title="@job.Title">@job.Title</a>
+                        </h3>
+                        <p class="company-name">@job.CompanyName</p>
+                      </div>
+                    </div>
+                    
+                    <div class="job-info">
+                      <span><i class="fas fa-money-bill-wave"></i> @job.Salary</span>
+                      <span><i class="fas fa-map-marker-alt"></i> @job.Location</span>
+                    </div>
+                    
+                    <div class="job-tags">
+                      @foreach (var tag in job.Tags)
+                      {
+                          <span class="tag">@tag</span>
+                      }
+                    </div>
+                    
+                    <div class="job-footer">
+                      <span class="job-time"><i class="far fa-clock"></i> @job.TimePosted</span>
+                      @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
+                      {
+                          if (appliedJobIds.Contains(job.Id))
+                          {
+                              <button type="button" class="btn btn-apply" disabled style="background:#ccc;cursor:not-allowed;">Đã ứng tuyển</button>
+                          }
+                          else
+                          {
+                              <button type="button" class="btn btn-apply btn-apply-trigger" data-jobid="@job.Id">Ứng tuyển</button>
+                          }
+                      }
+                      else
+                      {
+                          <a href="/Account/Login" class="btn btn-apply">Ứng tuyển</a>
+                      }
+                    </div>
+                  </div>
+              }
+          }
+          else
+          {
+              <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: #fff; border-radius: 8px;">
+                  <i class="fas fa-search" style="font-size: 32px; color: #ccc; margin-bottom: 16px;"></i>
+                  <p>Hiện tại chưa có công việc nổi bật nào.</p>
+              </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Thêm Component _ApplyModal để các nút Ứng tuyển có thể gọi -->
+    <partial name="_ApplyModal" />
+    @{ ViewData["AIRecTake"] = 5; }
+    @await Html.PartialAsync("~/Views/CandidateAI/_AIRecommendations.cshtml")
+
+
+    <!-- ============================================
+         PHẦN 6: TẠO HỒ SƠ / CV (CTA SECTION)
+         Kêu gọi người dùng tạo hồ sơ
+         ============================================ -->
+    <section class="cta-section" id="ho-so">
+      <div class="container">
+        <div class="cta-wrapper">
+          <div class="cta-content">
+            <h2>Hãy tạo <span class="highlight">hồ sơ</span> của bạn ngay!</h2>
+            <p>
+              Tạo CV chuyên nghiệp trên Job Market để nhà tuyển dụng chủ động
+              tìm kiếm và liên hệ bạn. Cơ hội nghề nghiệp đến từ sự chủ động!
+            </p>
+            <ul class="cta-features">
+              <li>
+                <i class="fas fa-check-circle"></i> Mẫu CV chuyên nghiệp, đa
+                dạng
+              </li>
+              <li>
+                <i class="fas fa-check-circle"></i> Nhà tuyển dụng chủ động tìm
+                bạn
+              </li>
+              <li>
+                <i class="fas fa-check-circle"></i> Theo dõi trạng thái ứng
+                tuyển
+              </li>
+              <li>
+                <i class="fas fa-check-circle"></i> Gợi ý việc làm phù hợp bằng
+                AI
+              </li>
+            </ul>
+            <div class="cta-buttons">
+              <a asp-controller="CV" asp-action="Templates" class="btn btn-primary btn-lg">Tạo CV ngay</a>
+              <a asp-controller="Blog" asp-action="Index" class="btn btn-outline-white btn-lg">Tìm hiểu thêm</a>
+            </div>
+          </div>
+          <div class="cta-image">
+            <!-- TODO: Thêm hình minh họa (điện thoại / laptop hiển thị CV) -->
+            <!-- <img src="~/images/cv-mockup.png" alt="CV Mockup"  onerror="this.onerror=null;this.src='/images/default-company.png';" /> -->
+            <div class="cta-placeholder">
+              <i class="fas fa-file-alt"></i>
+              <span>Hình minh họa CV</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 7: NGÀNH NGHỀ PHỔ BIẾN (INDUSTRY CATEGORIES)
+         Lưới các ngành nghề chính
+         ============================================ -->
+    <section class="industries" id="industries">
+      <div class="container">
+        <div class="section-header center">
+          <h2 class="section-title">Khám phá ngành nghề</h2>
+          <p class="section-subtitle">
+            Hàng nghìn cơ hội việc làm đa dạng theo từng ngành nghề
+          </p>
+        </div>
+
+        <!-- Lưới ngành nghề - 4 cột -->
+        <div class="industry-grid">
+          @if (ViewBag.TopIndustries != null)
+          {
+              foreach (var cat in ViewBag.TopIndustries)
+              {
+                  string iconClass = "fas fa-briefcase"; // Default
+                  string catName = (string)cat.CategoryName;
+                  
+                  if (catName.Contains("Công nghệ") || catName.Contains("IT") || catName.Contains("Phần mềm")) iconClass = "fas fa-laptop-code";
+                  else if (catName.Contains("Kinh doanh") || catName.Contains("Sale")) iconClass = "fas fa-hand-holding-usd";
+                  else if (catName.Contains("Marketing") || catName.Contains("Quảng cáo")) iconClass = "fas fa-chart-pie";
+                  else if (catName.Contains("Kế toán") || catName.Contains("Tài chính")) iconClass = "fas fa-calculator";
+                  else if (catName.Contains("Nhân sự")) iconClass = "fas fa-user-tie";
+                  else if (catName.Contains("Y tế") || catName.Contains("Dược")) iconClass = "fas fa-heartbeat";
+                  else if (catName.Contains("Giáo dục") || catName.Contains("Đào tạo")) iconClass = "fas fa-graduation-cap";
+                  else if (catName.Contains("Thiết kế") || catName.Contains("Sáng tạo")) iconClass = "fas fa-drafting-compass";
+                  else if (catName.Contains("Cơ khí") || catName.Contains("Xây dựng")) iconClass = "fas fa-tools";
+                  
+                  <a asp-controller="Job" asp-action="Index" asp-route-categoryId="@cat.CategoryID" class="industry-card">
+                    <div class="industry-icon"><i class="@iconClass"></i></div>
+                    <h3>@cat.CategoryName</h3>
+                    <p>@cat.JobCount+ việc làm</p>
+                  </a>
+              }
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 8: CÔNG TY HÀNG ĐẦU (TOP COMPANIES)
+         Danh sách công ty tuyển dụng nổi bật
+         ============================================ -->
+    <section class="top-companies" id="cong-ty">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">
+              <i class="fas fa-crown"></i> Nhà tuyển dụng hàng đầu
+            </h2>
+            <p class="section-subtitle">
+              Các doanh nghiệp uy tín đang tuyển dụng trên Job Market
+            </p>
+          </div>
+          <a href="/CompanyDirectory" class="btn btn-outline-sm"
+            >Xem tất cả <i class="fas fa-arrow-right"></i
+          ></a>
+        </div>
+
+        <!-- Lưới công ty - 4 cột -->
+        <div class="company-grid">
+          @if (ViewBag.TopCompanies != null)
+          {
+              foreach (var company in ViewBag.TopCompanies)
+              {
+                  <div class="company-card">
+                    @if (!string.IsNullOrEmpty(company.LogoUrl))
+                    {
+                        <img src="@company.LogoUrl" alt="@company.CompanyName" class="company-card-logo" style="width: 60px; height: 60px; object-fit: contain; margin-bottom: 15px;"  onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                    }
+                    else
+                    {
+                        <div class="company-card-logo-placeholder">
+                          <i class="fas fa-building"></i>
+                        </div>
+                    }
+                    <h4>@company.CompanyName</h4>
+                    <p class="company-field">@company.Industry</p>
+                    <span class="company-jobs">@company.JobCount việc làm</span>
+                  </div>
+              }
+          }
+          else
+          {
+              <p>Hiện chưa có thông tin công ty nổi bật.</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 9: THỐNG KÊ (STATS COUNTER)
+         Số liệu ấn tượng về nền tảng
+         ============================================ -->
+    <section class="ds-section" style="background:var(--bg-white,#fff)">
+      <div class="container">
+        <div class="section-header center">
+          <span class="ds-eyebrow">Quy trình</span>
+          <h2 class="section-title">Tìm được việc chỉ với 3 bước</h2>
+          <p class="section-subtitle">Đơn giản, nhanh chóng và minh bạch từ lúc tạo hồ sơ đến khi nhận offer</p>
+        </div>
+        <div class="hm-steps">
+          <div class="hm-step ds-card ds-card-hover ds-reveal"><span class="hm-step-no">01</span><div class="hm-step-icon"><i class="fas fa-file-signature"></i></div><h3>Tạo CV &amp; hồ sơ</h3><p>Chọn mẫu CV chuyên nghiệp, hoàn thiện hồ sơ để nhà tuyển dụng dễ dàng tìm thấy bạn.</p></div>
+          <div class="hm-step ds-card ds-card-hover ds-reveal"><span class="hm-step-no">02</span><div class="hm-step-icon"><i class="fas fa-search-location"></i></div><h3>Tìm &amp; ứng tuyển</h3><p>Lọc theo mức lương, kinh nghiệm, loại hình, địa điểm và ứng tuyển chỉ với một chạm.</p></div>
+          <div class="hm-step ds-card ds-card-hover ds-reveal"><span class="hm-step-no">03</span><div class="hm-step-icon"><i class="fas fa-comments"></i></div><h3>Trao đổi &amp; nhận việc</h3><p>Nhắn tin trực tiếp với HR, nhận lịch phỏng vấn và theo dõi trạng thái hồ sơ theo thời gian thực.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section">
+      <div class="container">
+        <div class="section-header center">
+          <span class="ds-eyebrow">Đánh giá</span>
+          <h2 class="section-title">Người dùng nói gì về Job Market</h2>
+        </div>
+        <div class="hm-testimonials">
+          <div class="hm-quote ds-card ds-reveal"><div class="hm-stars">★★★★★</div><p>“Mình tìm được việc đúng ngành chỉ sau một tuần. Bộ lọc lương và kinh nghiệm rất tiện.”</p><div class="hm-person"><div class="hm-avatar">LH</div><div><b>Lê Hoàng</b><small>Lập trình viên .NET</small></div></div></div>
+          <div class="hm-quote ds-card ds-reveal"><div class="hm-stars">★★★★★</div><p>“Là HR, mình lọc và liên hệ ứng viên nhanh hơn hẳn nhờ chấm điểm CV bằng AI.”</p><div class="hm-person"><div class="hm-avatar">MT</div><div><b>Minh Thư</b><small>HR Manager</small></div></div></div>
+          <div class="hm-quote ds-card ds-reveal"><div class="hm-stars">★★★★★</div><p>“Giao diện đẹp, tạo CV dễ dàng và nhận thông báo việc làm phù hợp mỗi ngày.”</p><div class="hm-person"><div class="hm-avatar">TN</div><div><b>Thanh Ngân</b><small>Marketing Executive</small></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ds-section" style="padding-top:0">
+      <div class="container">
+        <div class="hm-cta-dual">
+          <div class="hm-cta-box hm-cta-a ds-reveal"><h3>Bạn đang tìm việc?</h3><p>Tạo CV đẹp, nhận gợi ý việc làm phù hợp và ứng tuyển ngay hôm nay.</p><a asp-controller="CV" asp-action="Templates" class="ds-btn">Tạo CV miễn phí <i class="fas fa-arrow-right"></i></a></div>
+          <div class="hm-cta-box hm-cta-b ds-reveal"><h3>Bạn đang tuyển dụng?</h3><p>Đăng tin, quản lý ứng viên bằng Kanban và chat trực tiếp với ứng viên.</p><a asp-controller="Employer" asp-action="Index" class="ds-btn">Đăng tuyển ngay <i class="fas fa-arrow-right"></i></a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 10: TIN TỨC & BLOG (NEWS)
+         Các bài viết, mẹo nghề nghiệp
+         ============================================ -->
+    <section class="news-section" id="blog">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title">
+              <i class="fas fa-newspaper"></i> Blog nghề nghiệp
+            </h2>
+            <p class="section-subtitle">
+              Cập nhật xu hướng, mẹo hay cho sự nghiệp của bạn
+            </p>
+          </div>
+          <a asp-controller="Blog" asp-action="Index" class="btn btn-outline-sm"
+            >Xem tất cả <i class="fas fa-arrow-right"></i
+          ></a>
+        </div>
+
+        <!-- Lưới tin tức - 3 cột -->
+        <div class="news-grid">
+          @if (ViewBag.LatestPosts != null && ((IEnumerable<JobMarket.Models.Entities.Post>)ViewBag.LatestPosts).Any())
+          {
+              foreach (var post in (IEnumerable<JobMarket.Models.Entities.Post>)ViewBag.LatestPosts)
+              {
+                  <article class="news-card">
+                    <div class="news-image">
+                      @if (!string.IsNullOrEmpty(post.ImageUrl))
+                      {
+                          <img src="@post.ImageUrl" alt="@post.Title" style="width: 100%; height: 200px; object-fit: cover;"  onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                      }
+                      else
+                      {
+                          <div class="news-image-placeholder">
+                            <i class="fas fa-image"></i>
+                          </div>
+                      }
+                      <span class="news-category">@post.Category</span>
+                    </div>
+                    <div class="news-content">
+                      <h3>
+                        <a asp-controller="Blog" asp-action="Detail" asp-route-id="@post.PostID">@post.Title</a>
+                      </h3>
+                      <p>@post.Summary</p>
+                      <div class="news-meta">
+                        <span><i class="far fa-calendar-alt"></i> @post.CreatedAt.ToString("dd/MM/yyyy")</span>
+                        <span><i class="far fa-eye"></i> @post.ViewCount lượt xem</span>
+                      </div>
+                    </div>
+                  </article>
+              }
+          }
+          else
+          {
+              <div style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                  <p>Chưa có bài viết nào được đăng.</p>
+              </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 11: TẢI ỨNG DỤNG (APP DOWNLOAD)
+         Quảng cáo ứng dụng di động
+         ============================================ -->
+    <section class="app-download">
+      <div class="container">
+        <div class="app-wrapper">
+          <div class="app-content">
+            <h2>Tải ứng dụng <span class="highlight">Job Market</span></h2>
+            <p>
+              Tải ngay ứng dụng Job Market để tìm việc mọi lúc, mọi nơi. Nhận
+              thông báo việc làm mới nhất, ứng tuyển nhanh chóng chỉ với một
+              chạm!
+            </p>
+            <div class="app-buttons">
+              <a href="javascript:void(0)" onclick="alert('Ứng dụng JobMarket trên iOS App Store đang trong giai đoạn phát hành.');" class="app-store-btn" aria-label="Tải trên App Store">
+                <div class="store-placeholder">
+                  <i class="fab fa-apple"></i>
+                  <div>
+                    <small>Tải về trên</small>
+                    <strong>App Store</strong>
+                  </div>
+                </div>
+              </a>
+              <a
+                href="javascript:void(0)"
+                onclick="alert('Ứng dụng JobMarket trên Google Play đang trong giai đoạn phát hành.');"
+                class="app-store-btn"
+                aria-label="Tải trên Google Play"
+              >
+                <div class="store-placeholder">
+                  <i class="fab fa-google-play"></i>
+                  <div>
+                    <small>Tải về trên</small>
+                    <strong>Google Play</strong>
+                  </div>
+                </div>
+              </a>
+            </div>
+            <div class="app-qr">
+              <!-- TODO: Thêm mã QR download -->
+              <!-- <img src="~/images/qr-code.png" alt="QR Code"  onerror="this.onerror=null;this.src='/images/default-company.png';" /> -->
+              <div class="qr-placeholder">
+                <i class="fas fa-qrcode"></i>
+                <span>Mã QR</span>
+              </div>
+              <span>Quét mã QR để tải ứng dụng</span>
+            </div>
+          </div>
+          <div class="app-image">
+            <!-- TODO: Thêm hình mockup điện thoại -->
+            <div class="phone-placeholder">
+              <i class="fas fa-mobile-alt"></i>
+              <span>Mockup điện thoại</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 12: ĐỐI TÁC (PARTNERS)
+         Logo các đối tác chiến lược
+         ============================================ -->
+    <section class="partners">
+      <div class="container">
+        <h2 class="section-title center-text">Đối tác chiến lược</h2>
+        <div class="partner-logos">
+          @if (ViewBag.Partners != null && ((IEnumerable<JobMarket.Models.Entities.Partner>)ViewBag.Partners).Any())
+          {
+              foreach (var partner in (IEnumerable<JobMarket.Models.Entities.Partner>)ViewBag.Partners)
+              {
+                  <a href="@(string.IsNullOrEmpty(partner.WebsiteUrl) ? "#" : partner.WebsiteUrl)" target="_blank" class="partner-logo-item" title="@partner.Name">
+                      <img src="@partner.LogoUrl" alt="@partner.Name" style="max-width: 150px; max-height: 80px; filter: grayscale(100%); transition: all 0.3s;" onmouseover="this.style.filter='grayscale(0%)'" onmouseout="this.style.filter='grayscale(100%)'"  onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                  </a>
+              }
+          }
+          else
+          {
+              <div class="partner-badge-card"><i class="fas fa-microchip"></i><span>FPT Software</span></div>
+              <div class="partner-badge-card"><i class="fas fa-satellite-dish"></i><span>Viettel Digital</span></div>
+              <div class="partner-badge-card"><i class="fas fa-cloud"></i><span>VNG Cloud</span></div>
+              <div class="partner-badge-card"><i class="fas fa-landmark"></i><span>Techcombank</span></div>
+              <div class="partner-badge-card"><i class="fas fa-wallet"></i><span>MoMo</span></div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================
+         PHẦN 13: FOOTER (CHÂN TRANG)
+         Thông tin liên hệ, liên kết, bản quyền
+         ============================================ -->
+
+    @* Token chống giả mạo cho fetch POST *@
+    @Html.AntiForgeryToken()
+
+    @section Scripts {
+    <script>
+    // === LƯU VIỆC LÀM (TOGGLE SAVE) ===
+    async function toggleSaveJob(id, btn) {
+        try {
+            if (btn.disabled) return;
+            
+            // UI Toggle (Optimistic)
+            const icon = btn.querySelector('i');
+            const wasSaved = icon.classList.contains('fas');
+            
+            if (!wasSaved) {
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                icon.style.color = '#ff4757';
+            } else {
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                icon.style.color = '';
+            }
+
+            btn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('id', id);
+            
+            // Lấy token chống giả mạo
+            const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+            if (token) formData.append('__RequestVerificationToken', token);
+
+            const res = await fetch('/Job/ToggleSave', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData
+            });
+            
+            // Xử lý chuyển hướng (thường là do hết hạn session hoặc chưa đăng nhập)
+            if (res.redirected || (res.url && res.url.includes('/Account/Login'))) {
+                window.location.href = '/Account/Login';
+                return;
+            }
+
+            // Kiểm tra status code trước khi parse JSON
+            if (!res.ok) {
+                const text = await res.text();
+                console.error('Server error response:', text);
+                throw new Error(`Server returned ${res.status}`);
+            }
+
+            const data = await res.json();
+            if (data.success) {
+                // Đồng bộ lại UI theo server
+                if (data.saved) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    icon.style.color = '#ff4757';
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    icon.style.color = '';
+                }
+                if (typeof showToast === 'function') showToast(data.message);
+            } else {
+                throw new Error(data.message || "Không thể thực hiện");
+            }
+        } catch (e) {
+            console.error('Lỗi khi lưu việc làm:', e);
+            // Revert UI
+            const icon = btn.querySelector('i');
+            if (icon.classList.contains('fas')) {
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                icon.style.color = '';
+            } else {
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                icon.style.color = '#ff4757';
+            }
+            
+            if (typeof showToast === 'function') showToast(e.message || "Vui lòng đăng nhập để lưu việc làm");
+            
+            // Nếu lỗi liên quan đến đăng nhập, chuyển hướng sau 1s
+            if (e.message.includes("đăng nhập") || e.message.includes("401")) {
+                setTimeout(() => { window.location.href = '/Account/Login'; }, 1000);
+            }
+        } finally {
+            btn.disabled = false;
+        }
+    }
+    </script>
+    }

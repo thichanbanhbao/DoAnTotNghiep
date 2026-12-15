@@ -1,0 +1,55 @@
+# Bytecode / công cụ
+bin/
+obj/
+.vs/
+__pycache__/
+.pytest_cache/
+*.pyc
+.tb/
+.wb/
+*.log
+*.user
+*.suo
+
+# Bí mật - KHÔNG commit (dùng user-secrets / biến môi trường, xem README)
+.env
+*.env
+!.env.example
+appsettings.Production.json
+appsettings.Local.json
+secrets.json
+
+# Tệp người dùng tải lên (giữ ảnh KYC mẫu)
+JobMarket.Web/wwwroot/uploads/*
+!JobMarket.Web/wwwroot/uploads/.gitkeep
+!JobMarket.Web/wwwroot/uploads/licenses/
+!JobMarket.Web/wwwroot/uploads/licenses/demo-kyc-license.svg
+
+# Tài liệu báo cáo Word/Slide/PDF & các script tạo báo cáo / thư mục tạm
+*.docx
+*.pptx
+*.pdf
+/*.txt
+/*.png
+/*.csv
+/*.ps1
+/temp_*.json
+/ai_training_*.json
+/*.md
+!README.md
+/*.py
+!/ai_server.py
+!/ai_candidate.py
+!/cv_matcher.py
+!/feature_extractor.py
+!/train_local_model.py
+!/evaluate_model.py
+.build_check/
+extracted_*/
+final_report_images/
+generated_diagrams/
+phu_extracted_images/
+temp_tien_imgs/
+tien_*/
+ckeditor/
+ckfinder/

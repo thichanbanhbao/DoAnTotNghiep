@@ -1,0 +1,987 @@
+@{
+    ViewData["Title"] = "Công cụ tính lương Gross sang Net chuẩn nhất 2026 - Job Market";
+}
+
+<div class="salary-tool-page">
+    <div class="tool-hero-header">
+        <div class="container">
+            <span class="tool-badge"><i class="fas fa-calculator"></i> Tiện ích miễn phí</span>
+            <h1>Công Cụ Tính Lương Gross Sang Net & Net Sang Gross</h1>
+            <p>Áp dụng quy định mới nhất về Mức giảm trừ gia cảnh, Mức lương cơ sở và Mức lương tối thiểu vùng năm 2026</p>
+        </div>
+    </div>
+
+    <div class="container" style="margin-top: -30px; margin-bottom: 60px;">
+        <div class="tool-card-wrapper">
+            <!-- Form Card -->
+            <div class="tool-input-section">
+                <!-- Mode Switcher -->
+                <div class="calc-mode-switch">
+                    <button type="button" class="mode-btn active" id="btnModeGrossNet" onclick="switchMode('gross-net')">
+                        <i class="fas fa-arrow-right"></i> GROSS sang NET
+                    </button>
+                    <button type="button" class="mode-btn" id="btnModeNetGross" onclick="switchMode('net-gross')">
+                        <i class="fas fa-arrow-left"></i> NET sang GROSS
+                    </button>
+                </div>
+
+                <form id="salaryForm" onsubmit="calculateSalary(event)" class="salary-form">
+                    <!-- Thu nhập -->
+                    <div class="form-group-custom">
+                        <label id="lblIncome">Thu nhập (Lương GROSS) <span class="required">*</span></label>
+                        <div class="input-with-suffix">
+                            <input type="text" id="inputSalary" class="form-input" placeholder="Ví dụ: 20,000,000" value="20,000,000" oninput="formatSalaryInput(this)" />
+                            <span class="suffix">VNĐ</span>
+                        </div>
+                    </div>
+
+                    <!-- Mức đóng bảo hiểm -->
+                    <div class="form-group-custom">
+                        <label>Mức lương đóng bảo hiểm</label>
+                        <div class="radio-options">
+                            <label class="radio-label">
+                                <input type="radio" name="insuranceType" value="official" checked onchange="toggleCustomInsurance(false)" />
+                                Trên lương chính thức
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="insuranceType" value="custom" onchange="toggleCustomInsurance(true)" />
+                                Mức khác
+                            </label>
+                        </div>
+                        <div class="input-with-suffix" id="customInsuranceBox" style="display: none; margin-top: 10px;">
+                            <input type="text" id="customInsuranceInput" class="form-input" placeholder="Nhập số tiền đóng bảo hiểm..." oninput="formatSalaryInput(this)" />
+                            <span class="suffix">VNĐ</span>
+                        </div>
+                    </div>
+
+                    <!-- Vùng -->
+                    <div class="form-group-custom">
+                        <label>Vùng làm việc (Căn cứ tính trần BHTN) <i class="fas fa-info-circle tooltip-icon" title="Vùng 1: Hà Nội, TP.HCM,... Vùng 2: Đà Nẵng, Cần Thơ,..."></i></label>
+                        <select id="selectRegion" class="form-select">
+                            <option value="1" selected>Vùng I (Hà Nội, TP.HCM, Hải Phòng...) - Tối thiểu: 4,960,000đ</option>
+                            <option value="2">Vùng II (Đà Nẵng, Cần Thơ, Nha Trang...) - Tối thiểu: 4,410,000đ</option>
+                            <option value="3">Vùng III (Các thị xã, huyện ngoại thành...) - Tối thiểu: 3,860,000đ</option>
+                            <option value="4">Vùng IV (Các địa bàn còn lại...) - Tối thiểu: 3,450,000đ</option>
+                        </select>
+                    </div>
+
+                    <!-- Người phụ thuộc -->
+                    <div class="form-group-custom">
+                        <label>Số người phụ thuộc (Giảm trừ 4,400,000đ / người / tháng)</label>
+                        <div class="stepper-input">
+                            <button type="button" class="btn-step" onclick="changeDependents(-1)">-</button>
+                            <input type="number" id="inputDependents" class="form-input" value="0" min="0" max="20" />
+                            <button type="button" class="btn-step" onclick="changeDependents(1)">+</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-calculate">
+                        <i class="fas fa-bolt"></i> <span id="btnCalculateText">Quy đổi Lương GROSS ➔ NET</span>
+                    </button>
+                </form>
+
+                <div class="rule-notes">
+                    <h4><i class="fas fa-shield-alt"></i> Quy định áp dụng:</h4>
+                    <ul>
+                        <li><strong>Giảm trừ bản thân:</strong> 11,000,000 VNĐ/tháng</li>
+                        <li><strong>Giảm trừ người phụ thuộc:</strong> 4,400,000 VNĐ/người/tháng</li>
+                        <li><strong>Bảo hiểm người lao động:</strong> BHXH 8%, BHYT 1.5%, BHTN 1% (Tổng: 10.5%)</li>
+                        <li><strong>Mức lương cơ sở:</strong> 2,340,000 VNĐ (Trần BHXH, BHYT = 20 lần = 46,800,000 VNĐ)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="tool-result-section" id="resultSection">
+                <div class="result-header-card">
+                    <div class="result-subtitle" id="resultHeaderTitle">LƯƠNG THỰC NHẬN (NET)</div>
+                    <div class="result-main-value" id="valNetIncome">17,450,000 <small>VNĐ</small></div>
+                    <div class="result-desc" id="valGrossSubtitle">Từ mức lương Gross: 20,000,000 VNĐ</div>
+                </div>
+
+                <!-- 3 Quick Summary Cards -->
+                <div class="quick-stat-cards">
+                    <div class="stat-card">
+                        <div class="stat-icon icon-insurance"><i class="fas fa-shield-virus"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Bảo hiểm (10.5%)</span>
+                            <span class="stat-val" id="valTotalInsurance">2,100,000 đ</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-tax"><i class="fas fa-file-invoice-dollar"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Thuế TNCN</span>
+                            <span class="stat-val" id="valTotalTax">450,000 đ</span>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon icon-received"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Tỷ lệ thực nhận</span>
+                            <span class="stat-val text-success" id="valNetPercent">87.25%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual Breakdown Bar -->
+                <div class="breakdown-bar-wrapper">
+                    <div class="breakdown-bar-title">Phân bổ thu nhập:</div>
+                    <div class="progress-bar-stacked">
+                        <div class="bar-segment seg-net" id="barNet" style="width: 87.25%;" title="Thực nhận"></div>
+                        <div class="bar-segment seg-ins" id="barIns" style="width: 10.5%;" title="Bảo hiểm"></div>
+                        <div class="bar-segment seg-tax" id="barTax" style="width: 2.25%;" title="Thuế TNCN"></div>
+                    </div>
+                    <div class="bar-legend">
+                        <span class="leg-item"><i class="dot dot-net"></i> Thực nhận (<span id="legNet">87%</span>)</span>
+                        <span class="leg-item"><i class="dot dot-ins"></i> Bảo hiểm (<span id="legIns">11%</span>)</span>
+                        <span class="leg-item"><i class="dot dot-tax"></i> Thuế (<span id="legTax">2%</span>)</span>
+                    </div>
+                </div>
+
+                <!-- Detailed Table -->
+                <div class="table-container">
+                    <h3 class="table-title"><i class="fas fa-list-check"></i> Bảng diễn giải chi tiết dòng tiền</h3>
+                    <table class="detail-table">
+                        <tbody>
+                            <tr>
+                                <td><strong>Lương GROSS</strong></td>
+                                <td class="text-right text-bold" id="tblGross">20,000,000 đ</td>
+                            </tr>
+                            <tr class="sub-row">
+                                <td>&bull; Bảo hiểm xã hội (8%)</td>
+                                <td class="text-right text-danger" id="tblBHXH">- 1,600,000 đ</td>
+                            </tr>
+                            <tr class="sub-row">
+                                <td>&bull; Bảo hiểm y tế (1.5%)</td>
+                                <td class="text-right text-danger" id="tblBHYT">- 300,000 đ</td>
+                            </tr>
+                            <tr class="sub-row">
+                                <td>&bull; Bảo hiểm thất nghiệp (1%)</td>
+                                <td class="text-right text-danger" id="tblBHTN">- 200,000 đ</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>Thu nhập trước thuế</strong></td>
+                                <td class="text-right text-bold" id="tblPreTax">17,900,000 đ</td>
+                            </tr>
+                            <tr class="sub-row">
+                                <td>&bull; Giảm trừ gia cảnh bản thân</td>
+                                <td class="text-right">- 11,000,000 đ</td>
+                            </tr>
+                            <tr class="sub-row">
+                                <td>&bull; Giảm trừ người phụ thuộc</td>
+                                <td class="text-right" id="tblDependentDeduction">- 0 đ</td>
+                            </tr>
+                            <tr class="highlight-row">
+                                <td><strong>Thu nhập tính thuế</strong></td>
+                                <td class="text-right text-bold" id="tblTaxableIncome">6,900,000 đ</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Thuế thu nhập cá nhân (TNCN)</strong></td>
+                                <td class="text-right text-danger text-bold" id="tblTaxAmount">- 450,000 đ</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>LƯƠNG NET (THỰC NHẬN)</strong></td>
+                                <td class="text-right text-success text-large" id="tblNet">17,450,000 đ</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tax Brackets Table -->
+                <div class="tax-brackets-section">
+                    <h4 class="tax-brackets-title"><i class="fas fa-layer-group"></i> Chi tiết thuế suất lũy tiến từng phần:</h4>
+                    <table class="tax-steps-table">
+                        <thead>
+                            <tr>
+                                <th>Bậc thuế</th>
+                                <th>Mức thu nhập tính thuế</th>
+                                <th>Thuế suất</th>
+                                <th class="text-right">Tiền nộp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="taxStepsBody">
+                            <!-- Injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+<style>
+    .salary-tool-page {
+        background-color: var(--bg-light, #f7fafc);
+        min-height: 100vh;
+        padding-bottom: 50px;
+    }
+
+    .tool-hero-header {
+        background: linear-gradient(135deg, #00b14f 0%, #008f3f 100%);
+        color: #fff;
+        padding: 50px 0 70px 0;
+        text-align: center;
+    }
+
+    .tool-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        backdrop-filter: blur(4px);
+    }
+
+    .tool-hero-header h1 {
+        font-size: 28px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .tool-hero-header p {
+        font-size: 15px;
+        opacity: 0.9;
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    .tool-card-wrapper {
+        display: grid;
+        grid-template-columns: 420px 1fr;
+        gap: 30px;
+        background: transparent;
+    }
+
+    .tool-input-section {
+        background: var(--bg-white, #fff);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        border: 1px solid var(--border, #edf2f7);
+        height: fit-content;
+    }
+
+    .calc-mode-switch {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        background: var(--surface-2, #edf2f7);
+        padding: 6px;
+        border-radius: 12px;
+        margin-bottom: 24px;
+    }
+
+    .mode-btn {
+        padding: 10px;
+        border: none;
+        background: transparent;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted, #4a5568);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+        background: var(--bg-white, #fff);
+        color: #00b14f;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-group-custom {
+        margin-bottom: 20px;
+    }
+
+    .form-group-custom label {
+        display: block;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-dark, #2d3748);
+        margin-bottom: 8px;
+    }
+
+    .form-group-custom .required {
+        color: #e53e3e;
+    }
+
+    .input-with-suffix {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-input {
+        width: 100%;
+        height: 48px;
+        border: 1.5px solid var(--border, #e2e8f0);
+        border-radius: 10px;
+        padding: 0 50px 0 15px;
+        font-size: 16px;
+        font-weight: 600;
+        background: var(--surface-2, #fff);
+        color: var(--text-dark, #2d3748);
+        outline: none;
+        transition: border-color 0.2s;
+    }
+
+    .form-input:focus {
+        border-color: #00b14f;
+        box-shadow: 0 0 0 3px rgba(0, 177, 79, 0.15);
+    }
+
+    .input-with-suffix .suffix {
+        position: absolute;
+        right: 15px;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-muted, #718096);
+    }
+
+    .radio-options {
+        display: flex;
+        gap: 20px;
+        font-size: 14px;
+        color: var(--text-body, #4a5568);
+    }
+
+    .radio-label {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        cursor: pointer;
+        font-weight: 500;
+    }
+
+    .form-select {
+        width: 100%;
+        height: 48px;
+        border: 1.5px solid var(--border, #e2e8f0);
+        border-radius: 10px;
+        padding: 0 15px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-dark, #2d3748);
+        outline: none;
+        background: var(--surface-2, #fff);
+    }
+
+    .stepper-input {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .stepper-input .form-input {
+        text-align: center;
+        padding: 0 10px;
+    }
+
+    .btn-step {
+        width: 48px;
+        height: 48px;
+        background: var(--surface-2, #edf2f7);
+        border: 1px solid var(--border, transparent);
+        border-radius: 10px;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--text-dark, #4a5568);
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-step:hover {
+        border-color: #00b14f;
+    }
+
+    .btn-calculate {
+        width: 100%;
+        height: 50px;
+        background: #00b14f;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-shadow: 0 4px 15px rgba(0, 177, 79, 0.3);
+        transition: all 0.2s;
+    }
+
+    .btn-calculate:hover {
+        background: #009643;
+        transform: translateY(-1px);
+    }
+
+    .rule-notes {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px dashed #e2e8f0;
+    }
+
+    .rule-notes h4 {
+        font-size: 13px;
+        font-weight: 700;
+        color: #4a5568;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .rule-notes ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .rule-notes li {
+        font-size: 12px;
+        color: #718096;
+        margin-bottom: 6px;
+        line-height: 1.5;
+    }
+
+    /* Result Section */
+    .tool-result-section {
+        background: var(--bg-white, #fff);
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        border: 1px solid var(--border, #edf2f7);
+    }
+
+    .result-header-card {
+        background: rgba(0, 177, 79, 0.1);
+        border: 1.5px solid rgba(0, 177, 79, 0.35);
+        border-radius: 14px;
+        padding: 24px;
+        text-align: center;
+        margin-bottom: 24px;
+    }
+
+    .result-subtitle {
+        font-size: 12px;
+        font-weight: 800;
+        color: #10b981;
+        letter-spacing: 1px;
+        margin-bottom: 6px;
+    }
+
+    .result-main-value {
+        font-size: 38px;
+        font-weight: 900;
+        color: #00b14f;
+    }
+
+    .result-main-value small {
+        font-size: 18px;
+        font-weight: 600;
+        color: #10b981;
+    }
+
+    .result-desc {
+        font-size: 14px;
+        color: var(--text-body, #4b5563);
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    .quick-stat-cards {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .stat-card {
+        background: var(--surface-2, #f8fafc);
+        border: 1px solid var(--border, #e2e8f0);
+        border-radius: 12px;
+        padding: 14px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .icon-insurance { background: #fee2e2; color: #dc2626; }
+    .icon-tax { background: #fef3c7; color: #d97706; }
+    .icon-received { background: #dcfce7; color: #16a34a; }
+
+    .stat-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-muted, #64748b);
+    }
+
+    .stat-val {
+        display: block;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text-dark, #1e293b);
+    }
+
+    .breakdown-bar-wrapper {
+        margin-bottom: 28px;
+        padding: 18px;
+        background: var(--surface-2, #f8fafc);
+        border-radius: 12px;
+    }
+
+    .breakdown-bar-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-dark, #334155);
+        margin-bottom: 8px;
+    }
+
+    .progress-bar-stacked {
+        display: flex;
+        height: 14px;
+        border-radius: 7px;
+        overflow: hidden;
+        margin-bottom: 10px;
+    }
+
+    .bar-segment {
+        height: 100%;
+        transition: width 0.3s;
+    }
+
+    .seg-net { background: #00b14f; }
+    .seg-ins { background: #ef4444; }
+    .seg-tax { background: #f59e0b; }
+
+    .bar-legend {
+        display: flex;
+        gap: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-body, #475569);
+    }
+
+    .leg-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        display: inline-block;
+    }
+
+    .dot-net { background: #00b14f; }
+    .dot-ins { background: #ef4444; }
+    .dot-tax { background: #f59e0b; }
+
+    /* Tables */
+    .table-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text-dark, #1e293b);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+
+    .detail-table tr td {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border, #f1f5f9);
+        color: var(--text-body, #334155);
+    }
+
+    .detail-table tr.sub-row td {
+        padding-left: 28px;
+        color: var(--text-muted, #64748b);
+        font-size: 13px;
+    }
+
+    .detail-table tr.highlight-row td {
+        background: var(--surface-2, #f8fafc);
+        border-top: 1px solid var(--border, #e2e8f0);
+        border-bottom: 1px solid var(--border, #e2e8f0);
+    }
+
+    .detail-table tr.total-row td {
+        background: rgba(0, 177, 79, 0.1);
+        border-top: 2px solid #00b14f;
+        padding: 14px 12px;
+    }
+
+    .text-right { text-align: right; }
+    .text-bold { font-weight: 700; }
+    .text-success { color: #00b14f; }
+    .text-danger { color: #e53e3e; }
+    .text-large { font-size: 18px; font-weight: 800; }
+
+    .tax-brackets-section {
+        margin-top: 20px;
+    }
+
+    .tax-brackets-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-dark, #334155);
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .tax-steps-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+    .tax-steps-table th {
+        background: var(--surface-2, #f1f5f9);
+        padding: 8px 12px;
+        text-align: left;
+        font-weight: 700;
+        color: var(--text-dark, #475569);
+        border-bottom: 1px solid var(--border, #e2e8f0);
+    }
+
+    .tax-steps-table td {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border, #f1f5f9);
+        color: var(--text-body, #475569);
+    }
+
+    @@media (max-width: 992px) {
+        .tool-card-wrapper {
+            grid-template-columns: 1fr;
+        }
+        .quick-stat-cards {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+}
+
+@section Scripts {
+<script>
+    let currentMode = 'gross-net';
+
+    // Constants (Quy định 2026)
+    const BASE_SALARY = 2340000; // Lương cơ sở
+    const MAX_INS_SALARY = BASE_SALARY * 20; // 46,800,000 đ
+    const REGION_MIN_SALARIES = {
+        1: 4960000,
+        2: 4410000,
+        3: 3860000,
+        4: 3450000
+    };
+    const PERSONAL_DEDUCTION = 11000000;
+    const DEPENDENT_DEDUCTION = 4400000;
+
+    // Tax brackets: [Max taxable income, tax rate, quick subtract]
+    const TAX_BRACKETS = [
+        { max: 5000000, rate: 0.05, desc: 'Đến 5 triệu VNĐ' },
+        { max: 10000000, rate: 0.10, desc: 'Trên 5 - 10 triệu VNĐ' },
+        { max: 18000000, rate: 0.15, desc: 'Trên 10 - 18 triệu VNĐ' },
+        { max: 32000000, rate: 0.20, desc: 'Trên 18 - 32 triệu VNĐ' },
+        { max: 52000000, rate: 0.25, desc: 'Trên 32 - 52 triệu VNĐ' },
+        { max: 80000000, rate: 0.30, desc: 'Trên 52 - 80 triệu VNĐ' },
+        { max: Infinity, rate: 0.35, desc: 'Trên 80 triệu VNĐ' }
+    ];
+
+    function formatNumber(num) {
+        return Math.round(num).toLocaleString('vi-VN');
+    }
+
+    function parseFormattedNumber(str) {
+        if (!str) return 0;
+        return parseFloat(str.replace(/[^\d]/g, '')) || 0;
+    }
+
+    function formatSalaryInput(input) {
+        let val = parseFormattedNumber(input.value);
+        if (val > 0) {
+            input.value = val.toLocaleString('vi-VN');
+        } else {
+            input.value = '';
+        }
+    }
+
+    function switchMode(mode) {
+        currentMode = mode;
+        const btnGross = document.getElementById('btnModeGrossNet');
+        const btnNet = document.getElementById('btnModeNetGross');
+        const lblIncome = document.getElementById('lblIncome');
+        const btnCalculateText = document.getElementById('btnCalculateText');
+
+        if (mode === 'gross-net') {
+            btnGross.classList.add('active');
+            btnNet.classList.remove('active');
+            lblIncome.innerHTML = 'Thu nhập (Lương GROSS) <span class="required">*</span>';
+            btnCalculateText.innerText = 'Quy đổi Lương GROSS ➔ NET';
+        } else {
+            btnNet.classList.add('active');
+            btnGross.classList.remove('active');
+            lblIncome.innerHTML = 'Thu nhập (Lương NET) <span class="required">*</span>';
+            btnCalculateText.innerText = 'Quy đổi Lương NET ➔ GROSS';
+        }
+
+        calculateSalary();
+    }
+
+    function toggleCustomInsurance(isCustom) {
+        document.getElementById('customInsuranceBox').style.display = isCustom ? 'block' : 'none';
+        calculateSalary();
+    }
+
+    function changeDependents(delta) {
+        const inp = document.getElementById('inputDependents');
+        let val = parseInt(inp.value) || 0;
+        val = Math.max(0, Math.min(20, val + delta));
+        inp.value = val;
+        calculateSalary();
+    }
+
+    // Tính thuế TNCN từ thu nhập tính thuế
+    function calculateTax(taxableIncome) {
+        if (taxableIncome <= 0) return { totalTax: 0, steps: [] };
+
+        let remaining = taxableIncome;
+        let totalTax = 0;
+        let prevLimit = 0;
+        let steps = [];
+
+        for (let i = 0; i < TAX_BRACKETS.length; i++) {
+            let b = TAX_BRACKETS[i];
+            let bracketSize = b.max - prevLimit;
+            let taxableInBracket = Math.min(remaining, bracketSize);
+
+            if (taxableInBracket > 0) {
+                let taxInBracket = taxableInBracket * b.rate;
+                totalTax += taxInBracket;
+                steps.push({
+                    step: i + 1,
+                    desc: b.desc,
+                    amount: taxableInBracket,
+                    rate: (b.rate * 100) + '%',
+                    tax: taxInBracket
+                });
+                remaining -= taxableInBracket;
+            } else {
+                steps.push({
+                    step: i + 1,
+                    desc: b.desc,
+                    amount: 0,
+                    rate: (b.rate * 100) + '%',
+                    tax: 0
+                });
+            }
+
+            if (remaining <= 0) {
+                // Thêm các bậc còn lại dạng 0
+                for (let j = i + 1; j < TAX_BRACKETS.length; j++) {
+                    steps.push({
+                        step: j + 1,
+                        desc: TAX_BRACKETS[j].desc,
+                        amount: 0,
+                        rate: (TAX_BRACKETS[j].rate * 100) + '%',
+                        tax: 0
+                    });
+                }
+                break;
+            }
+
+            prevLimit = b.max;
+        }
+
+        return { totalTax, steps };
+    }
+
+    // Quy đổi thu nhập quy đổi (Thu nhập sau thuế - Giảm trừ) sang Thu nhập tính thuế (Phụ lục Thông tư 111/2013/TT-BTC)
+    function convertNetTaxableToGrossTaxable(convertedIncome) {
+        if (convertedIncome <= 0) return 0;
+        if (convertedIncome <= 4750000) return convertedIncome / 0.95;
+        if (convertedIncome <= 9250000) return (convertedIncome - 250000) / 0.90;
+        if (convertedIncome <= 16050000) return (convertedIncome - 750000) / 0.85;
+        if (convertedIncome <= 27250000) return (convertedIncome - 1650000) / 0.80;
+        if (convertedIncome <= 42250000) return (convertedIncome - 3250000) / 0.75;
+        if (convertedIncome <= 61850000) return (convertedIncome - 5850000) / 0.70;
+        return (convertedIncome - 9850000) / 0.65;
+    }
+
+    function calculateSalary(e) {
+        if (e) e.preventDefault();
+
+        const inputAmount = parseFormattedNumber(document.getElementById('inputSalary').value);
+        const dependents = parseInt(document.getElementById('inputDependents').value) || 0;
+        const region = parseInt(document.getElementById('selectRegion').value) || 1;
+        const isCustomIns = document.querySelector('input[name="insuranceType"]:checked').value === 'custom';
+        const customInsVal = parseFormattedNumber(document.getElementById('customInsuranceInput').value);
+
+        const regionMin = REGION_MIN_SALARIES[region] || 4960000;
+        const maxUnemploymentInsSalary = regionMin * 20;
+
+        let gross = 0;
+        let net = 0;
+        let bhxh = 0, bhyt = 0, bhtn = 0, totalInsurance = 0;
+        let preTaxIncome = 0;
+        let totalDeductions = PERSONAL_DEDUCTION + (dependents * DEPENDENT_DEDUCTION);
+        let taxableIncome = 0;
+        let taxResult = { totalTax: 0, steps: [] };
+
+        if (currentMode === 'gross-net') {
+            gross = inputAmount;
+
+            // Xác định mức lương đóng bảo hiểm
+            let insSalary = isCustomIns ? customInsVal : gross;
+            let insSalarySocial = Math.min(insSalary, MAX_INS_SALARY);
+            let insSalaryUnemp = Math.min(insSalary, maxUnemploymentInsSalary);
+
+            bhxh = insSalarySocial * 0.08;
+            bhyt = insSalarySocial * 0.015;
+            bhtn = insSalaryUnemp * 0.01;
+            totalInsurance = bhxh + bhyt + bhtn;
+
+            preTaxIncome = Math.max(0, gross - totalInsurance);
+            taxableIncome = Math.max(0, preTaxIncome - totalDeductions);
+            taxResult = calculateTax(taxableIncome);
+
+            net = gross - totalInsurance - taxResult.totalTax;
+        } else {
+            // Net sang Gross
+            net = inputAmount;
+
+            // Thu nhập quy đổi = Net - Tổng giảm trừ
+            let netAfterDeduction = net - totalDeductions;
+            if (netAfterDeduction > 0) {
+                taxableIncome = convertNetTaxableToGrossTaxable(netAfterDeduction);
+                taxResult = calculateTax(taxableIncome);
+            } else {
+                taxableIncome = 0;
+                taxResult = { totalTax: 0, steps: [] };
+            }
+
+            preTaxIncome = net + taxResult.totalTax;
+
+            if (isCustomIns) {
+                let insSalarySocial = Math.min(customInsVal, MAX_INS_SALARY);
+                let insSalaryUnemp = Math.min(customInsVal, maxUnemploymentInsSalary);
+                bhxh = insSalarySocial * 0.08;
+                bhyt = insSalarySocial * 0.015;
+                bhtn = insSalaryUnemp * 0.01;
+                totalInsurance = bhxh + bhyt + bhtn;
+                gross = preTaxIncome + totalInsurance;
+            } else {
+                // Tỷ lệ đóng BH 10.5%
+                // Gross = (preTaxIncome - trần nếu có)
+                // Ước tính Gross gần đúng với tỷ lệ 10.5%: preTaxIncome / (1 - 0.105)
+                let estGross = preTaxIncome / (1 - 0.105);
+                let insSocial = Math.min(estGross, MAX_INS_SALARY);
+                let insUnemp = Math.min(estGross, maxUnemploymentInsSalary);
+
+                if (estGross <= MAX_INS_SALARY && estGross <= maxUnemploymentInsSalary) {
+                    gross = estGross;
+                    bhxh = gross * 0.08;
+                    bhyt = gross * 0.015;
+                    bhtn = gross * 0.01;
+                } else {
+                    // Đạt trần bảo hiểm
+                    bhxh = insSocial * 0.08;
+                    bhyt = insSocial * 0.015;
+                    bhtn = insUnemp * 0.01;
+                    totalInsurance = bhxh + bhyt + bhtn;
+                    gross = preTaxIncome + totalInsurance;
+                }
+                totalInsurance = bhxh + bhyt + bhtn;
+            }
+        }
+
+        // Cập nhật giao diện
+        if (currentMode === 'gross-net') {
+            document.getElementById('resultHeaderTitle').innerText = 'LƯƠNG THỰC NHẬN (NET)';
+            document.getElementById('valNetIncome').innerHTML = `${formatNumber(net)} <small>VNĐ</small>`;
+            document.getElementById('valGrossSubtitle').innerText = `Từ mức lương Gross: ${formatNumber(gross)} VNĐ`;
+        } else {
+            document.getElementById('resultHeaderTitle').innerText = 'LƯƠNG GROSS CẦN ĐẠT';
+            document.getElementById('valNetIncome').innerHTML = `${formatNumber(gross)} <small>VNĐ</small>`;
+            document.getElementById('valGrossSubtitle').innerText = `Để nhận được mức lương Net: ${formatNumber(net)} VNĐ`;
+        }
+
+        document.getElementById('valTotalInsurance').innerText = formatNumber(totalInsurance) + ' đ';
+        document.getElementById('valTotalTax').innerText = formatNumber(taxResult.totalTax) + ' đ';
+
+        let netPct = gross > 0 ? (net / gross * 100) : 0;
+        let insPct = gross > 0 ? (totalInsurance / gross * 100) : 0;
+        let taxPct = gross > 0 ? (taxResult.totalTax / gross * 100) : 0;
+
+        document.getElementById('valNetPercent').innerText = netPct.toFixed(1) + '%';
+        document.getElementById('barNet').style.width = netPct + '%';
+        document.getElementById('barIns').style.width = insPct + '%';
+        document.getElementById('barTax').style.width = taxPct + '%';
+
+        document.getElementById('legNet').innerText = Math.round(netPct) + '%';
+        document.getElementById('legIns').innerText = Math.round(insPct) + '%';
+        document.getElementById('legTax').innerText = Math.round(taxPct) + '%';
+
+        // Điền bảng chi tiết
+        document.getElementById('tblGross').innerText = formatNumber(gross) + ' đ';
+        document.getElementById('tblBHXH').innerText = '- ' + formatNumber(bhxh) + ' đ';
+        document.getElementById('tblBHYT').innerText = '- ' + formatNumber(bhyt) + ' đ';
+        document.getElementById('tblBHTN').innerText = '- ' + formatNumber(bhtn) + ' đ';
+        document.getElementById('tblPreTax').innerText = formatNumber(preTaxIncome) + ' đ';
+        document.getElementById('tblDependentDeduction').innerText = '- ' + formatNumber(dependents * DEPENDENT_DEDUCTION) + ' đ';
+        document.getElementById('tblTaxableIncome').innerText = formatNumber(taxableIncome) + ' đ';
+        document.getElementById('tblTaxAmount').innerText = '- ' + formatNumber(taxResult.totalTax) + ' đ';
+        document.getElementById('tblNet').innerText = formatNumber(net) + ' đ';
+
+        // Render bậc thuế
+        let stepsHtml = '';
+        if (taxResult.steps && taxResult.steps.length > 0) {
+            taxResult.steps.forEach(s => {
+                stepsHtml += `
+                    <tr>
+                        <td>Bậc ${s.step}</td>
+                        <td>${s.desc}</td>
+                        <td>${s.rate}</td>
+                        <td class="text-right text-bold ${s.tax > 0 ? 'text-danger' : ''}">${formatNumber(s.tax)} đ</td>
+                    </tr>
+                `;
+            });
+        }
+        document.getElementById('taxStepsBody').innerHTML = stepsHtml;
+    }
+
+    // Chạy tính toán ban đầu
+    document.addEventListener('DOMContentLoaded', () => {
+        calculateSalary();
+    });
+</script>
+}

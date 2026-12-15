@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <script>try{if(localStorage.getItem('jm_theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
+    <script src="~/js/csrf.js" asp-append-version="true"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tiêu đề trang - SEO -->
+    <title>@ViewData["Title"] - JobMarket Pro</title>
+    <meta
+      name="description"
+      content="Job Market Pro - Nền tảng tuyển dụng thông minh và quản trị nhân sự hàng đầu Việt Nam."
+    />
+
+    <!-- Font chữ Google Fonts - Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bộ icon Font Awesome 6 -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- File CSS chung -->
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+    <script>
+      (function () {
+        function fb(img) {
+          if (!img || img.tagName !== 'IMG' || img.dataset.fb) return;
+          img.dataset.fb = '1';
+          var src = (img.getAttribute('src') || '').toLowerCase();
+          img.src = src.indexOf('avatar') !== -1 ? '/images/default-avatar.png' : '/images/default-company.png';
+        }
+        document.addEventListener('error', function (e) { fb(e.target); }, true);
+        document.addEventListener('DOMContentLoaded', function () {
+          document.querySelectorAll('img').forEach(function (img) { if (img.complete && img.naturalWidth === 0) fb(img); });
+        });
+      })();
+    </script>
+    @await RenderSectionAsync("Styles", required: false)
+  </head>
+
+  <body>
+    <!-- ============================================
+         HEADER DÀNH RIÊNG CHO EMPLOYER (B2B)
+         ============================================ -->
+    <header class="navbar b2b-navbar" id="navbar">
+      <div class="container navbar-container">
+        <div class="navbar-left">
+          <!-- LOGO -->
+          <a asp-controller="Employer" asp-action="Index" class="logo-wrapper">
+            <div class="logo-content" style="flex-direction: row; align-items: center; gap: 8px;">
+               <div class="logo-topcv" style="font-size: 26px; margin: 0;">
+                Job<span class="logo-cv">Market</span>
+              </div>
+              <span class="pro-badge-orange" style="margin-top: 2px;">Pro</span>
+            </div>
+            <!-- Pattern chấm xanh trang trí -->
+            <div class="logo-pattern"></div>
+          </a>
+
+          <!-- Menu điều hướng chính B2B -->
+          <nav class="main-nav b2b-nav" id="mainNav">
+            <ul style="gap: 14px;">
+              <li><a href="/Employer#gioi-thieu" style="font-weight: 600; color: #00b14f;">Giới thiệu</a></li>
+              <li><a href="/Employer#dich-vu" style="font-weight: 600; color: #333;">Dịch vụ</a></li>
+              <li><a asp-controller="Premium" asp-action="Index" style="font-weight: 600; color: #333;">Báo giá</a></li>
+              <li><a asp-controller="Support" asp-action="Index" style="font-weight: 600; color: #333;">Hỗ trợ</a></li>
+              <li><a asp-controller="Blog" asp-action="Index" style="font-weight: 600; color: #333;">Blog tuyển dụng</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="navbar-right">
+          <div class="auth-buttons">
+            <button type="button" id="siteThemeToggle" class="nav-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối" style="border:1px solid #e2e8f0; background:transparent;">
+              <i class="fas fa-moon"></i>
+            </button>
+            <!-- Nút liên hệ tư vấn -->
+            <a href="#contact" class="btn-employer-contact" style="display: flex; align-items: center; gap: 8px; color: #00b14f; font-weight: 600; background: #e8f5e9; padding: 10px 16px; border-radius: 20px; transition: 0.3s; text-decoration: none; white-space: nowrap;">
+                <i class="fas fa-phone-alt"></i> Tư vấn tuyển dụng
+            </a>
+
+            @if (User.Identity != null && User.Identity.IsAuthenticated && User.IsInRole("Employer"))
+            {
+                <div class="user-nav">
+                    <div class="user-info has-dropdown">
+                        <div class="user-avatar" style="font-size: 24px;">
+                            <i class="fas fa-user-circle"></i>
+                        </div>
+                        <span class="user-name" style="font-weight: 600;">@User.Identity.Name</span>
+                        <i class="fas fa-chevron-down" style="font-size: 10px; color: #666;"></i>
+
+                        <ul class="dropdown user-dropdown">
+                            @if (User.IsInRole("Employer"))
+                            {
+                                <li><a asp-controller="Job" asp-action="Posted"><i class="fas fa-tasks"></i> Quản lý tin tuyển dụng</a></li>
+                                <li><a asp-controller="Talent" asp-action="Index"><i class="fas fa-user-astronaut"></i> Tìm hồ sơ ứng viên</a></li>
+                                <li><a asp-controller="Company" asp-action="Profile"><i class="fas fa-building"></i> Hồ sơ công ty</a></li>
+                            }
+                            <li class="divider"></li>
+                            <li>
+                                <form asp-controller="Account" asp-action="Logout" method="post" id="logoutFormEmployer">
+                                    <a href="javascript:document.getElementById('logoutFormEmployer').submit()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <a asp-controller="Job" asp-action="Create" class="btn btn-primary" style="background: #00b14f; border-color: #00b14f; font-weight: 600; padding: 10px 24px; border-radius: 6px; white-space: nowrap;">
+                        Đăng tin ngay
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- Nút Đăng nhập -->
+                <a asp-controller="Account" asp-action="EmployerLogin" style="color: #00b14f; font-weight: 600; text-decoration: none; white-space: nowrap;">
+                  Đăng nhập
+                </a>
+                <!-- Nút Đăng tin ngay -->
+                <a href="javascript:void(0)" id="btnTriggerRoleModal" class="btn btn-primary" style="background: #00b14f; border-color: #00b14f; font-weight: 600; padding: 10px 24px; border-radius: 6px; white-space: nowrap;">
+                  Đăng tin ngay
+                </a>
+            }
+          </div>
+
+          <!-- Nút hamburger cho mobile -->
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    @RenderBody()
+
+    <!-- ============================================
+         ROLE SELECTION MODAL
+         ============================================ -->
+    <div id="roleSelectionModal" class="role-modal-overlay">
+        <div class="role-modal-content">
+            <span class="role-modal-close" id="closeRoleModal">&times;</span>
+            <div class="role-modal-header">
+                <h2>Chào bạn,</h2>
+                <p>Bạn hãy dành ra vài giây để xác nhận thông tin dưới đây nhé! <i class="fas fa-bell" style="color:#f39c12"></i></p>
+                <div class="role-modal-divider"></div>
+            </div>
+            <div class="role-modal-body">
+                <p class="role-modal-subtitle">Để tối ưu tốt nhất cho trải nghiệm của bạn với JobMarket,<br/>vui lòng lựa chọn nhóm phù hợp nhất với bạn.</p>
+                
+                <div class="role-cards">
+                    <!-- Card Nhà Tuyển Dụng -->
+                    <div class="role-card">
+                        <div class="role-img-wrapper" style="background-color: #e8f5e9; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-building" style="font-size: 56px; color: #00b14f;"></i>
+                        </div>
+                        <a asp-controller="Account" asp-action="EmployerRegister" class="btn-role-select">Tôi là nhà tuyển dụng</a>
+                    </div>
+                    
+                    <!-- Card Ứng viên -->
+                    <div class="role-card">
+                        <div class="role-img-wrapper" style="background-color: #e3f2fd; display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-user-tie" style="font-size: 56px; color: #0284c7;"></i>
+                        </div>
+                        <a asp-controller="Account" asp-action="Register" class="btn-role-select" style="background-color: #00b14f;">Tôi là ứng viên tìm việc</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h3 class="footer-title">Job<span class="logo-highlight">Market</span> Pro</h3>
+            <p>Giải pháp công nghệ tuyển dụng chuyên nghiệp dành riêng cho doanh nghiệp.</p>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-title">Dịch vụ</h3>
+            <ul>
+              <li><a asp-controller="Job" asp-action="Create">Đăng tin tuyển dụng</a></li>
+              <li><a asp-controller="Talent" asp-action="Index">Tìm kiếm hồ sơ</a></li>
+              <li><a asp-controller="Company" asp-action="Profile">Truyền thông thương hiệu</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3 class="footer-title">Liên hệ</h3>
+            <ul class="footer-contact">
+              <li><i class="fas fa-phone-alt"></i> 1900 1000</li>
+              <li><i class="fas fa-envelope"></i> b2b@jobmarket.vn</li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>&copy; 2026 JobMarket Pro. Bảo lưu mọi quyền.</p>
+        </div>
+      </div>
+    </footer>
+
+    <script src="~/js/security-guard.js" asp-append-version="true"></script>
+    <script src="~/js/script.js" asp-append-version="true"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var triggerBtn = document.getElementById('btnTriggerRoleModal');
+            var modal = document.getElementById('roleSelectionModal');
+            var closeBtn = document.getElementById('closeRoleModal');
+
+            if (triggerBtn && modal) {
+                triggerBtn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    modal.classList.add('active');
+                    document.body.style.overflow = 'hidden'; // Ngăn cuộn trang phía sau
+                });
+            }
+
+            if (closeBtn && modal) {
+                closeBtn.addEventListener('click', function () {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = '';
+                });
+            }
+
+            // Click ra ngoài modal để đóng
+            window.addEventListener('click', function (e) {
+                if (e.target == modal) {
+                    modal.classList.remove('active');
+                    document.body.style.overflow = '';
+                }
+            });
+        });
+    </script>
+    <script>
+      document.addEventListener('error', function (e) {
+        var img = e.target;
+        if (!img || img.tagName !== 'IMG' || img.dataset.fb) return;
+        img.dataset.fb = '1';
+        var src = (img.getAttribute('src') || '').toLowerCase();
+        img.src = src.indexOf('avatar') !== -1 ? '/images/default-avatar.png' : '/images/default-company.png';
+      }, true);
+      (function () {
+        var btn = document.getElementById('siteThemeToggle');
+        if (!btn) return;
+        function syncIcon() {
+          var isDark = document.documentElement.classList.contains('dark');
+          btn.innerHTML = isDark ? '<i class="fas fa-sun" style="color:#f59e0b;"></i>' : '<i class="fas fa-moon"></i>';
+        }
+        syncIcon();
+        btn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try { localStorage.setItem('jm_theme', isDark ? 'dark' : 'light'); } catch (e) { }
+          syncIcon();
+        });
+      })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+  </body>
+</html>

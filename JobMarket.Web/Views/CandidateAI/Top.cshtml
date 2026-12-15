@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Top việc làm phù hợp nhất";
+    var cvs = (List<JobMarket.BLL.Services.CandidateCvItem>)ViewBag.Cvs;
+    int? sel = ViewBag.SelectedResumeId as int?;
+}
+<link rel="stylesheet" href="~/css/candidate-ai.css" asp-append-version="true" />
+
+<div class="cai-hero">
+    <div class="cai-container">
+        <h1><i class="fas fa-ranking-star"></i> Top việc làm phù hợp nhất</h1>
+        <p>AI quét các tin đang tuyển và xếp hạng theo mức độ phù hợp với CV của bạn.</p>
+        <div class="cai-tabs">
+            <a asp-action="Index">Chấm điểm CV – JD</a>
+            <a class="active" asp-action="Top">Top việc làm phù hợp nhất</a>
+        </div>
+    </div>
+</div>
+
+<div class="cai-container cai-main">
+    @if (!cvs.Any())
+    {
+        <div class="cai-card cai-empty">
+            <i class="fas fa-file-circle-plus"></i>
+            <h3>Bạn chưa có CV nào được lưu</h3>
+            <a class="cai-btn" asp-controller="CV" asp-action="Templates">Tạo CV ngay</a>
+        </div>
+    }
+    else
+    {
+        <form method="get" class="cai-card cai-form" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+            <div style="flex:1;min-width:240px">
+                <label for="resumeId">CV dùng để gợi ý</label>
+                <select name="resumeId" id="resumeId" onchange="this.form.submit()" style="margin-bottom:0">
+                    @foreach (var c in cvs)
+                    {
+                        <option value="@c.ResumeId" selected="@(sel.HasValue ? sel == c.ResumeId : c.IsDefault)">@c.Title@(c.IsDefault ? " (mặc định)" : "")</option>
+                    }
+                </select>
+            </div>
+        </form>
+        <div class="cai-card" id="topBox">
+            <div class="cai-skeleton"></div><div class="cai-skeleton"></div><div class="cai-skeleton"></div>
+            <p class="cai-note">AI đang quét và xếp hạng việc làm… (lần đầu có thể mất 10–30 giây)</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+@if (cvs.Any())
+{
+<script>
+(function () {
+    var body = document.getElementById('topBox');
+    var rid = document.getElementById('resumeId').value;
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function color(s) { return s >= 75 ? '#00b14f' : (s >= 45 ? '#f5a623' : '#e5484d'); }
+    fetch('@Url.Action("TopJson", "CandidateAI")?take=20&resumeId=' + encodeURIComponent(rid), { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+            if (!d.success || !d.aiAvailable) { body.innerHTML = '<p class="cai-note">Dịch vụ AI đang bận hoặc gặp sự cố, vui lòng thử lại sau.</p>'; return; }
+            if (!d.items.length) { body.innerHTML = '<p class="cai-note">Hiện chưa có việc làm đang tuyển.</p>'; return; }
+            body.innerHTML = d.items.map(function (i, idx) {
+                var chips = (i.matched || []).map(function (s) { return '<span class="cai-chip ok">' + esc(s) + '</span>'; }).join('') +
+                            (i.missing || []).map(function (s) { return '<span class="cai-chip miss">thiếu ' + esc(s) + '</span>'; }).join('');
+                return '<div class="cai-job"><div class="rank">' + (idx + 1) + '</div>' +
+                    '<div class="mini" style="--p:' + i.score + ';--c:' + color(i.score) + '"><span>' + Math.round(i.score) + '%</span></div>' +
+                    '<div class="info"><a class="t" href="/Job/Detail/' + i.jobId + '">' + esc(i.title) + '</a>' +
+                    '<div class="sub">' + esc(i.company) + (i.location ? ' · ' + esc(i.location) : '') + (i.salary ? ' · ' + esc(i.salary) : '') + '</div>' +
+                    '<div class="cai-chips">' + chips + '</div></div>' +
+                    '<a class="cai-btn cai-btn-ghost" href="/CandidateAI?resumeId=' + i.cvId + '&jobId=' + i.jobId + '">Phân tích chi tiết</a></div>';
+            }).join('');
+        })
+        .catch(function () { body.innerHTML = '<p class="cai-note">Không thể tải dữ liệu lúc này.</p>'; });
+})();
+</script>
+}
+}

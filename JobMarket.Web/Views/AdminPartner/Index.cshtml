@@ -1,0 +1,119 @@
+@model IEnumerable<JobMarket.Models.Entities.Partner>
+@{
+    ViewData["Title"] = "Quản lý Đối tác";
+    Layout = "_AdminLayout";
+}
+
+<div class="admin-table-container" style="margin-bottom: 24px;">
+    <div class="panel-head">
+        <div>
+            <h3><i class="fas fa-handshake" style="color:var(--primary); margin-right:6px;"></i> Thêm Đối tác Doanh nghiệp Mới</h3>
+            <p>Quản lý logo đối tác và các thương hiệu đồng hành xuất hiện trên website</p>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div class="admin-form-grid-3">
+            <div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Chọn tệp Logo</label>
+                    <input type="file" name="imageFile" class="admin-input" accept="image/*" />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Hoặc chọn từ Thư viện Media / nhập URL</label>
+                    <div class="admin-input-group">
+                        <input type="text" name="LogoUrl" id="partnerLogoUrlInput" class="admin-input" placeholder="/uploads/partners/..." />
+                        <button type="button" class="btn-outline-round btn-success-outline" onclick="JM_CK.openFinder('partnerLogoUrlInput', 'partnerPreviewImg', 'Images', 'Images:/partners/')">
+                            <i class="fas fa-folder-open"></i> Thư viện Media
+                        </button>
+                    </div>
+                    <img id="partnerPreviewImg" src="" alt="Preview" style="display:none; margin-top:8px; max-height:55px; border-radius:6px; border:1px solid var(--card-border); padding:4px;" />
+                </div>
+            </div>
+
+            <div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Tên đối tác <span style="color:#ef4444;">*</span></label>
+                    <input type="text" name="Name" class="admin-input" placeholder="VD: FPT Software, Viettel, VNG..." required />
+                </div>
+                <div class="admin-form-group">
+                    <label class="admin-label">Website liên kết (URL)</label>
+                    <input type="text" name="WebsiteUrl" class="admin-input" placeholder="https://fpt.com" />
+                </div>
+            </div>
+
+            <div class="admin-form-grid-2">
+                <div class="admin-form-group">
+                    <label class="admin-label">Thứ tự hiển thị</label>
+                    <input type="number" name="SortOrder" class="admin-input" value="0" />
+                </div>
+                <div class="admin-form-group">
+                    <button type="submit" class="btn-primary-round btn-full">
+                        <i class="fas fa-save"></i> Lưu Đối tác
+                    </button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="admin-table-container">
+    <div class="panel-head">
+        <div>
+            <h3>Danh sách Đối tác liên kết</h3>
+            <p>Các đối tác chiến lược được vinh danh trên trang chủ</p>
+        </div>
+        <span class="badge-soft blue">Tổng: @Model.Count() đối tác</span>
+    </div>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>Logo</th>
+                <th>Tên thương hiệu đối tác</th>
+                <th>Thứ tự</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr><td colspan="4" style="text-align:center; padding: 30px; color:var(--muted);">Chưa có đối tác nào được thiết lập</td></tr>
+            }
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>
+                        <div class="admin-partner-thumb">
+                            <img src="@p.LogoUrl" alt="@p.Name" onerror="this.onerror=null;this.src='/images/default-company.png';" />
+                        </div>
+                    </td>
+                    <td style="min-width:180px;">
+                        <div style="font-weight:700; color:var(--text-strong);">@p.Name</div>
+                        @if (!string.IsNullOrEmpty(p.WebsiteUrl))
+                        {
+                            <div class="admin-hint cell-wrap" style="margin-top:3px;">
+                                <a href="@p.WebsiteUrl" target="_blank" rel="noopener noreferrer" style="color:#3b82f6; text-decoration:none;">
+                                    <i class="fas fa-external-link-alt"></i> @p.WebsiteUrl
+                                </a>
+                            </div>
+                        }
+                    </td>
+                    <td><span class="badge-soft blue">@p.SortOrder</span></td>
+                    <td class="table-actions" style="white-space:nowrap;">
+                        <form asp-action="Delete" method="post" style="display:inline;" data-confirm="Xác nhận xóa đối tác này?">
+                            <input type="hidden" name="id" value="@p.PartnerID" />
+                            <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline">
+                                <i class="fas fa-trash-alt"></i> Xóa
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    
+    <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+}

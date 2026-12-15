@@ -1,0 +1,102 @@
+@model JobMarket.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Đăng nhập tài khoản Nhà Tuyển Dụng";
+    Layout = null; 
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - JobMarket Pro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    
+    <link rel="stylesheet" href="~/css/employer-register.css" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+</head>
+<body class="employer-register-page">
+
+<div class="er-layout">
+    <!-- Cột trái: Form -->
+    <div class="er-left-col">
+        <header class="er-header">
+            <a asp-controller="Employer" asp-action="Index" class="logo-wrapper" style="text-decoration:none;">
+                <div class="logo-topcv">
+                    Job<span class="logo-cv">Market</span>
+                </div>
+            </a>
+        </header>
+
+        <h1 class="er-title">Đăng nhập Nhà tuyển dụng</h1>
+        <p class="er-subtitle">Cùng tạo dựng lợi thế cho doanh nghiệp bằng trải nghiệm công nghệ tuyển dụng ứng dụng sâu AI.</p>
+
+        <form asp-controller="Account" asp-action="EmployerLogin" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" style="color: #dc3545; margin-bottom: 15px; font-size: 14px;"></div>
+
+            <h2 class="er-section-title">Tài khoản</h2>
+            
+            <div class="er-form-group">
+                <label class="er-label" asp-for="Username">Email đăng nhập <span class="req">*</span></label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-envelope input-icon"></i>
+                    <input asp-for="Username" class="er-form-control" placeholder="Email" />
+                </div>
+                <span asp-validation-for="Username" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <div class="er-form-group">
+                <label class="er-label" asp-for="Password">Mật khẩu <span class="req">*</span></label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-lock input-icon" style="color:#ccc;"></i>
+                    <input asp-for="Password" class="er-form-control" type="password" placeholder="Mật khẩu" />
+                </div>
+                <span asp-validation-for="Password" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <div class="er-terms" style="margin-top:20px; display:flex; justify-content:space-between; align-items:center;">
+                <div>
+                    <input type="checkbox" asp-for="RememberMe" id="RememberMe" />
+                    <label for="RememberMe" style="display:inline; margin-left: 5px;">Ghi nhớ đăng nhập</label>
+                </div>
+                <a asp-controller="Account" asp-action="ForgotPassword" style="color:#00b14f;font-weight:600;font-size:14px;text-decoration:none;">Quên mật khẩu?</a>
+            </div>
+
+            <button type="submit" class="er-btn-submit" style="margin-top:30px;">Đăng nhập</button>
+
+            <div class="er-footer-links">
+                Chưa có tài khoản? <a asp-controller="Account" asp-action="EmployerRegister">Đăng ký ngay</a>
+            </div>
+        </form>
+
+        <p class="er-copyright">&copy;2026 JobMarket Vietnam JSC. All rights reserved.</p>
+    </div>
+
+    <!-- Cột phải: Banner quảng cáo -->
+    <div class="er-right-col">
+        <div style="text-align:center; color: #fff; z-index: 10;">
+             <h2 style="font-size:36px;font-weight:800;margin-bottom:20px;">Welcome Back to <span style="color:#00b14f;">JobMarket Pro</span></h2>
+             <!-- Placeholder box for tracking illustration -->
+             <div style="width: 300px; height: 300px; background: rgba(255,255,255,0.1); border-radius: 20px; display:inline-flex; align-items:center; justify-content:center; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+                 <i class="fas fa-user-tie" style="font-size: 100px; color: #00b14f; opacity: 0.8;"></i>
+             </div>
+             <div style="margin-top: 50px;">
+                 <div class="logo-topcv" style="font-size: 28px; font-weight: 800; color: #fff;">
+                    Job<span class="logo-cv" style="color:#00b14f;">Market</span>
+                 </div>
+                 <p style="font-size: 14px; color: #aaa;">Tiếp lợi thế, nối thành công</p>
+             </div>
+        </div>
+    </div>
+</div>
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

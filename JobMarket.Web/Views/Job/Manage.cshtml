@@ -1,0 +1,464 @@
+@model JobMarket.Models.ViewModels.EmployerJobDetailViewModel
+@{
+    ViewData["Title"] = "Chi tiết & Quản lý tin: " + Model.Title;
+    Layout = "_Layout";
+}
+
+@section Styles {
+    <style>
+        .employer-manage-page {
+            padding: 35px 0 60px;
+            background-color: #f8fafc;
+            min-height: calc(100vh - 180px);
+        }
+        .manage-header-card {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 24px 28px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            border: 1px solid #e2e8f0;
+            margin-bottom: 24px;
+        }
+        .manage-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+        .manage-breadcrumb a {
+            color: #00b14f;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .manage-title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .job-main-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            margin: 0 0 10px 0;
+            line-height: 1.3;
+        }
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .badge-status.active {
+            background: #dcfce7;
+            color: #15803d;
+            border: 1px solid #86efac;
+        }
+        .badge-status.closed {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fca5a5;
+        }
+        .badge-status.hidden {
+            background: #f1f5f9;
+            color: #64748b;
+            border: 1px solid #cbd5e1;
+        }
+        .status-actions-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .stats-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-mini-card {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .stat-mini-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        .manage-grid-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+        .content-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            margin-bottom: 24px;
+        }
+        .content-card h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0 0 16px 0;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .content-card h3 i {
+            color: #00b14f;
+        }
+        .job-detail-text {
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .info-list-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #f1f5f9;
+        }
+        .info-list-item .label {
+            color: #64748b;
+        }
+        .info-list-item .value {
+            font-weight: 600;
+            color: #1e293b;
+            text-align: right;
+        }
+        .btn-status-toggle {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-status-close {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fecdd3;
+        }
+        .btn-status-close:hover {
+            background: #e11d48;
+            color: #fff;
+        }
+        .btn-status-active {
+            background: #f0fdf4;
+            color: #16a34a;
+            border: 1px solid #bbf7d0;
+        }
+        .btn-status-active:hover {
+            background: #16a34a;
+            color: #fff;
+        }
+        .btn-status-hide {
+            background: #f8fafc;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+        }
+        .btn-status-hide:hover {
+            background: #475569;
+            color: #fff;
+        }
+        @@media (max-width: 992px) {
+            .manage-grid-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        @@media (max-width: 768px) {
+            .employer-manage-page { padding: 20px 0 40px; }
+            .manage-header-card, .content-card { padding: 16px; }
+            .manage-breadcrumb { flex-wrap: wrap; }
+            .job-main-title { font-size: 19px; }
+        }
+    </style>
+}
+
+<div class="employer-manage-page">
+    <div class="container">
+        <!-- Thông báo flash -->
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div style="padding: 14px 20px; background-color: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; color: #15803d; font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-check-circle" style="font-size: 16px;"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div style="padding: 14px 20px; background-color: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; color: #b91c1c; font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-exclamation-circle" style="font-size: 16px;"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Header Card -->
+        <div class="manage-header-card">
+            <div class="manage-breadcrumb">
+                <a asp-action="Posted"><i class="fas fa-arrow-left"></i> Danh sách tin tuyển dụng</a>
+                <span>/</span>
+                <span>Chi tiết & Quản lý bài đăng</span>
+            </div>
+
+            <div class="manage-title-row">
+                <div>
+                    <h1 class="job-main-title">@Model.Title</h1>
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        @if (Model.Status == "Active")
+                        {
+                            <span class="badge-status active"><i class="fas fa-check-circle"></i> Đang mở nhận hồ sơ</span>
+                        }
+                        else if (Model.Status == "Closed")
+                        {
+                            <span class="badge-status closed"><i class="fas fa-lock"></i> Đã đóng (Đã đủ người)</span>
+                        }
+                        else
+                        {
+                            <span class="badge-status hidden"><i class="fas fa-eye-slash"></i> Đang tạm ẩn</span>
+                        }
+
+                        <span style="font-size: 13px; color: #64748b;">
+                            <i class="far fa-clock"></i> Đăng ngày: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                        </span>
+                        @if (!string.IsNullOrWhiteSpace(Model.CategoryName))
+                        {
+                            <span style="font-size: 13px; color: #64748b;">
+                                <i class="fas fa-tag"></i> @Model.CategoryName
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <!-- Các nút hành động chính của HR -->
+                <div class="status-actions-group">
+                    <a asp-action="Applicants" asp-route-id="@Model.JobId" class="btn btn-primary" style="background:#00b14f; border-color:#00b14f; font-weight:600; padding:8px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; color:#fff; text-decoration:none;">
+                        <i class="fas fa-users"></i> Xem ứng viên (@Model.TotalApplicants)
+                    </a>
+
+                    <a asp-action="Edit" asp-route-id="@Model.JobId" class="btn" style="background:#f1f5f9; color:#1e293b; border:1px solid #cbd5e1; font-weight:600; padding:8px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; text-decoration:none;">
+                        <i class="fas fa-edit"></i> Sửa nội dung
+                    </a>
+
+                    <!-- Nút Bật / Tắt trạng thái -->
+                    @if (Model.Status == "Active")
+                    {
+                        <form asp-action="ChangeStatus" asp-route-id="@Model.JobId" method="post" style="display:inline;" onsubmit="return confirm('Bạn có chắc muốn đóng tin này vì đã tuyển đủ người? Ứng viên sẽ không thể gửi đơn ứng tuyển mới.');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="status" value="Closed" />
+                            <button type="submit" class="btn-status-toggle btn-status-close" title="Dừng nhận đơn khi đã đủ người">
+                                <i class="fas fa-user-check"></i> Báo đủ người (Đóng tin)
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="ChangeStatus" asp-route-id="@Model.JobId" method="post" style="display:inline;">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="status" value="Active" />
+                            <button type="submit" class="btn-status-toggle btn-status-active" title="Mở lại tin để tiếp tục nhận đơn">
+                                <i class="fas fa-play"></i> Mở lại nhận hồ sơ
+                            </button>
+                        </form>
+                    }
+
+                    <a asp-action="Detail" asp-route-id="@Model.JobId" target="_blank" class="btn" style="background:#ffffff; color:#64748b; border:1px solid #cbd5e1; padding:8px 12px; border-radius:8px; text-decoration:none;" title="Xem dưới góc nhìn ứng viên công khai">
+                        <i class="fas fa-external-link-alt"></i> Xem trang công khai
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thống kê nhanh ứng viên -->
+        <div class="stats-summary-grid">
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon" style="background:#eff6ff; color:#3b82f6;">
+                    <i class="fas fa-file-alt"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: #64748b;">Tổng hồ sơ</div>
+                    <div style="font-size: 20px; font-weight: 700; color: #1e293b;">@Model.TotalApplicants</div>
+                </div>
+            </div>
+
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon" style="background:#fef2f2; color:#ef4444;">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: #64748b;">Hồ sơ mới</div>
+                    <div style="font-size: 20px; font-weight: 700; color: #ef4444;">@Model.NewApplicants</div>
+                </div>
+            </div>
+
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon" style="background:#faf5ff; color:#a855f7;">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: #64748b;">Đang phỏng vấn</div>
+                    <div style="font-size: 20px; font-weight: 700; color: #a855f7;">@Model.InterviewingApplicants</div>
+                </div>
+            </div>
+
+            <div class="stat-mini-card">
+                <div class="stat-mini-icon" style="background:#f0fdf4; color:#16a34a;">
+                    <i class="fas fa-user-check"></i>
+                </div>
+                <div>
+                    <div style="font-size: 12px; color: #64748b;">Đã tuyển dụng</div>
+                    <div style="font-size: 20px; font-weight: 700; color: #16a34a;">@Model.AcceptedApplicants</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Chi tiết JD & Thông số -->
+        <div class="manage-grid-content">
+            <!-- Cột trái: Nội dung JD chuẩn của HR -->
+            <div class="content-left">
+                <div class="content-card">
+                    <h3><i class="fas fa-align-left"></i> Mô tả công việc (Job Description)</h3>
+                    <div class="job-detail-text">
+                        @if (!string.IsNullOrWhiteSpace(Model.Description))
+                        {
+                            @Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Description))
+                        }
+                        else
+                        {
+                            <span style="color:#94a3b8; font-style:italic;">Chưa cập nhật mô tả công việc.</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h3><i class="fas fa-user-check"></i> Yêu cầu ứng viên (Requirements)</h3>
+                    <div class="job-detail-text">
+                        @if (!string.IsNullOrWhiteSpace(Model.Requirements))
+                        {
+                            @Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Requirements))
+                        }
+                        else
+                        {
+                            <span style="color:#94a3b8; font-style:italic;">Chưa cập nhật yêu cầu công việc.</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="content-card">
+                    <h3><i class="fas fa-gift"></i> Quyền lợi & Chế độ đãi ngộ (Benefits)</h3>
+                    <div class="job-detail-text">
+                        @if (!string.IsNullOrWhiteSpace(Model.Benefits))
+                        {
+                            @Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Benefits))
+                        }
+                        else
+                        {
+                            <span style="color:#94a3b8; font-style:italic;">Chưa cập nhật quyền lợi.</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cột phải: Thông số tin đăng & Quản trị nhanh -->
+            <div class="content-right">
+                <div class="content-card">
+                    <h3><i class="fas fa-info-circle"></i> Thông số tin tuyển dụng</h3>
+                    <div class="info-list">
+                        <div class="info-list-item">
+                            <span class="label">Mức lương</span>
+                            <span class="value" style="color: #00b14f;">@Model.Salary</span>
+                        </div>
+                        <div class="info-list-item">
+                            <span class="label">Hình thức</span>
+                            <span class="value">@Model.JobType</span>
+                        </div>
+                        <div class="info-list-item">
+                            <span class="label">Khu vực</span>
+                            <span class="value">@Model.Location</span>
+                        </div>
+                        <div class="info-list-item">
+                            <span class="label">Hạn nộp hồ sơ</span>
+                            <span class="value">@(Model.ExpirationDate?.ToString("dd/MM/yyyy") ?? "Không giới hạn")</span>
+                        </div>
+                        <div class="info-list-item">
+                            <span class="label">Nhãn ưu tiên</span>
+                            <span class="value">
+                                @(Model.IsHot ? "🔥 HOT " : "")
+                                @(Model.IsUrgent ? "⚡ Tuyển gấp " : "")
+                                @(Model.IsNew ? "✨ Mới " : "")
+                                @(!Model.IsHot && !Model.IsUrgent && !Model.IsNew ? "Thường" : "")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thao tác gỡ tin / Xóa tin -->
+                <div class="content-card" style="border-color: #fee2e2;">
+                    <h3 style="color: #e11d48;"><i class="fas fa-shield-alt" style="color:#e11d48;"></i> Vùng quản trị tin</h3>
+                    <p style="font-size: 13px; color: #64748b; line-height: 1.5; margin-bottom: 16px;">
+                        Gỡ tin hoặc đóng nhận hồ sơ khi đã chọn được ứng viên phù hợp hoặc muốn tạm hoãn đợt tuyển dụng.
+                    </p>
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        @if (Model.Status == "Active")
+                        {
+                            <form asp-action="ChangeStatus" asp-route-id="@Model.JobId" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="status" value="Closed" />
+                                <button type="submit" class="btn btn-block" style="width:100%; background:#fff1f2; color:#e11d48; border:1px solid #fecdd3; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;" onclick="return confirm('Xác nhận báo đủ người và đóng nhận đơn?');">
+                                    <i class="fas fa-lock"></i> Báo đủ người (Đóng tin)
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form asp-action="ChangeStatus" asp-route-id="@Model.JobId" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="status" value="Active" />
+                                <button type="submit" class="btn btn-block" style="width:100%; background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;">
+                                    <i class="fas fa-check"></i> Mở lại nhận hồ sơ
+                                </button>
+                            </form>
+                        }
+
+                        <form asp-action="Delete" asp-route-id="@Model.JobId" method="post" onsubmit="return confirm('Bạn có chắc muốn xóa vĩnh viễn tin tuyển dụng này?');">
+                            @Html.AntiForgeryToken()
+                            <button type="submit" class="btn btn-block" style="width:100%; background:#fef2f2; color:#dc2626; border:1px solid #fca5a5; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;">
+                                <i class="fas fa-trash"></i> Xóa vĩnh viễn tin
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

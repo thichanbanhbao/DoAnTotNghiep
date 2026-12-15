@@ -1,0 +1,51 @@
+@model List<JobMarket.Models.Entities.CompanyReview>
+@{
+    ViewData["Title"] = "Duyệt đánh giá công ty";
+    Layout = "_AdminLayout";
+    var companies = ViewBag.Companies as Dictionary<int, string> ?? new();
+    var users = ViewBag.Users as Dictionary<int, string> ?? new();
+    string st = ViewBag.Status ?? "";
+    string Tab(string v) => st == v ? "background:var(--primary);color:#fff;border-color:var(--primary)" : "";
+}
+
+<div class="admin-table-container">
+    <div class="filter-bar">
+        <a class="btn-outline-round" style="@Tab("Pending")" asp-action="Index" asp-route-status="Pending">Chờ duyệt</a>
+        <a class="btn-outline-round" style="@Tab("Approved")" asp-action="Index" asp-route-status="Approved">Đã duyệt</a>
+        <a class="btn-outline-round" style="@Tab("Rejected")" asp-action="Index" asp-route-status="Rejected">Đã từ chối</a>
+        <a class="btn-outline-round" style="@Tab("")" asp-action="Index" asp-route-status="">Tất cả</a>
+    </div>
+    <table class="admin-table">
+        <thead><tr><th>Công ty</th><th>Người đánh giá</th><th>Điểm</th><th>Nội dung</th><th>Ngày</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@(companies.TryGetValue(r.CompanyID, out var cn) ? cn : "#" + r.CompanyID)</td>
+                    <td>@(users.TryGetValue(r.UserID, out var un) ? un : "#" + r.UserID)</td>
+                    <td data-sort="@r.Rating"><span style="color:#f59e0b">@string.Concat(Enumerable.Repeat("★", r.Rating))</span><span style="color:#cbd5e1">@string.Concat(Enumerable.Repeat("★", 5 - r.Rating))</span></td>
+                    <td style="max-width:340px; overflow-wrap:anywhere">@r.Comment</td>
+                    <td>@r.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><span class="badge-soft @(r.Status == "Approved" ? "" : (r.Status == "Rejected" ? "red" : "amber"))">@(r.Status == "Approved" ? "Đã duyệt" : (r.Status == "Rejected" ? "Từ chối" : "Chờ duyệt"))</span></td>
+                    <td class="table-actions">
+                        <div style="display:flex; gap:6px;">
+                            @if (r.Status != "Approved")
+                            {
+                                <form asp-action="Approve" method="post" data-confirm="Duyệt đánh giá này?"><input type="hidden" name="id" value="@r.ReviewID" /><button class="btn-outline-round" style="color:#16a34a" title="Duyệt"><i class="fas fa-check"></i></button></form>
+                            }
+                            @if (r.Status != "Rejected")
+                            {
+                                <form asp-action="Reject" method="post" data-confirm="Từ chối đánh giá này?"><input type="hidden" name="id" value="@r.ReviewID" /><button class="btn-outline-round" style="color:#f59e0b" title="Từ chối"><i class="fas fa-ban"></i></button></form>
+                            }
+                            <form asp-action="Delete" method="post" data-confirm="Xóa vĩnh viễn đánh giá này?"><input type="hidden" name="id" value="@r.ReviewID" /><button class="btn-outline-round" style="color:#dc2626" title="Xóa"><i class="fas fa-trash"></i></button></form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="7" style="text-align:center; color:#888;">Không có đánh giá nào.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,127 @@
+﻿@model List<JobMarket.Models.Entities.JobAlert>
+@using JobMarket.Models.Entities
+@{
+    ViewData["Title"] = "Thông báo việc làm (Job Alert) - Job Market";
+    var matches = ViewBag.Matches as Dictionary<int, List<Job>> ?? new Dictionary<int, List<Job>>();
+    var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+}
+
+<div style="background:var(--bg-light,#f8fafc); min-height:calc(100vh - 180px); padding:32px 0 56px;">
+    <div class="container" style="max-width:1100px;">
+        <div style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 65%,#047857 100%); color:#fff; border-radius:16px; padding:24px 28px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div>
+                <h1 style="margin:0 0 6px; font-size:23px; font-weight:800; color:#fff;"><i class="fas fa-bell"></i> Thông báo việc làm theo tiêu chí (Job Alert)</h1>
+                <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.86);">Lưu các tiêu chí tìm kiếm yêu thích để theo dõi ngay những công việc mới phù hợp nhất.</p>
+            </div>
+            <a asp-controller="Job" asp-action="Index" class="btn btn-primary-round" style="background:#00b14f; color:#fff; text-decoration:none;"><i class="fas fa-search"></i> Tìm việc làm</a>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div style="padding:12px 16px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:600; margin-bottom:18px;">
+                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:20px 22px; margin-bottom:22px;">
+            <h3 style="margin:0 0 14px; font-size:16px; font-weight:700;"><i class="fas fa-plus-circle" style="color:#00b14f;"></i> Tạo Job Alert mới</h3>
+            <form asp-action="Create" method="post" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; align-items:end;">
+                @Html.AntiForgeryToken()
+                <div>
+                    <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--text-body,#475569);">Từ khóa vị trí / kỹ năng</label>
+                    <input type="text" name="keyword" placeholder="VD: .NET, React, Kế toán..." style="width:100%; height:40px; padding:0 12px; border:1px solid #cbd5e1; border-radius:9px;" />
+                </div>
+                <div>
+                    <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--text-body,#475569);">Địa điểm</label>
+                    <select name="location" style="width:100%; height:40px; padding:0 10px; border:1px solid #cbd5e1; border-radius:9px; background:var(--bg-white,#fff);">
+                        <option value="">Tất cả địa điểm</option>
+                        <option value="Hà Nội">Hà Nội</option>
+                        <option value="TP. Hồ Chí Minh">TP. Hồ Chí Minh</option>
+                        <option value="Đà Nẵng">Đà Nẵng</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block; font-size:12.5px; font-weight:600; margin-bottom:5px; color:var(--text-body,#475569);">Ngành nghề</label>
+                    <select name="categoryId" style="width:100%; height:40px; padding:0 10px; border:1px solid #cbd5e1; border-radius:9px; background:var(--bg-white,#fff);">
+                        <option value="">Tất cả ngành nghề</option>
+                        @foreach (var c in categories)
+                        {
+                            <option value="@c.CategoryID">@c.CategoryName</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary-round" style="height:40px; justify-content:center;">
+                    <i class="fas fa-bell"></i> Lưu thông báo
+                </button>
+            </form>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:42px 20px; text-align:center; color:#64748b;">
+                <i class="far fa-bell-slash" style="font-size:36px; margin-bottom:10px; color:#94a3b8;"></i>
+                <h3 style="margin:0 0 6px; color:var(--text-dark,#0f172a);">Bạn chưa tạo thông báo việc làm nào</h3>
+                <p style="margin:0;">Hãy tạo tiêu chí ở trên hoặc lưu trực tiếp từ trang Tìm việc làm.</p>
+            </div>
+        }
+        else
+        {
+            <div style="display:flex; flex-direction:column; gap:16px;">
+                @foreach (var a in Model)
+                {
+                    var matchedJobs = matches.ContainsKey(a.AlertID) ? matches[a.AlertID] : new List<Job>();
+                    <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:18px 22px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding-bottom:12px; border-bottom:1px solid #f1f5f9;">
+                            <div>
+                                <div style="font-weight:700; font-size:16px; color:var(--text-dark,#0f172a);">
+                                    @(string.IsNullOrWhiteSpace(a.Keyword) ? "Tất cả vị trí" : a.Keyword)
+                                    @if (!string.IsNullOrWhiteSpace(a.Location)) { <span style="color:#00b14f;"> • @a.Location</span> }
+                                    @if (a.Category != null) { <span style="color:#2563eb;"> • @a.Category.CategoryName</span> }
+                                </div>
+                                <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                                    Trạng thái: <strong style="color:@(a.IsActive ? "#059669" : "#94a3b8")">@(a.IsActive ? "Đang bật" : "Tạm tắt")</strong> • Tạo lúc @a.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <form asp-action="Toggle" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@a.AlertID" />
+                                    <button type="submit" class="btn btn-outline-round btn-sm" style="padding:6px 14px; border:1px solid #cbd5e1; border-radius:999px; background:var(--bg-white,#fff); cursor:pointer; font-weight:600;">
+                                        @(a.IsActive ? "Tạm tắt" : "Bật lại")
+                                    </button>
+                                </form>
+                                <form asp-action="Delete" method="post" style="display:inline;">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@a.AlertID" />
+                                    <button type="submit" class="btn btn-outline-round btn-sm" style="padding:6px 14px; border:1px solid #fecaca; color:#dc2626; border-radius:999px; background:#fef2f2; cursor:pointer; font-weight:600;">
+                                        Xóa
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div style="margin-top:12px;">
+                            <div style="font-size:12.5px; font-weight:700; color:var(--text-body,#475569); margin-bottom:8px;">Việc làm đang khớp (@matchedJobs.Count):</div>
+                            @if (!matchedJobs.Any())
+                            {
+                                <div style="font-size:13px; color:#94a3b8;">Hiện chưa có tin tuyển dụng nào khớp tiêu chí này.</div>
+                            }
+                            else
+                            {
+                                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px;">
+                                    @foreach (var j in matchedJobs)
+                                    {
+                                        <a href="/Job/Detail/@j.JobID" style="display:block; padding:10px 12px; border:1px solid var(--border,#e2e8f0); border-radius:10px; text-decoration:none; color:var(--text-dark,#0f172a); background:var(--bg-light,#f8fafc);">
+                                            <div style="font-weight:700; font-size:13.5px; margin-bottom:3px;">@j.Title</div>
+                                            <div style="font-size:12px; color:#64748b;">@(j.Company?.CompanyName ?? "") • <span style="color:#00b14f;font-weight:700;">@(j.SalaryText ?? "Thỏa thuận")</span></div>
+                                        </a>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,586 @@
+@using JobMarket.Models.Entities
+@{
+    ViewData["Title"] = "Thanh toán an toàn qua VNPAY - Job Market";
+    var plan = ViewBag.Plan as SubscriptionPlan;
+    var user = ViewBag.User as User;
+    var orderId = ViewBag.OrderId as string ?? "JM" + DateTime.Now.ToString("yyyyMMddHHmmss");
+
+    if (plan == null)
+    {
+        <div class="container text-center" style="margin-top: 100px;">
+            <h3>Không tìm thấy thông tin gói thanh toán.</h3>
+            <a href="/Premium" class="btn btn-primary mt-3">Quay lại</a>
+        </div>
+        return;
+    }
+}
+
+<div class="vnpay-payment-page">
+    <div class="container">
+        <div class="payment-breadcrumb">
+            <a href="/"><i class="fas fa-home"></i> Trang chủ</a>
+            <i class="fas fa-chevron-right separator"></i>
+            <a href="/Premium">Gói dịch vụ Pro</a>
+            <i class="fas fa-chevron-right separator"></i>
+            <span>Thanh toán đơn hàng</span>
+        </div>
+
+        <div class="payment-main-grid">
+            <!-- Cột trái: Thông tin đơn hàng & Quyền lợi -->
+            <div class="order-summary-card">
+                <div class="card-header-badge">
+                    <span class="badge-plan-type"><i class="fas fa-crown"></i> Gói nâng cấp</span>
+                    <span class="order-code">Mã đơn: #@orderId</span>
+                </div>
+
+                <h2 class="plan-display-name">@plan.Name</h2>
+                <p class="plan-subtitle">Thời hạn sử dụng: <strong>@plan.DurationDays ngày</strong> kể từ khi kích hoạt thành công</p>
+
+                <div class="price-box">
+                    <span class="price-value">@plan.Price.ToString("N0")</span>
+                    <span class="price-currency">VNĐ</span>
+                </div>
+
+                <div class="plan-perks-list">
+                    <h4><i class="fas fa-star text-warning"></i> Quyền lợi đặc quyền của bạn:</h4>
+                    <ul>
+                        <li><i class="fas fa-check-circle text-success"></i> Huy hiệu <strong>🔥 Nhu cầu cao</strong> nổi bật trên sàn tuyển dụng</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Xem chi tiết <strong>số lượng ứng viên nộp hồ sơ</strong> cho từng việc làm</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Được ưu tiên hiển thị hồ sơ lên đầu kết quả tìm kiếm của NTD</li>
+                        <li><i class="fas fa-check-circle text-success"></i> Tự động kích hoạt ngay lập tức sau khi thanh toán thành công</li>
+                    </ul>
+                </div>
+
+                <div class="customer-info-box">
+                    <div class="customer-row">
+                        <span class="label">Khách hàng:</span>
+                        <span class="val">@(user?.FullName ?? "Ứng viên")</span>
+                    </div>
+                    <div class="customer-row">
+                        <span class="label">Email:</span>
+                        <span class="val">@(user?.Email ?? "")</span>
+                    </div>
+                </div>
+
+                <div class="payment-security-notice">
+                    <i class="fas fa-shield-halved"></i>
+                    <span>Bảo mật giao dịch 100% qua cổng thanh toán đạt chuẩn bảo mật quốc tế PCI DSS của VNPAY.</span>
+                </div>
+            </div>
+
+            <!-- Cột phải: Lựa chọn thanh toán VNPay & Chuyển hướng -->
+            <div class="payment-method-card">
+                <div class="vnpay-brand-header">
+                    <img src="https://sandbox.vnpayment.vn/paymentv2/images/icons/logo-vnpay.svg" alt="VNPAY" class="vnpay-logo" onerror="this.src='https://vnpay.vn/assets/images/logo.svg'" />
+                    <span class="vnpay-gateway-tag"><i class="fas fa-lock"></i> Cổng thanh toán Quốc gia</span>
+                </div>
+
+                <form asp-action="CreatePaymentUrl" method="post" id="vnpayForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="planId" value="@plan.PlanID" />
+
+                    <h3 class="method-title">Chọn hình thức thanh toán VNPAY</h3>
+                    <p class="method-desc">Bạn sẽ được chuyển hướng an toàn sang cổng VNPAY để thực hiện giao dịch.</p>
+
+                    <div class="payment-options-list">
+                        <!-- Option 1: Tất cả phương thức trên VNPay (Mặc định) -->
+                        <label class="payment-option-item active">
+                            <input type="radio" name="bankCode" value="" checked />
+                            <div class="option-icon icon-vnpay">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div class="option-content">
+                                <strong>Cổng thanh toán VNPAY (Khuyên dùng)</strong>
+                                <small>Hỗ trợ tất cả: Ứng dụng Mobile Banking, VNPAY-QR, Thẻ ATM và Visa/Mastercard</small>
+                            </div>
+                            <i class="fas fa-check-circle check-indicator"></i>
+                        </label>
+
+                        <!-- Option 2: Quét mã VNPAY-QR -->
+                        <label class="payment-option-item">
+                            <input type="radio" name="bankCode" value="VNPAYQR" />
+                            <div class="option-icon icon-qr">
+                                <i class="fas fa-qrcode"></i>
+                            </div>
+                            <div class="option-content">
+                                <strong>Ứng dụng thanh toán hỗ trợ VNPAY-QR</strong>
+                                <small>Quét mã trực tiếp qua app Vietcombank, BIDV, Techcombank, Agribank, Momo...</small>
+                            </div>
+                            <i class="fas fa-check-circle check-indicator"></i>
+                        </label>
+
+                        <!-- Option 3: Thẻ ATM / Tài khoản ngân hàng nội địa -->
+                        <label class="payment-option-item">
+                            <input type="radio" name="bankCode" value="VNBANK" />
+                            <div class="option-icon icon-bank">
+                                <i class="fas fa-credit-card"></i>
+                            </div>
+                            <div class="option-content">
+                                <strong>Thẻ ATM / Tài khoản ngân hàng nội địa</strong>
+                                <small>Hỗ trợ hơn 40 ngân hàng lớn tại Việt Nam</small>
+                            </div>
+                            <i class="fas fa-check-circle check-indicator"></i>
+                        </label>
+
+                        <!-- Option 4: Thẻ quốc tế Visa, Master, JCB -->
+                        <label class="payment-option-item">
+                            <input type="radio" name="bankCode" value="INTCARD" />
+                            <div class="option-icon icon-card">
+                                <i class="fab fa-cc-visa"></i>
+                            </div>
+                            <div class="option-content">
+                                <strong>Thẻ thanh toán quốc tế</strong>
+                                <small>Visa, MasterCard, JCB, American Express</small>
+                            </div>
+                            <i class="fas fa-check-circle check-indicator"></i>
+                        </label>
+                    </div>
+
+                    <!-- Sandbox Test Credentials Helper Box -->
+                    <div class="sandbox-guide-box">
+                        <div class="guide-title"><i class="fas fa-flask"></i> Thông tin thẻ thử nghiệm VNPAY Sandbox:</div>
+                        <div class="guide-grid">
+                            <div><strong>Ngân hàng test:</strong> NCB</div>
+                            <div><strong>Số thẻ:</strong> <code>9704198526191432198</code></div>
+                            <div><strong>Tên chủ thẻ:</strong> NGUYEN VAN A</div>
+                            <div><strong>Ngày phát hành:</strong> 07/15</div>
+                            <div><strong>Mã OTP:</strong> <code>123456</code></div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit-vnpay">
+                        <span>Tiến hành thanh toán</span>
+                        <span class="btn-amount">@plan.Price.ToString("N0") VNĐ <i class="fas fa-arrow-right"></i></span>
+                    </button>
+                </form>
+
+                <div class="cancel-link-wrapper">
+                    <a href="/Premium" class="btn-cancel-payment">
+                        <i class="fas fa-arrow-left"></i> Hủy thanh toán và quay lại
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+<style>
+    .vnpay-payment-page {
+        background-color: #f8fafc;
+        min-height: calc(100vh - 80px);
+        padding: 40px 0 80px 0;
+    }
+
+    .payment-breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    .payment-breadcrumb a {
+        color: #64748b;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .payment-breadcrumb a:hover {
+        color: #00b14f;
+    }
+
+    .payment-breadcrumb .separator {
+        font-size: 10px;
+        color: #cbd5e1;
+    }
+
+    .payment-main-grid {
+        display: grid;
+        grid-template-columns: 440px 1fr;
+        gap: 30px;
+        align-items: flex-start;
+    }
+
+    /* Left Card: Order Summary */
+    .order-summary-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 35px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header-badge {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .badge-plan-type {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fef3c7;
+        color: #b45309;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 5px 12px;
+        border-radius: 20px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .order-code {
+        font-size: 13px;
+        font-weight: 600;
+        color: #94a3b8;
+    }
+
+    .plan-display-name {
+        font-size: 26px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .plan-subtitle {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 25px;
+    }
+
+    .price-box {
+        background: linear-gradient(135deg, #f0fdf4 0%, #e6f7ed 100%);
+        border: 1.5px solid #bbf7d0;
+        border-radius: 14px;
+        padding: 20px;
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 25px;
+    }
+
+    .price-value {
+        font-size: 38px;
+        font-weight: 900;
+        color: #00b14f;
+    }
+
+    .price-currency {
+        font-size: 18px;
+        font-weight: 700;
+        color: #15803d;
+    }
+
+    .plan-perks-list {
+        margin-bottom: 25px;
+    }
+
+    .plan-perks-list h4 {
+        font-size: 14px;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .plan-perks-list ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .plan-perks-list li {
+        font-size: 13.5px;
+        color: #475569;
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+    .customer-info-box {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 20px;
+        border: 1px dashed #cbd5e1;
+    }
+
+    .customer-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .customer-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .customer-row .label {
+        color: #64748b;
+    }
+
+    .customer-row .val {
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .payment-security-notice {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.4;
+    }
+
+    .payment-security-notice i {
+        font-size: 20px;
+        color: #00b14f;
+    }
+
+    /* Right Card: Payment Gateway Selection */
+    .payment-method-card {
+        background: #fff;
+        border-radius: 20px;
+        padding: 35px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    }
+
+    .vnpay-brand-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+    }
+
+    .vnpay-logo {
+        height: 38px;
+        object-fit: contain;
+    }
+
+    .vnpay-gateway-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #0284c7;
+        background: #e0f2fe;
+        padding: 6px 12px;
+        border-radius: 20px;
+    }
+
+    .method-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 6px;
+    }
+
+    .method-desc {
+        font-size: 14px;
+        color: #64748b;
+        margin-bottom: 20px;
+    }
+
+    .payment-options-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .payment-option-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 16px 20px;
+        border: 2px solid #e2e8f0;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .payment-option-item:hover {
+        border-color: #cbd5e1;
+        background: #f8fafc;
+    }
+
+    .payment-option-item.active {
+        border-color: #00b14f;
+        background: #f0fdf4;
+    }
+
+    .payment-option-item input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+    }
+
+    .option-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+    }
+
+    .icon-vnpay { background: #e0f2fe; color: #0284c7; }
+    .icon-qr { background: #fef3c7; color: #d97706; }
+    .icon-bank { background: #ede9fe; color: #7c3aed; }
+    .icon-card { background: #fee2e2; color: #dc2626; }
+
+    .option-content {
+        flex: 1;
+    }
+
+    .option-content strong {
+        display: block;
+        font-size: 15px;
+        color: #1e293b;
+        margin-bottom: 3px;
+    }
+
+    .option-content small {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        line-height: 1.3;
+    }
+
+    .check-indicator {
+        font-size: 20px;
+        color: #cbd5e1;
+        transition: all 0.2s;
+    }
+
+    .payment-option-item.active .check-indicator {
+        color: #00b14f;
+    }
+
+    /* Sandbox helper box */
+    .sandbox-guide-box {
+        background: #fffbeb;
+        border: 1px dashed #f59e0b;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 25px;
+        font-size: 13px;
+    }
+
+    .guide-title {
+        font-weight: 700;
+        color: #b45309;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .guide-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 16px;
+        color: #78350f;
+    }
+
+    .guide-grid code {
+        background: #fef3c7;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 700;
+        color: #b45309;
+    }
+
+    .btn-submit-vnpay {
+        width: 100%;
+        height: 56px;
+        background: linear-gradient(135deg, #00b14f 0%, #008f3f 100%);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 800;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 24px;
+        box-shadow: 0 6px 20px rgba(0, 177, 79, 0.3);
+        transition: all 0.3s;
+    }
+
+    .btn-submit-vnpay:hover {
+        background: linear-gradient(135deg, #009643 0%, #007a35 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(0, 177, 79, 0.4);
+    }
+
+    .btn-amount {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 6px 14px;
+        border-radius: 10px;
+        font-size: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .cancel-link-wrapper {
+        text-align: center;
+        margin-top: 18px;
+    }
+
+    .btn-cancel-payment {
+        color: #64748b;
+        font-size: 14px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+
+    .btn-cancel-payment:hover {
+        color: #0f172a;
+    }
+
+    @@media (max-width: 992px) {
+        .payment-main-grid {
+            grid-template-columns: 1fr;
+        }
+        .guide-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+}
+
+@section Scripts {
+<script>
+    document.querySelectorAll('.payment-option-item').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.payment-option-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+            const radio = this.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+        });
+    });
+</script>
+}
+

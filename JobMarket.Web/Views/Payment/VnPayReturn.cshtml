@@ -1,0 +1,318 @@
+@{
+    ViewData["Title"] = "Kết quả thanh toán VNPAY - Job Market";
+    bool isSuccess = ViewBag.IsSuccess ?? false;
+    string message = ViewBag.Message ?? "";
+    string transactionNo = ViewBag.TransactionNo ?? "";
+    string txnRef = ViewBag.TxnRef ?? "";
+    decimal amount = ViewBag.Amount ?? 0;
+    string bankCode = ViewBag.BankCode ?? "";
+    string payDate = ViewBag.PayDate ?? DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+    string planName = ViewBag.PlanName ?? "JobMarket Pro";
+    int durationDays = ViewBag.DurationDays ?? 30;
+}
+
+<div class="vnpay-return-page">
+    <div class="container">
+        <div class="receipt-card-wrapper">
+            <!-- Header status banner -->
+            <div class="receipt-header @(isSuccess ? "header-success" : "header-failed")">
+                <div class="status-icon-circle">
+                    @if (isSuccess)
+                    {
+                        <i class="fas fa-check"></i>
+                    }
+                    else
+                    {
+                        <i class="fas fa-times"></i>
+                    }
+                </div>
+                <h1 class="receipt-title">@(isSuccess ? "Thanh toán thành công!" : "Thanh toán thất bại")</h1>
+                <p class="receipt-message">@message</p>
+                @if (isSuccess)
+                {
+                    <div class="success-activation-tag">
+                        <i class="fas fa-crown"></i> Tài khoản của bạn đã được nâng cấp lên <strong>JobMarket Pro</strong> (+@durationDays ngày)
+                    </div>
+                }
+            </div>
+
+            <!-- Receipt Body -->
+            <div class="receipt-body">
+                <div class="receipt-amount-box">
+                    <span class="amount-label">Số tiền thanh toán:</span>
+                    <span class="amount-val @(isSuccess ? "text-success" : "text-danger")">@amount.ToString("N0") VNĐ</span>
+                </div>
+
+                <div class="receipt-details-table">
+                    <div class="detail-row">
+                        <span class="row-label"><i class="fas fa-box"></i> Gói dịch vụ</span>
+                        <span class="row-val font-bold">@planName (@durationDays ngày)</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="row-label"><i class="fas fa-receipt"></i> Mã giao dịch VNPAY</span>
+                        <span class="row-val font-mono">@(string.IsNullOrEmpty(transactionNo) ? "N/A" : transactionNo)</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="row-label"><i class="fas fa-hashtag"></i> Mã đơn hàng hệ thống</span>
+                        <span class="row-val font-mono">@txnRef</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="row-label"><i class="fas fa-building-columns"></i> Ngân hàng thực hiện</span>
+                        <span class="row-val font-bold text-primary">@(string.IsNullOrEmpty(bankCode) ? "VNPAY QR" : bankCode)</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="row-label"><i class="far fa-clock"></i> Thời gian giao dịch</span>
+                        <span class="row-val">@payDate</span>
+                    </div>
+
+                    <div class="detail-row">
+                        <span class="row-label"><i class="fas fa-shield-alt"></i> Phương thức</span>
+                        <span class="row-val">Cổng thanh toán điện tử VNPAY</span>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="receipt-actions">
+                    @if (isSuccess)
+                    {
+                        <a href="/Job/Index" class="btn-action-primary">
+                            <i class="fas fa-search"></i> Khám phá việc làm ngay
+                        </a>
+                        <a href="/Premium" class="btn-action-secondary">
+                            <i class="fas fa-user-shield"></i> Xem quyền lợi Pro của bạn
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Premium" class="btn-action-primary btn-retry">
+                            <i class="fas fa-redo"></i> Thử lại thanh toán
+                        </a>
+                        <a href="/" class="btn-action-secondary">
+                            <i class="fas fa-home"></i> Về trang chủ
+                        </a>
+                    }
+                </div>
+            </div>
+
+            <!-- Receipt Footer -->
+            <div class="receipt-footer">
+                <p>Cần hỗ trợ về giao dịch? Liên hệ hotline CSKH: <strong>1900 xxxx</strong> hoặc gửi email tới <strong>support@jobmarket.vn</strong></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+<style>
+    .vnpay-return-page {
+        background-color: #f1f5f9;
+        min-height: calc(100vh - 80px);
+        padding: 50px 0 80px 0;
+        display: flex;
+        align-items: center;
+    }
+
+    .receipt-card-wrapper {
+        max-width: 620px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+        border: 1px solid #e2e8f0;
+    }
+
+    /* Header Status Banner */
+    .receipt-header {
+        padding: 40px 30px;
+        text-align: center;
+        color: #fff;
+    }
+
+    .header-success {
+        background: linear-gradient(135deg, #00b14f 0%, #008f3f 100%);
+    }
+
+    .header-failed {
+        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    }
+
+    .status-icon-circle {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px auto;
+        font-size: 32px;
+        backdrop-filter: blur(4px);
+    }
+
+    .receipt-title {
+        font-size: 26px;
+        font-weight: 800;
+        margin-bottom: 8px;
+    }
+
+    .receipt-message {
+        font-size: 15px;
+        opacity: 0.95;
+        margin: 0 auto;
+        max-width: 480px;
+        line-height: 1.5;
+    }
+
+    .success-activation-tag {
+        margin-top: 18px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        padding: 8px 18px;
+        border-radius: 30px;
+        font-size: 13.5px;
+    }
+
+    /* Body */
+    .receipt-body {
+        padding: 35px 30px;
+    }
+
+    .receipt-amount-box {
+        text-align: center;
+        padding-bottom: 24px;
+        border-bottom: 2px dashed #e2e8f0;
+        margin-bottom: 24px;
+    }
+
+    .amount-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 4px;
+    }
+
+    .amount-val {
+        font-size: 36px;
+        font-weight: 900;
+    }
+
+    .receipt-details-table {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 30px;
+    }
+
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+    }
+
+    .row-label {
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .row-label i {
+        font-size: 13px;
+        color: #94a3b8;
+    }
+
+    .row-val {
+        color: #1e293b;
+        text-align: right;
+    }
+
+    .font-bold { font-weight: 700; }
+    .font-mono { font-family: monospace; font-size: 13px; font-weight: 600; color: #475569; }
+    .text-primary { color: #0284c7; }
+    .text-success { color: #00b14f; }
+    .text-danger { color: #ef4444; }
+
+    /* Actions */
+    .receipt-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .btn-action-primary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #00b14f;
+        color: #fff;
+        height: 50px;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.2s;
+        box-shadow: 0 4px 14px rgba(0, 177, 79, 0.25);
+    }
+
+    .btn-action-primary:hover {
+        background: #008f3f;
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .btn-action-primary.btn-retry {
+        background: #ef4444;
+        box-shadow: 0 4px 14px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-action-primary.btn-retry:hover {
+        background: #dc2626;
+    }
+
+    .btn-action-secondary {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: #f1f5f9;
+        color: #475569;
+        height: 48px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background 0.2s;
+    }
+
+    .btn-action-secondary:hover {
+        background: #e2e8f0;
+        color: #1e293b;
+    }
+
+    .receipt-footer {
+        background: #f8fafc;
+        border-top: 1px solid #f1f5f9;
+        padding: 20px 30px;
+        text-align: center;
+    }
+
+    .receipt-footer p {
+        font-size: 12px;
+        color: #94a3b8;
+        margin: 0;
+        line-height: 1.5;
+    }
+</style>
+}
+

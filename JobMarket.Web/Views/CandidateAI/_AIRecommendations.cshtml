@@ -1,0 +1,42 @@
+@* Widget "Gợi ý việc làm AI" — nhúng bằng: @await Html.PartialAsync("~/Views/CandidateAI/_AIRecommendations.cshtml") (chỉ hiện với ứng viên đăng nhập)
+   Tùy chọn: ViewData["AIRecTake"] = 5; ViewData["AIRecEmbed"] = true (ẩn nút xem thêm) *@
+@if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
+{
+    var take = ViewData["AIRecTake"] as int? ?? 5;
+    var uid = "air" + Guid.NewGuid().ToString("N").Substring(0, 6);
+    <link rel="stylesheet" href="~/css/candidate-ai.css" asp-append-version="true" />
+    <section class="cai-widget" id="@uid">
+        <header>
+            <h3><i class="fas fa-robot"></i> Việc làm phù hợp nhất với CV của bạn</h3>
+            <a class="cai-btn cai-btn-ghost" asp-controller="CandidateAI" asp-action="Top">Xem tất cả</a>
+        </header>
+        <div class="air-body"><div class="cai-skeleton"></div><div class="cai-skeleton"></div><div class="cai-skeleton"></div></div>
+    </section>
+    <script>
+    (function () {
+        var root = document.getElementById('@uid'), body = root.querySelector('.air-body');
+        var FULL = @(ViewData["AIRecFull"] as bool? == true ? "true" : "false");
+        function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+        function color(s) { return s >= 75 ? '#00b14f' : (s >= 45 ? '#f5a623' : '#e5484d'); }
+        fetch('@Url.Action("TopJson", "CandidateAI")?take=@take', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d.success) { body.innerHTML = '<p class="cai-note">' + esc(d.message) + '</p>'; return; }
+                if (!d.hasCv) { body.innerHTML = '<p class="cai-note">Bạn chưa có CV. <a href="@Url.Action("Templates", "CV")">Tạo CV</a> để nhận gợi ý việc làm từ AI.</p>'; return; }
+                if (!d.aiAvailable) { body.innerHTML = '<p class="cai-note">Dịch vụ AI đang bận, vui lòng quay lại sau.</p>'; return; }
+                if (!d.items.length) { body.innerHTML = '<p class="cai-note">Hiện chưa có việc làm phù hợp.</p>'; return; }
+                body.innerHTML = d.items.map(function (i, idx) {
+                    var chips = (i.matched || []).map(function (s) { return '<span class="cai-chip ok">' + esc(s) + '</span>'; }).join('') +
+                                (FULL ? (i.missing || []).map(function (s) { return '<span class="cai-chip miss">' + esc(s) + '</span>'; }).join('') : '');
+                    return '<div class="cai-job"><div class="rank">' + (idx + 1) + '</div>' +
+                        '<div class="mini" style="--p:' + i.score + ';--c:' + color(i.score) + '"><span>' + Math.round(i.score) + '%</span></div>' +
+                        '<div class="info"><a class="t" href="/Job/Detail/' + i.jobId + '">' + esc(i.title) + '</a>' +
+                        '<div class="sub">' + esc(i.company) + (i.location ? ' · ' + esc(i.location) : '') + (i.salary ? ' · ' + esc(i.salary) : '') + '</div>' +
+                        '<div class="cai-chips">' + chips + '</div></div>' +
+                        '<a class="cai-btn cai-btn-ghost" href="/CandidateAI?resumeId=' + i.cvId + '&jobId=' + i.jobId + '">Phân tích</a></div>';
+                }).join('');
+            })
+            .catch(function () { body.innerHTML = '<p class="cai-note">Không thể tải gợi ý lúc này.</p>'; });
+    })();
+    </script>
+}

@@ -1,0 +1,158 @@
+@{
+    ViewData["Title"] = "Xuất báo cáo";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .export-hero {
+        background: linear-gradient(135deg, #0f172a 0%, #064e3b 65%, #047857 100%);
+        color: #fff;
+        border-radius: 16px;
+        padding: 22px 26px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+    .export-hero h3 { margin: 0 0 4px; font-size: 19px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
+    .export-hero p { margin: 0; font-size: 13.5px; color: rgba(255,255,255,0.85); }
+    .export-badge { background: rgba(255,255,255,0.16); padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+
+    .export-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .export-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .export-card.full { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .export-card-head { display: flex; align-items: flex-start; gap: 14px; }
+    .export-icon {
+        width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+        font-size: 19px; flex-shrink: 0;
+    }
+    .export-card-head h4 { margin: 0 0 4px; font-size: 16.5px; font-weight: 700; color: var(--text-strong); }
+    .export-card-head p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .export-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .export-preset-btn {
+        border: 1px solid var(--border); background: var(--bg); color: var(--text);
+        padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .export-preset-btn:hover { border-color: #00b14f; color: #00b14f; }
+    @@media (max-width: 900px) { .export-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="export-hero">
+    <div>
+        <h3><i class="fas fa-file-export"></i> Trung tâm Xuất Dữ liệu &amp; Báo cáo</h3>
+        <p>Tải nhanh báo cáo chuẩn UTF-8 BOM để mở trực tiếp trên Microsoft Excel hoặc Google Sheets không lỗi font tiếng Việt.</p>
+    </div>
+    <span class="export-badge"><i class="fas fa-check-circle"></i> Định dạng CSV / Excel-ready</span>
+</div>
+
+<div class="export-grid">
+    <div class="export-card">
+        <div class="export-card-head">
+            <div class="export-icon" style="background:#ecfdf5; color:#059669;"><i class="fas fa-coins"></i></div>
+            <div>
+                <h4>Báo cáo Doanh thu &amp; Giao dịch</h4>
+                <p>Xuất danh sách giao dịch thanh toán thành công (Completed) kèm tổng doanh thu theo khoảng thời gian.</p>
+            </div>
+        </div>
+
+        <div class="export-presets">
+            <button type="button" class="export-preset-btn" onclick="setExportRange('revFrom','revTo',7)">7 ngày qua</button>
+            <button type="button" class="export-preset-btn" onclick="setExportRange('revFrom','revTo',30)">30 ngày qua</button>
+            <button type="button" class="export-preset-btn" onclick="setExportRange('revFrom','revTo',0)">Toàn thời gian</button>
+        </div>
+
+        <form method="get" asp-action="Revenue">
+            <div class="admin-form-grid-2">
+                <div class="admin-field">
+                    <label class="admin-label">Từ ngày</label>
+                    <input type="date" id="revFrom" name="from" class="admin-input" />
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label">Đến ngày</label>
+                    <input type="date" id="revTo" name="to" class="admin-input" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary-round" style="width:100%; justify-content:center;">
+                <i class="fas fa-download"></i> Tải CSV Doanh thu
+            </button>
+        </form>
+    </div>
+
+    <div class="export-card">
+        <div class="export-card-head">
+            <div class="export-icon" style="background:#eff6ff; color:#2563eb;"><i class="fas fa-users"></i></div>
+            <div>
+                <h4>Báo cáo Người dùng Hệ thống</h4>
+                <p>Xuất danh sách tài khoản Ứng viên và Nhà tuyển dụng theo vai trò và ngày đăng ký.</p>
+            </div>
+        </div>
+
+        <div class="export-presets">
+            <button type="button" class="export-preset-btn" onclick="setExportRange('usrFrom','',7)">7 ngày qua</button>
+            <button type="button" class="export-preset-btn" onclick="setExportRange('usrFrom','',30)">30 ngày qua</button>
+            <button type="button" class="export-preset-btn" onclick="setExportRange('usrFrom','',0)">Tất cả</button>
+        </div>
+
+        <form method="get" asp-action="Users">
+            <div class="admin-form-grid-2">
+                <div class="admin-field">
+                    <label class="admin-label">Vai trò</label>
+                    <select name="role" class="admin-select">
+                        <option value="">Tất cả vai trò</option>
+                        <option value="Candidate">Ứng viên</option>
+                        <option value="Employer">Nhà tuyển dụng</option>
+                    </select>
+                </div>
+                <div class="admin-field">
+                    <label class="admin-label">Đăng ký từ ngày</label>
+                    <input type="date" id="usrFrom" name="from" class="admin-input" />
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary-round" style="width:100%; justify-content:center;">
+                <i class="fas fa-download"></i> Tải CSV Người dùng
+            </button>
+        </form>
+    </div>
+
+    <div class="export-card full">
+        <div class="export-card-head">
+            <div class="export-icon" style="background:#f5f3ff; color:#7c3aed;"><i class="fas fa-clipboard-list"></i></div>
+            <div>
+                <h4>Nhật ký Hoạt động Quản trị (Audit Log)</h4>
+                <p>Theo dõi chi tiết lịch sử khóa tài khoản, duyệt công ty, kiểm duyệt tin đăng và thay đổi gói dịch vụ.</p>
+            </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <a class="btn btn-outline-round" asp-controller="AdminAudit" asp-action="Index"><i class="fas fa-filter"></i> Xem &amp; lọc nhật ký</a>
+            <a class="btn btn-primary-round" asp-controller="AdminAudit" asp-action="Export"><i class="fas fa-file-csv"></i> Xuất toàn bộ CSV</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function setExportRange(fromId, toId, days) {
+        var f = document.getElementById(fromId);
+        var t = toId ? document.getElementById(toId) : null;
+        if (days === 0) {
+            if (f) f.value = '';
+            if (t) t.value = '';
+            return;
+        }
+        var now = new Date();
+        var start = new Date(now.getTime() - days * 86400000);
+        if (f) f.value = start.toISOString().slice(0, 10);
+        if (t) t.value = now.toISOString().slice(0, 10);
+    }
+</script>

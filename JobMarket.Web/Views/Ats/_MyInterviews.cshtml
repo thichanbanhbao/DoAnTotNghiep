@@ -1,0 +1,33 @@
+@model List<JobMarket.Models.ViewModels.InterviewItemViewModel>
+@if (Model.Any())
+{
+    <div style="background:#fff;border:1px solid #e9d5ff;border-radius:12px;padding:16px 18px;margin-bottom:20px;">
+        <h3 style="margin:0 0 12px;font-size:17px;color:#722ed1;"><i class="far fa-calendar-check"></i> Lịch phỏng vấn sắp tới</h3>
+        @foreach (var i in Model)
+        {
+            <div style="display:flex;gap:14px;padding:10px 0;border-top:1px dashed #eee;align-items:flex-start;">
+                <div style="min-width:78px;text-align:center;background:#f9f0ff;color:#722ed1;border-radius:8px;padding:6px;font-weight:700;">
+                    <div style="font-size:20px;">@i.ScheduledAt.ToString("dd/MM")</div>
+                    <div style="font-size:12px;">@i.ScheduledAt.ToString("HH:mm")</div>
+                </div>
+                <div style="font-size:14px;line-height:1.6;">
+                    <a asp-controller="Job" asp-action="Detail" asp-route-id="@i.JobId" style="font-weight:600;color:#1e293b;text-decoration:none;">@i.JobTitle</a>
+                    <span style="color:#64748b;"> · @i.CompanyName</span><br />
+                    <span><i class="fas @(i.Mode == "Online" ? "fa-video" : "fa-map-marker-alt")"></i> @(i.Mode == "Online" ? "Online" : "Trực tiếp"):</span>
+                    @if (i.Mode == "Online" && (i.LocationOrLink.StartsWith("http://") || i.LocationOrLink.StartsWith("https://")))
+                    {
+                        <a href="@i.LocationOrLink" target="_blank" rel="noopener noreferrer">@i.LocationOrLink</a>
+                    }
+                    else
+                    {
+                        <span>@i.LocationOrLink</span>
+                    }
+                    @if (!string.IsNullOrEmpty(i.Note))
+                    {
+                        <div style="color:#64748b;font-size:13px;white-space:pre-wrap;">Ghi chú: @i.Note</div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

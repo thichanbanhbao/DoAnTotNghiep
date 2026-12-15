@@ -1,0 +1,727 @@
+@model JobMarket.Models.Entities.Resume
+@{
+    ViewData["Title"] = "Thiết kế & Tùy biến CV Chuyên nghiệp - Job Market";
+    Layout = "_Layout";
+    int initialTemplateId = ViewBag.TemplateId != null ? (int)ViewBag.TemplateId : 1;
+    string initialColor = ViewBag.ThemeColor as string ?? "";
+    string initialIndustry = ViewBag.Industry as string ?? "";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@300;400;700&family=Montserrat:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700;800&family=Roboto:wght@300;400;500;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="~/css/cv-editor.css" asp-append-version="true" />
+}
+
+<div class="cv-editor-wrapper">
+    <div class="cv-top-nav">
+        <div class="cv-nav-left">
+            <a asp-controller="CV" asp-action="Templates" class="btn-back-tpl" title="Danh sách mẫu CV">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+            <div class="cv-title-box">
+                <i class="fas fa-pen"></i>
+                <span class="cv-status" id="cvTitleEditable" contenteditable="true" title="Nhấn để đổi tên CV">@(Model?.ResumeTitle ?? "CV Chuyên nghiệp - JobMarket")</span>
+            </div>
+            <span class="current-tpl-badge" id="currentTplBadge">Mẫu #@initialTemplateId</span>
+        </div>
+
+        <div class="cv-nav-center">
+            <button type="button" class="nav-tool" id="btnUndo" title="Hoàn tác (Ctrl+Z)"><i class="fas fa-undo"></i></button>
+            <button type="button" class="nav-tool" id="btnRedo" title="Làm lại (Ctrl+Y)"><i class="fas fa-redo"></i></button>
+            <span class="nav-divider"></span>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('bold')" title="In đậm (Ctrl+B)"><i class="fas fa-bold"></i></button>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('italic')" title="In nghiêng (Ctrl+I)"><i class="fas fa-italic"></i></button>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('underline')" title="Gạch chân (Ctrl+U)"><i class="fas fa-underline"></i></button>
+            <span class="nav-divider"></span>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('insertUnorderedList')" title="Danh sách chấm"><i class="fas fa-list-ul"></i></button>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('insertOrderedList')" title="Danh sách số"><i class="fas fa-list-ol"></i></button>
+            <span class="nav-divider"></span>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('justifyLeft')" title="Căn trái"><i class="fas fa-align-left"></i></button>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('justifyCenter')" title="Căn giữa"><i class="fas fa-align-center"></i></button>
+            <button type="button" class="nav-tool" onmousedown="event.preventDefault(); execFormat('justifyFull')" title="Căn đều"><i class="fas fa-align-justify"></i></button>
+        </div>
+
+        <div class="cv-nav-right">
+            <button type="button" class="btn btn-preview" id="btnTogglePreview"><i class="fas fa-eye"></i> Xem &amp; In PDF</button>
+            <button type="button" class="btn btn-save" id="btnSaveCv"><i class="fas fa-save"></i> Lưu CV</button>
+            <input type="file" id="cvUploadInput" style="display: none;" accept=".pdf,.doc,.docx" />
+            <button type="button" class="btn btn-upload-cv" onclick="document.getElementById('cvUploadInput').click()">
+                <i class="fas fa-upload"></i> Tải file CV
+            </button>
+        </div>
+    </div>
+
+    <div class="cv-editor-content">
+        <div class="cv-sidebar">
+            <div class="sidebar-item active" data-panel="designPanel">
+                <i class="fas fa-sliders-h"></i>
+                <span>Thiết kế &amp; Font</span>
+            </div>
+            <div class="sidebar-item" data-panel="templatesPanel">
+                <i class="fas fa-layer-group"></i>
+                <span>Đổi mẫu CV</span>
+            </div>
+            <div class="sidebar-item" data-panel="sectionsPanel">
+                <i class="fas fa-plus-square"></i>
+                <span>Thêm / Ẩn mục</span>
+            </div>
+            <div class="sidebar-item" data-panel="layoutPanel">
+                <i class="fas fa-columns"></i>
+                <span>Bố cục &amp; Thứ tự</span>
+            </div>
+            <div class="sidebar-item" data-panel="suggestionsPanel">
+                <i class="fas fa-lightbulb"></i>
+                <span>Gợi ý viết CV</span>
+            </div>
+            <div class="sidebar-item" data-panel="libraryPanel">
+                <i class="fas fa-book-open"></i>
+                <span>CV Mẫu ngành</span>
+            </div>
+        </div>
+
+        <div class="cv-panel-container" id="panelContainer">
+            <!-- 1. DESIGN & FONT PANEL -->
+            <div class="cv-panel" id="designPanel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-palette text-success"></i> Thiết kế &amp; Cá nhân hóa</h3>
+                    <span class="close-panel">&times;</span>
+                </div>
+                <div class="panel-body">
+                    <div class="control-group">
+                        <label>FONT CHỮ CHỦ ĐẠO</label>
+                        <select id="cvFontSelect" class="form-control">
+                            <option value="'Be Vietnam Pro', sans-serif" selected>Be Vietnam Pro (Hiện đại)</option>
+                            <option value="'Inter', sans-serif">Inter (Chuẩn ATS Quốc tế)</option>
+                            <option value="'Roboto', sans-serif">Roboto (Rõ ràng, Phổ biến)</option>
+                            <option value="'Montserrat', sans-serif">Montserrat (Sáng tạo, Trẻ trung)</option>
+                            <option value="'Source Sans 3', sans-serif">Source Sans 3 (Doanh nghiệp)</option>
+                            <option value="'Merriweather', serif">Merriweather (Cổ điển, Học thuật)</option>
+                            <option value="'Playfair Display', serif">Playfair Display (Sang trọng)</option>
+                        </select>
+                    </div>
+
+                    <div class="control-group">
+                        <label>CỠ CHỮ NỘI DUNG: <span id="fontSizeVal">14px</span></label>
+                        <div class="range-wrapper">
+                            <span>Nhỏ</span>
+                            <input type="range" id="cvFontSizeRange" min="12" max="16" step="0.5" value="14" />
+                            <span>Lớn</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>KHOẢNG CÁCH DÒNG: <span id="lineHeightVal">1.6</span></label>
+                        <div class="range-wrapper">
+                            <span>1.2</span>
+                            <input type="range" id="cvLineHeightRange" min="12" max="20" step="1" value="16" />
+                            <span>2.0</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>MÀU CHỦ ĐỀ (THEME COLOR)</label>
+                        <div class="color-presets" id="themeColorPresets">
+                            <span class="color-preset active" data-color="#00b14f" style="background: #00b14f"></span>
+                            <span class="color-preset" data-color="#1e293b" style="background: #1e293b"></span>
+                            <span class="color-preset" data-color="#1a4b6e" style="background: #1a4b6e"></span>
+                            <span class="color-preset" data-color="#0284c7" style="background: #0284c7"></span>
+                            <span class="color-preset" data-color="#4f46e5" style="background: #4f46e5"></span>
+                            <span class="color-preset" data-color="#7c3aed" style="background: #7c3aed"></span>
+                            <span class="color-preset" data-color="#be123c" style="background: #be123c"></span>
+                            <span class="color-preset" data-color="#dc2626" style="background: #dc2626"></span>
+                            <span class="color-preset" data-color="#ea580c" style="background: #ea580c"></span>
+                            <span class="color-preset" data-color="#0f766e" style="background: #0f766e"></span>
+                            <span class="color-preset" data-color="#854d0e" style="background: #854d0e"></span>
+                            <span class="color-preset" data-color="#334155" style="background: #334155"></span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px; margin-top:8px;">
+                            <input type="color" id="customColorPicker" value="#00b14f" style="width:42px; height:34px; border:1px solid #cbd5e1; border-radius:6px; cursor:pointer; padding:2px;" />
+                            <span style="font-size:12.5px; color:#475569;">Tự chọn mã màu RGB bất kỳ</span>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>KHUNG ẢNH ĐẠI DIỆN</label>
+                        <div class="btn-chip-group" id="avatarShapeGroup">
+                            <button type="button" class="btn-chip active" data-shape="rounded">Bo góc</button>
+                            <button type="button" class="btn-chip" data-shape="circle">Hình tròn</button>
+                            <button type="button" class="btn-chip" data-shape="square">Vuông</button>
+                            <button type="button" class="btn-chip" data-shape="hidden">Ẩn ảnh</button>
+                        </div>
+                        <div style="display:flex; gap:8px; margin-top:8px;">
+                            <button type="button" class="btn-chip" style="flex:1;" onclick="document.getElementById('avatarInput').click()">
+                                <i class="fas fa-upload"></i> Tải ảnh lên
+                            </button>
+                            <button type="button" class="btn-chip" style="flex:1;" onclick="pickAvatarWithCKFinder()">
+                                <i class="fas fa-folder-open"></i> Thư viện Media
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>KIỂU HIỂN THỊ KỸ NĂNG</label>
+                        <div class="btn-chip-group" id="skillStyleGroup">
+                            <button type="button" class="btn-chip active" data-skillstyle="list">Danh sách</button>
+                            <button type="button" class="btn-chip" data-skillstyle="tags">Thẻ Tag</button>
+                            <button type="button" class="btn-chip" data-skillstyle="bars">Thanh mức độ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. SWITCH TEMPLATES PANEL -->
+            <div class="cv-panel" id="templatesPanel" style="display: none;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-layer-group text-success"></i> Đổi mẫu CV (Giữ dữ liệu)</h3>
+                    <span class="close-panel">&times;</span>
+                </div>
+                <div class="panel-body">
+                    <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Click chọn mẫu bất kỳ để chuyển đổi kiến trúc CV ngay lập tức mà không mất nội dung đang viết:</p>
+                    <div class="tpl-switch-grid" id="tplSwitchGrid">
+                        <div class="tpl-switch-item" data-tpl="1">
+                            <div class="tpl-badge-num">1</div>
+                            <div>
+                                <strong>Tiêu chuẩn ATS</strong>
+                                <span>1 Cột cổ điển, rõ ràng</span>
+                            </div>
+                        </div>
+                        <div class="tpl-switch-item" data-tpl="2">
+                            <div class="tpl-badge-num">2</div>
+                            <div>
+                                <strong>Sáng tạo Sidebar Trái</strong>
+                                <span>2 Cột, cột trái nền màu</span>
+                            </div>
+                        </div>
+                        <div class="tpl-switch-item" data-tpl="3">
+                            <div class="tpl-badge-num">3</div>
+                            <div>
+                                <strong>Chuyên nghiệp Executive</strong>
+                                <span>Căn giữa sang trọng</span>
+                            </div>
+                        </div>
+                        <div class="tpl-switch-item" data-tpl="4">
+                            <div class="tpl-badge-num">4</div>
+                            <div>
+                                <strong>Hiện đại Tech Timeline</strong>
+                                <span>Header màu &amp; Timeline 2 cột</span>
+                            </div>
+                        </div>
+                        <div class="tpl-switch-item" data-tpl="5">
+                            <div class="tpl-badge-num">5</div>
+                            <div>
+                                <strong>Premium Luxury</strong>
+                                <span>Header tối viền vàng &amp; cột phải</span>
+                            </div>
+                        </div>
+                        <div class="tpl-switch-item" data-tpl="6">
+                            <div class="tpl-badge-num">6</div>
+                            <div>
+                                <strong>Premium Geometric</strong>
+                                <span>Viền dọc trái &amp; tiêu đề Pill</span>
+                            </div>
+                        </div>
+                        <div class="tpl-switch-item" data-tpl="7">
+                            <div class="tpl-badge-num">7</div>
+                            <div>
+                                <strong>Modern Minimalist</strong>
+                                <span>Tối giản Bắc Âu tinh tế</span>
+                            </div>
+                        </div>
+                        <div class="tpl-switch-item" data-tpl="8">
+                            <div class="tpl-badge-num">8</div>
+                            <div>
+                                <strong>Corporate Global</strong>
+                                <span>Đóng khung chuẩn FDI / Nhật</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. ADD / TOGGLE SECTIONS PANEL -->
+            <div class="cv-panel" id="sectionsPanel" style="display: none;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-plus-square text-success"></i> Quản lý các mục CV</h3>
+                    <span class="close-panel">&times;</span>
+                </div>
+                <div class="panel-body">
+                    <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Bật hoặc tắt các mục để phù hợp với hồ sơ ứng tuyển của bạn:</p>
+                    <div id="sectionTogglesList" class="section-toggles-list"></div>
+                    <hr style="margin: 14px 0; border-color: #e2e8f0;" />
+                    <button type="button" class="btn-add-custom-sec" onclick="addCustomSectionPrompt()">
+                        <i class="fas fa-plus-circle"></i> Tạo thêm mục tùy chỉnh mới
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. LAYOUT & REORDER PANEL -->
+            <div class="cv-panel" id="layoutPanel" style="display: none;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-columns text-success"></i> Bố cục &amp; Sắp xếp thứ tự</h3>
+                    <span class="close-panel">&times;</span>
+                </div>
+                <div class="panel-body">
+                    <div class="control-group">
+                        <label>CHẾ ĐỘ CHIA CỘT</label>
+                        <div class="btn-chip-group" id="layoutModeGroup">
+                            <button type="button" class="btn-chip active" data-layout="auto">Theo mẫu CV</button>
+                            <button type="button" class="btn-chip" data-layout="layout-1col">1 Cột ATS</button>
+                            <button type="button" class="btn-chip" data-layout="layout-sidebar-left">Sidebar Trái</button>
+                            <button type="button" class="btn-chip" data-layout="layout-sidebar-right">Sidebar Phải</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label>THỨ TỰ CÁC MỤC TRÊN CV</label>
+                        <div id="sectionOrderList" class="section-order-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. SUGGESTIONS PANEL -->
+            <div class="cv-panel" id="suggestionsPanel" style="display: none;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-lightbulb text-warning"></i> Gợi ý câu từ chuẩn</h3>
+                    <span class="close-panel">&times;</span>
+                </div>
+                <div class="panel-body">
+                    <div class="control-group" style="margin-bottom:12px;">
+                        <select id="suggestionTopicSelect" class="form-control" onchange="showSuggestionsFor(this.value)">
+                            <option value="objective">🎯 Mục tiêu nghề nghiệp</option>
+                            <option value="experience">💼 Kinh nghiệm làm việc (Định lượng KPI)</option>
+                            <option value="projects">🚀 Dự án nổi bật</option>
+                            <option value="skills">⚡ Kỹ năng chuyên môn &amp; Kỹ năng mềm</option>
+                            <option value="education">🎓 Học vấn &amp; Thành tích</option>
+                            <option value="activity">🤝 Hoạt động ngoại khóa</option>
+                            <option value="certificates">📜 Chứng chỉ &amp; Giải thưởng</option>
+                        </select>
+                    </div>
+                    <div id="suggestionsContent" class="suggestions-list-box"></div>
+                </div>
+            </div>
+
+            <!-- 6. INDUSTRY SAMPLE LIBRARY PANEL -->
+            <div class="cv-panel" id="libraryPanel" style="display: none;">
+                <div class="panel-header">
+                    <h3><i class="fas fa-book-open text-success"></i> Thư viện CV mẫu theo ngành</h3>
+                    <span class="close-panel">&times;</span>
+                </div>
+                <div class="panel-body">
+                    <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Áp dụng nhanh toàn bộ nội dung CV mẫu chuyên nghiệp theo đúng ngành nghề bạn ứng tuyển:</p>
+                    <div class="library-list">
+                        <div class="library-card" onclick="applyIndustryPreset('it')">
+                            <i class="fas fa-laptop-code"></i>
+                            <div>
+                                <strong>Công nghệ thông tin (IT / Phần mềm)</strong>
+                                <span>Fullstack Developer, Backend, AI Engineer</span>
+                            </div>
+                        </div>
+                        <div class="library-card" onclick="applyIndustryPreset('marketing')">
+                            <i class="fas fa-bullhorn"></i>
+                            <div>
+                                <strong>Marketing &amp; Truyền thông</strong>
+                                <span>Digital Marketing, Content, SEO/Ads</span>
+                            </div>
+                        </div>
+                        <div class="library-card" onclick="applyIndustryPreset('sales')">
+                            <i class="fas fa-chart-line"></i>
+                            <div>
+                                <strong>Kinh doanh &amp; Bán hàng (Sales / BD)</strong>
+                                <span>Business Development, Account Manager</span>
+                            </div>
+                        </div>
+                        <div class="library-card" onclick="applyIndustryPreset('finance')">
+                            <i class="fas fa-coins"></i>
+                            <div>
+                                <strong>Tài chính - Kế toán - Kiểm toán</strong>
+                                <span>Kế toán tổng hợp, Chuyên viên Tài chính</span>
+                            </div>
+                        </div>
+                        <div class="library-card" onclick="applyIndustryPreset('hr')">
+                            <i class="fas fa-users"></i>
+                            <div>
+                                <strong>Nhân sự &amp; Tuyển dụng (HR / TA)</strong>
+                                <span>Talent Acquisition, HR Generalist, C&amp;B</span>
+                            </div>
+                        </div>
+                        <div class="library-card" onclick="applyIndustryPreset('fresher')">
+                            <i class="fas fa-user-graduate"></i>
+                            <div>
+                                <strong>Sinh viên mới ra trường / Thực tập</strong>
+                                <span>Fresher / Intern đa ngành nghề</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace (A4 Paper) -->
+        <div class="cv-workspace" id="cvWorkspace">
+            <div class="cv-workspace-inner">
+                <div class="cv-tip-bar">
+                    <div>
+                        <i class="fas fa-magic"></i>
+                        <strong>Mẹo thiết kế:</strong> Click trực tiếp vào văn bản trên giấy A4 để gõ, dùng thanh công cụ bên trái để đổi giữa <strong>8 mẫu CV</strong>, chỉnh màu sắc, font chữ và bật/tắt 11+ mục!
+                    </div>
+                    <span class="close-tip">&times;</span>
+                </div>
+
+                <div class="cv-a4-page cv-tpl-@initialTemplateId" id="cvPaper" data-tpl="@initialTemplateId">
+                    @if (Model != null && !string.IsNullOrEmpty(Model.HtmlContent))
+                    {
+                        @Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.HtmlContent))
+                    }
+                    else
+                    {
+                        <!-- CV Header Section -->
+                        <div class="cv-paper-header" id="cvHeaderBlock">
+                            <div class="cv-avatar-box shape-rounded" id="cvAvatarBox" onclick="document.getElementById('avatarInput').click()" title="Click để tải ảnh đại diện">
+                                <input type="file" id="avatarInput" style="display: none;" accept="image/*" />
+                                <div class="avatar-placeholder" id="avatarPreview">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                            </div>
+                            <div class="cv-profile-main">
+                                <h1 contenteditable="true" class="cv-name" id="cvFieldName">VÕ TUẤN VIỆT</h1>
+                                <p contenteditable="true" class="cv-job-title" id="cvFieldRole">Fullstack Software Developer (.NET &amp; ReactJS)</p>
+
+                                <div class="cv-contact-grid">
+                                    <div class="contact-item">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <span contenteditable="true" id="cvFieldDob">14/09/2004</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-phone-alt"></i>
+                                        <span contenteditable="true" id="cvFieldPhone">0945 678 910</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-envelope"></i>
+                                        <span contenteditable="true" id="cvFieldEmail">viet.vt@student.tdmu.edu.vn</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-user-check"></i>
+                                        <span contenteditable="true" id="cvFieldGender">Nam</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        <span contenteditable="true" id="cvFieldAddress">TP. Thủ Dầu Một, Bình Dương</span>
+                                    </div>
+                                    <div class="contact-item">
+                                        <i class="fas fa-globe"></i>
+                                        <span contenteditable="true" id="cvFieldWebsite">github.com/votuanviet</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 1. MỤC TIÊU NGHỀ NGHIỆP -->
+                        <div class="cv-paper-section" data-section="objective" data-col="main" data-title="Mục tiêu nghề nghiệp">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">MỤC TIÊU NGHỀ NGHIỆP</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div contenteditable="true" class="section-content" id="cvFieldObjective">
+                                Kỹ sư Công nghệ thông tin với nền tảng vững chắc về phát triển ứng dụng Web trên nền tảng ASP.NET Core MVC, Entity Framework Core, SQL Server và tích hợp Trí tuệ nhân tạo (Python FastAPI). Mong muốn làm việc trong môi trường chuyên nghiệp để đóng góp xây dựng các sản phẩm phần mềm chất lượng cao và phát triển lên vị trí Senior Developer trong 2-3 năm tới.
+                            </div>
+                        </div>
+
+                        <!-- 2. KINH NGHIỆM LÀM VIỆC -->
+                        <div class="cv-paper-section" data-section="experience" data-col="main" data-title="Kinh nghiệm làm việc">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">KINH NGHIỆM LÀM VIỆC</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-add-entry" onclick="addItem('experience')"><i class="fas fa-plus-circle"></i> Thêm</button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div class="entries-container" id="cvFieldExperience">
+                                <div class="experience-item entry-wrapper">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>
+                                        <button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <div class="exp-date" contenteditable="true">01/2026 - Hiện tại</div>
+                                    <div class="exp-content">
+                                        <strong contenteditable="true">Hệ thống Tuyển dụng Thông minh JobMarket</strong> | <span contenteditable="true" class="exp-role-highlight">Fullstack &amp; AI Developer</span>
+                                        <div contenteditable="true" class="exp-desc">
+                                            <ul>
+                                                <li>Thiết kế và xây dựng hệ thống Web tuyển dụng theo kiến trúc 3 tầng (DAL, BLL, Web MVC) với ASP.NET Core và SQL Server.</li>
+                                                <li>Phát triển mô-đun AI CV Matching bằng Python FastAPI &amp; Scikit-learn giúp chấm điểm và xếp hạng hồ sơ ứng viên tự động.</li>
+                                                <li>Tích hợp cổng thanh toán VNPAY, trình thiết kế CV trực tuyến 8 giao diện và trang quản trị CMS toàn diện.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. DỰ ÁN NỔI BẬT -->
+                        <div class="cv-paper-section" data-section="projects" data-col="main" data-title="Dự án nổi bật">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">DỰ ÁN NỔI BẬT</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-add-entry" onclick="addItem('projects')"><i class="fas fa-plus-circle"></i> Thêm</button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div class="entries-container" id="cvFieldProjects">
+                                <div class="experience-item entry-wrapper">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>
+                                        <button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <div class="exp-date" contenteditable="true">2025 - 2026</div>
+                                    <div class="exp-content">
+                                        <strong contenteditable="true">JobMarket AI Platform &amp; ATS Kanban</strong> | <span contenteditable="true" class="exp-role-highlight">Team Leader (Quy mô: 3 thành viên)</span>
+                                        <div contenteditable="true" class="exp-desc">
+                                            <ul>
+                                                <li>Công nghệ sử dụng: C#, ASP.NET Core 9, Entity Framework Core, SQL Server, Python FastAPI, JobMarket Studio (RichText &amp; Media Manager), Bootstrap 5.</li>
+                                                <li>Kết quả: Đạt điểm A+ Đồ án Chuyên ngành, rút ngắn 60% thời gian sàng lọc CV cho nhà tuyển dụng.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. HỌC VẤN -->
+                        <div class="cv-paper-section" data-section="education" data-col="main" data-title="Học vấn">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">HỌC VẤN</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-add-entry" onclick="addItem('education')"><i class="fas fa-plus-circle"></i> Thêm</button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div class="entries-container" id="cvFieldEducation">
+                                <div class="experience-item entry-wrapper">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>
+                                        <button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <div class="exp-date" contenteditable="true">2022 - 2026</div>
+                                    <div class="exp-content">
+                                        <strong contenteditable="true">Trường Đại học Thủ Dầu Một (TDMU)</strong> | <span contenteditable="true" class="exp-role-highlight">Cử nhân Công nghệ Thông tin</span>
+                                        <div contenteditable="true" class="exp-desc">
+                                            Xếp loại học tập: Giỏi (GPA: 3.5/4.0) — Định hướng Kỹ thuật Phần mềm &amp; Hệ thống Thông tin.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5. KỸ NĂNG -->
+                        <div class="cv-paper-section" data-section="skills" data-col="side" data-title="Kỹ năng chuyên môn">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">KỸ NĂNG CHUYÊN MÔN</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-add-entry" onclick="addSkillItem()"><i class="fas fa-plus-circle"></i> Thêm kỹ năng</button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div class="skills-container skill-mode-list" id="cvFieldSkills">
+                                <div class="skill-chip-item entry-wrapper" data-level="90">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, 10)" title="Tăng % thành thạo">+%</button>
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, -10)" title="Giảm % thành thạo">-%</button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <span class="skill-name" contenteditable="true">C# / ASP.NET Core MVC &amp; Web API</span>
+                                    <div class="skill-level-bar"><div class="skill-level-fill" style="width:90%"></div></div>
+                                </div>
+                                <div class="skill-chip-item entry-wrapper" data-level="85">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, 10)" title="Tăng % thành thạo">+%</button>
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, -10)" title="Giảm % thành thạo">-%</button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <span class="skill-name" contenteditable="true">SQL Server &amp; Entity Framework Core</span>
+                                    <div class="skill-level-bar"><div class="skill-level-fill" style="width:85%"></div></div>
+                                </div>
+                                <div class="skill-chip-item entry-wrapper" data-level="85">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, 10)" title="Tăng % thành thạo">+%</button>
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, -10)" title="Giảm % thành thạo">-%</button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <span class="skill-name" contenteditable="true">JavaScript / ReactJS / HTML5 &amp; CSS3</span>
+                                    <div class="skill-level-bar"><div class="skill-level-fill" style="width:85%"></div></div>
+                                </div>
+                                <div class="skill-chip-item entry-wrapper" data-level="80">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, 10)" title="Tăng % thành thạo">+%</button>
+                                        <button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, -10)" title="Giảm % thành thạo">-%</button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <span class="skill-name" contenteditable="true">Python / FastAPI / Machine Learning</span>
+                                    <div class="skill-level-bar"><div class="skill-level-fill" style="width:80%"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 6. CHỨNG CHỈ & KHÓA HỌC -->
+                        <div class="cv-paper-section" data-section="certificates" data-col="side" data-title="Chứng chỉ & Khóa học">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">CHỨNG CHỈ &amp; KHÓA HỌC</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-add-entry" onclick="addItem('certificates')"><i class="fas fa-plus-circle"></i> Thêm</button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div class="entries-container" id="cvFieldCertificates">
+                                <div class="experience-item entry-wrapper">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>
+                                        <button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <div class="exp-date" contenteditable="true">2025</div>
+                                    <div class="exp-content">
+                                        <strong contenteditable="true">Chứng chỉ Tiếng Anh TOEIC 785</strong> | <span contenteditable="true">IIG Việt Nam</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 7. NGOẠI NGỮ (Mặc định hiển thị) -->
+                        <div class="cv-paper-section" data-section="languages" data-col="side" data-title="Ngoại ngữ">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">NGOẠI NGỮ</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div contenteditable="true" class="section-content">
+                                • <strong>Tiếng Anh:</strong> Đọc hiểu tài liệu chuyên ngành và giao tiếp công việc tốt.<br/>
+                                • <strong>Tiếng Nhật:</strong> Giao tiếp cơ bản (JLPT N4).
+                            </div>
+                        </div>
+
+                        <!-- 8. HOẠT ĐỘNG NGOẠI KHÓA -->
+                        <div class="cv-paper-section" data-section="activity" data-col="main" data-title="Hoạt động ngoại khóa">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">HOẠT ĐỘNG NGOẠI KHÓA</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-add-entry" onclick="addItem('activity')"><i class="fas fa-plus-circle"></i> Thêm</button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div class="entries-container">
+                                <div class="experience-item entry-wrapper">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>
+                                        <button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <div class="exp-date" contenteditable="true">2023 - 2025</div>
+                                    <div class="exp-content">
+                                        <strong contenteditable="true">Câu lạc bộ Công nghệ &amp; Khởi nghiệp</strong> | <span contenteditable="true">Ban Chuyên môn</span><br/>
+                                        <span contenteditable="true">Tổ chức các buổi hội thảo chia sẻ kỹ năng lập trình và hướng dẫn sinh viên khóa dưới thực hiện đồ án.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 9. GIẢI THƯỞNG (Ẩn mặc định, có thể bật trong Thêm mục) -->
+                        <div class="cv-paper-section section-hidden" data-section="awards" data-col="side" data-title="Giải thưởng & Thành tích">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">GIẢI THƯỞNG &amp; THÀNH TÍCH</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-add-entry" onclick="addItem('awards')"><i class="fas fa-plus-circle"></i> Thêm</button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div class="entries-container">
+                                <div class="experience-item entry-wrapper">
+                                    <div class="entry-toolbar">
+                                        <button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>
+                                        <button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>
+                                        <button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>
+                                    </div>
+                                    <div class="exp-date" contenteditable="true">2025</div>
+                                    <div class="exp-content">
+                                        <strong contenteditable="true">Học bổng Khuyến khích Học tập Loại Giỏi</strong> | <span contenteditable="true">2 Học kỳ liên tiếp</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 10. SỞ THÍCH (Ẩn mặc định) -->
+                        <div class="cv-paper-section section-hidden" data-section="interests" data-col="side" data-title="Sở thích cá nhân">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">SỞ THÍCH CÁ NHÂN</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div contenteditable="true" class="section-content">
+                                Đọc sách công nghệ, Tìm hiểu AI &amp; Open Source, Chạy bộ, Nhiếp ảnh.
+                            </div>
+                        </div>
+
+                        <!-- 11. NGƯỜI THAM CHIẾU (Ẩn mặc định) -->
+                        <div class="cv-paper-section section-hidden" data-section="references" data-col="main" data-title="Người tham chiếu">
+                            <div class="section-header">
+                                <h2 class="section-title" contenteditable="true">NGƯỜI THAM CHIẾU</h2>
+                                <div class="section-actions">
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionUp(this)" title="Đưa mục lên"><i class="fas fa-chevron-up"></i></button>
+                                    <button type="button" class="btn-sec-act" onclick="moveSectionDown(this)" title="Đưa mục xuống"><i class="fas fa-chevron-down"></i></button>
+                                    <button type="button" class="btn-sec-act danger" onclick="hideSection(this)" title="Ẩn mục này"><i class="fas fa-eye-slash"></i></button>
+                                </div>
+                            </div>
+                            <div contenteditable="true" class="section-content">
+                                <strong>Ông/Bà Nguyễn Văn B</strong> — Trưởng phòng Kỹ thuật, Công ty Cổ phần Công nghệ ABC<br/>
+                                Email: manager@abc.com.vn | Điện thoại: 0901 234 567
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="ckFinderAvatarHolder" />
+
+<div class="cv-zoom-controls">
+    <button type="button" id="zoomOut" title="Thu nhỏ"><i class="fas fa-search-minus"></i></button>
+    <span id="zoomLevel">100%</span>
+    <button type="button" id="zoomIn" title="Phóng to"><i class="fas fa-search-plus"></i></button>
+</div>
+
+@section Scripts {
+    
+    <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+    <script>
+        window.currentResumeId = @(Model?.ResumeID ?? 0);
+        window.initialTemplateId = @initialTemplateId;
+        window.initialThemeColor = '@Html.Raw(initialColor)';
+        window.initialIndustry = '@Html.Raw(initialIndustry)';
+    </script>
+    <script src="~/js/cv-editor.js" asp-append-version="true"></script>
+}

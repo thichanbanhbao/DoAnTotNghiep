@@ -1,0 +1,85 @@
+@model JobMarket.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Đăng nhập - Job Market";
+    Layout = null; // Full screen experience
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a asp-controller="Home" asp-action="Index" class="logo-auth">Job<span>Market</span></a>
+                <h2>Chào mừng trở lại!</h2>
+                <p>Đăng nhập để tiếp tục hành trình sự nghiệp của bạn</p>
+            </div>
+
+            <form asp-action="Login" method="post" class="auth-form">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                
+                <div class="form-group">
+                    <label asp-for="Username">Email hoặc Tên đăng nhập</label>
+                    <input asp-for="Username" class="form-control" placeholder="Nhập email của bạn" />
+                    <span asp-validation-for="Username" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password">Mật khẩu</label>
+                    <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="auth-options">
+                    <label class="remember-me">
+                        <input asp-for="RememberMe" type="checkbox" />
+                        Ghi nhớ đăng nhập
+                    </label>
+                    <a asp-action="ForgotPassword" class="forgot-password">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-auth">Đăng Nhập</button>
+
+                <div class="auth-footer">
+                    Chưa có tài khoản? <a asp-action="Register">Đăng ký ngay</a>
+                </div>
+
+                <div class="social-login">
+                    <p>Hoặc đăng nhập bằng</p>
+                    <div id="socialNotice" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:12.5px;"></div>
+                    <div class="social-btns">
+                        <button type="button" class="social-btn facebook" onclick="showSocialNotice('Facebook')">
+                            <i class="fab fa-facebook-f"></i> Facebook
+                        </button>
+                        <button type="button" class="social-btn google" onclick="showSocialNotice('Google')">
+                            <i class="fab fa-google"></i> Google
+                        </button>
+                    </div>
+                </div>
+                <script>
+                    function showSocialNotice(provider) {
+                        var el = document.getElementById('socialNotice');
+                        if (!el) return;
+                        el.textContent = 'Đăng nhập qua ' + provider + ' hiện chưa kích hoạt trong bản demo. Vui lòng đăng nhập bằng Email & Mật khẩu.';
+                        el.style.display = 'block';
+                    }
+                </script>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html>

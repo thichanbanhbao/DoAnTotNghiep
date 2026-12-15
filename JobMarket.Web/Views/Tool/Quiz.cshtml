@@ -1,0 +1,183 @@
+@{
+    ViewData["Title"] = "Trắc nghiệm nghề nghiệp";
+}
+
+<div class="container" style="padding: 50px 16px;">
+    <div style="max-width: 720px; margin: 0 auto; background: var(--bg-white, #fff); padding: 36px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.06); border:1px solid var(--border, #e2e8f0);">
+        <div id="quizIntro" style="text-align:center;">
+            <i class="fas fa-clipboard-check" style="font-size: 56px; color: var(--primary); margin-bottom: 18px;"></i>
+            <h1 style="margin-bottom: 12px; font-size:28px; color:var(--text-dark, #0f172a);">Trắc nghiệm nghề nghiệp</h1>
+            <p style="color: var(--text-muted, #64748b); margin-bottom: 28px;">Khám phá bản thân và tìm ra định hướng nghề nghiệp phù hợp nhất với tính cách và năng lực của bạn.</p>
+
+            <div style="display: grid; gap: 14px; text-align: left;">
+                <div class="quiz-choice-card" data-quiz="mbti" onclick="selectQuizType('mbti', this)" style="padding: 18px; border: 2px solid #00b14f; background:rgba(0,177,79,0.08); border-radius: 12px; cursor: pointer; transition: all 0.2s;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="font-size: 17px; margin: 0 0 4px; color:var(--text-dark, #0f172a);">Trắc nghiệm MBTI</h3>
+                        <span style="font-size:12px; font-weight:700; color:#00b14f;">4 câu hỏi nhanh</span>
+                    </div>
+                    <p style="font-size: 14px; color: var(--text-body, #475569); margin:0;">Xác định nhóm tính cách qua 16 loại hình MBTI và gợi ý ngành nghề IT / Kinh doanh / Sáng tạo.</p>
+                </div>
+                <div class="quiz-choice-card" data-quiz="holland" onclick="selectQuizType('holland', this)" style="padding: 18px; border: 2px solid var(--border, #e2e8f0); background:var(--surface-2, transparent); border-radius: 12px; cursor: pointer; transition: all 0.2s;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <h3 style="font-size: 17px; margin: 0 0 4px; color:var(--text-dark, #0f172a);">Trắc nghiệm Holland (RIASEC)</h3>
+                        <span style="font-size:12px; font-weight:700; color:var(--text-muted, #64748b);">4 câu hỏi nhanh</span>
+                    </div>
+                    <p style="font-size: 14px; color: var(--text-body, #475569); margin:0;">Tìm kiếm môi trường làm việc phù hợp nhất với sở thích và thế mạnh nghề nghiệp.</p>
+                </div>
+            </div>
+
+            <button type="button" id="btnStartQuiz" onclick="startQuiz()" class="btn btn-primary btn-lg" style="margin-top: 28px; width: 100%; border-radius:10px; font-weight:700;">Bắt đầu ngay</button>
+        </div>
+
+        <div id="quizRunner" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+                <span id="quizBadge" style="background:rgba(0,177,79,0.12); color:#059669; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700;">MBTI</span>
+                <span id="quizProgress" style="font-size:13px; color:var(--text-muted, #64748b); font-weight:600;">Câu 1 / 4</span>
+            </div>
+            <h2 id="quizQuestion" style="font-size:20px; color:var(--text-dark, #0f172a); margin-bottom:20px; line-height:1.45;"></h2>
+            <div id="quizOptions" style="display:grid; gap:12px;"></div>
+            <div style="margin-top:20px; display:flex; justify-content:space-between;">
+                <button type="button" onclick="resetQuiz()" class="btn btn-outline-secondary btn-sm">Quay lại</button>
+            </div>
+        </div>
+
+        <div id="quizResult" style="display:none; text-align:center;">
+            <div style="width:64px; height:64px; border-radius:50%; background:rgba(0,177,79,0.12); color:#00b14f; display:inline-flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:14px;">
+                <i class="fas fa-award"></i>
+            </div>
+            <div style="font-size:13px; font-weight:700; color:#00b14f; text-transform:uppercase; margin-bottom:6px;">Kết quả định hướng của bạn</div>
+            <h2 id="quizResultTitle" style="font-size:26px; color:var(--text-dark, #0f172a); margin-bottom:10px;"></h2>
+            <p id="quizResultDesc" style="color:var(--text-body, #475569); line-height:1.6; margin-bottom:24px;"></p>
+            <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                <a id="quizResultJobsLink" href="/Job" class="btn btn-primary" style="border-radius:10px; padding:10px 22px; font-weight:600;">Xem việc làm phù hợp</a>
+                <button type="button" onclick="resetQuiz()" class="btn btn-outline-secondary" style="border-radius:10px; padding:10px 22px;">Làm lại bài khác</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    var selectedQuiz = 'mbti';
+    var currentIdx = 0;
+    var answers = [];
+    var quizzes = {
+        mbti: [
+            { q: 'Khi giải quyết một vấn đề khó trong công việc, bạn thường:', opts: [
+                { t: 'Phân tích dữ liệu, cấu trúc hệ thống và tự tìm giải pháp logic', v: 'T' },
+                { t: 'Trao đổi với đồng đội, lắng nghe góc nhìn mọi người', v: 'F' }
+            ]},
+            { q: 'Bạn nạp lại năng lượng tốt nhất khi nào?', opts: [
+                { t: 'Làm việc độc lập, tập trung sâu vào chuyên môn', v: 'I' },
+                { t: 'Thảo luận nhóm, kết nối đối tác và thuyết trình', v: 'E' }
+            ]},
+            { q: 'Khi tiếp nhận dự án mới, bạn chú ý điều gì trước?', opts: [
+                { t: 'Ý tưởng tổng thể, xu hướng mới và khả năng mở rộng', v: 'N' },
+                { t: 'Yêu cầu cụ thể, quy trình rõ ràng và số liệu thực tế', v: 'S' }
+            ]},
+            { q: 'Phong cách làm việc của bạn thiên về:', opts: [
+                { t: 'Lập kế hoạch chi tiết, bám sát deadline từng mốc', v: 'J' },
+                { t: 'Linh hoạt thích nghi, sẵn sàng xoay chuyển theo tình huống', v: 'P' }
+            ]}
+        ],
+        holland: [
+            { q: 'Hoạt động nào khiến bạn hứng thú nhất?', opts: [
+                { t: 'Lập trình, phân tích hệ thống hoặc nghiên cứu công nghệ mới', v: 'I' },
+                { t: 'Thiết kế giao diện, viết nội dung sáng tạo', v: 'A' }
+            ]},
+            { q: 'Trong một nhóm dự án, bạn thường đảm nhận vai trò:', opts: [
+                { t: 'Điều phối, thuyết phục khách hàng và thúc đẩy mục tiêu kinh doanh', v: 'E' },
+                { t: 'Kiểm tra chất lượng, quản lý số liệu, quy trình chuẩn xác', v: 'C' }
+            ]},
+            { q: 'Môi trường làm việc lý tưởng với bạn là:', opts: [
+                { t: 'Năng động, giao tiếp nhiều, hỗ trợ khách hàng hoặc đào tạo', v: 'S' },
+                { t: 'Chuyên sâu kỹ thuật, tạo ra sản phẩm thực tế có thể đo lường', v: 'R' }
+            ]},
+            { q: 'Mục tiêu nghề nghiệp 2 năm tới của bạn là:', opts: [
+                { t: 'Trở thành chuyên gia kỹ thuật / sản phẩm (Tech, Data, QA)', v: 'I' },
+                { t: 'Phát triển lên vị trí quản lý, kinh doanh hoặc marketing', v: 'E' }
+            ]}
+        ]
+    };
+
+    function selectQuizType(type, el) {
+        selectedQuiz = type;
+        document.querySelectorAll('.quiz-choice-card').forEach(function (c) {
+            c.style.borderColor = '#e2e8f0';
+            c.style.background = '#ffffff';
+        });
+        el.style.borderColor = '#00b14f';
+        el.style.background = '#f0fdf4';
+    }
+
+    function startQuiz() {
+        currentIdx = 0;
+        answers = [];
+        document.getElementById('quizIntro').style.display = 'none';
+        document.getElementById('quizResult').style.display = 'none';
+        document.getElementById('quizRunner').style.display = 'block';
+        document.getElementById('quizBadge').textContent = selectedQuiz === 'mbti' ? 'TRẮC NGHIỆM MBTI' : 'TRẮC NGHIỆM HOLLAND';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        var qs = quizzes[selectedQuiz];
+        var item = qs[currentIdx];
+        document.getElementById('quizProgress').textContent = 'Câu ' + (currentIdx + 1) + ' / ' + qs.length;
+        document.getElementById('quizQuestion').textContent = item.q;
+        var box = document.getElementById('quizOptions');
+        box.innerHTML = '';
+        item.opts.forEach(function (opt) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = opt.t;
+            btn.style.cssText = 'text-align:left; padding:14px 18px; border:1px solid var(--border, #cbd5e1); border-radius:10px; background:var(--surface-2, #fff); color:var(--text-dark, #0f172a); font-size:15px; cursor:pointer; transition:0.15s;';
+            btn.onmouseover = function () { btn.style.borderColor = '#00b14f'; btn.style.background = 'var(--ds-primary-50, #f0fdf4)'; };
+            btn.onmouseout = function () { btn.style.borderColor = 'var(--border, #cbd5e1)'; btn.style.background = 'var(--surface-2, #fff)'; };
+            btn.onclick = function () {
+                answers.push(opt.v);
+                currentIdx++;
+                if (currentIdx < qs.length) renderQuestion();
+                else showResult();
+            };
+            box.appendChild(btn);
+        });
+    }
+
+    function showResult() {
+        document.getElementById('quizRunner').style.display = 'none';
+        document.getElementById('quizResult').style.display = 'block';
+        if (selectedQuiz === 'mbti') {
+            var code = (answers[1] || 'I') + (answers[2] || 'N') + (answers[0] || 'T') + (answers[3] || 'J');
+            document.getElementById('quizResultTitle').textContent = 'Nhóm tính cách ' + code;
+            var isTech = code.indexOf('T') !== -1;
+            document.getElementById('quizResultDesc').textContent = isTech
+                ? 'Bạn có tư duy hệ thống, logic sắc bén và khả năng giải quyết vấn đề phức tạp. Rất phù hợp với các vị trí Phát triển phần mềm, DevOps, Data hoặc Quản lý sản phẩm.'
+                : 'Bạn có khả năng giao tiếp, đồng cảm và gắn kết đội nhóm tốt. Rất phù hợp với các vị trí Nhân sự (HR), Marketing, Chăm sóc khách hàng hoặc Tư vấn giải pháp.';
+            document.getElementById('quizResultJobsLink').href = isTech ? '/Job?categoryId=1' : '/Job';
+        } else {
+            var counts = {};
+            answers.forEach(function (a) { counts[a] = (counts[a] || 0) + 1; });
+            var top = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; })[0] || 'I';
+            var map = {
+                I: { t: 'Nhóm Nghiên cứu & Công nghệ (Investigative)', d: 'Phù hợp với Kỹ sư phần mềm, AI/Data, QA Automation, An toàn thông tin.', h: '/Job?categoryId=1' },
+                A: { t: 'Nhóm Nghệ thuật & Sáng tạo (Artistic)', d: 'Phù hợp với Thiết kế UI/UX, Thiết kế đồ họa, Content Marketing.', h: '/Job?keyword=Marketing' },
+                E: { t: 'Nhóm Quản lý & Kinh doanh (Enterprising)', d: 'Phù hợp với Product Manager, Phát triển kinh doanh, Trưởng nhóm dự án.', h: '/Job?keyword=Kinh+doanh' },
+                S: { t: 'Nhóm Xã hội & Kết nối (Social)', d: 'Phù hợp với Tuyển dụng nhân sự (HR), CSKH, Đào tạo.', h: '/Job' },
+                C: { t: 'Nhóm Nghiệp vụ & Phân tích (Conventional)', d: 'Phù hợp với Kế toán, Kiểm toán, Kiểm soát chất lượng, Vận hành.', h: '/Job?keyword=Kế+toán' },
+                R: { t: 'Nhóm Kỹ thuật & Thực thi (Realistic)', d: 'Phù hợp với DevOps, Hạ tầng mạng, Kỹ sư hệ thống.', h: '/Job?categoryId=1' }
+            };
+            var info = map[top] || map.I;
+            document.getElementById('quizResultTitle').textContent = info.t;
+            document.getElementById('quizResultDesc').textContent = info.d;
+            document.getElementById('quizResultJobsLink').href = info.h;
+        }
+    }
+
+    function resetQuiz() {
+        document.getElementById('quizRunner').style.display = 'none';
+        document.getElementById('quizResult').style.display = 'none';
+        document.getElementById('quizIntro').style.display = 'block';
+    }
+</script>
+}
