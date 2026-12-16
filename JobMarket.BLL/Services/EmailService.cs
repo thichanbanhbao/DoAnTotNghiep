@@ -261,5 +261,113 @@ namespace JobMarket.BLL.Services
 
             return await SendEmailAsync(toEmail, fullSubject, body);
         }
+
+        private static string BuildBrandedHtml(string headerTitle, string headerBg, string contentHtml)
+        {
+            return $@"
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='utf-8'>
+    <style>
+        body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background:#f4f6f8; margin:0; padding:30px; }}
+        .email-container {{ max-width:600px; margin:0 auto; background:#ffffff; border-radius:10px; overflow:hidden; box-shadow:0 4px 15px rgba(0,0,0,0.05); }}
+        .header {{ background:{headerBg}; padding:25px; text-align:center; color:#fff; }}
+        .header h1 {{ margin:0; font-size:21px; font-weight:700; }}
+        .content {{ padding:30px; color:#333; line-height:1.6; font-size:15px; }}
+        .info-table {{ width:100%; border-collapse:collapse; margin:18px 0; background:#f8fafc; border-radius:8px; overflow:hidden; }}
+        .info-table td {{ padding:10px 14px; border-bottom:1px solid #e2e8f0; font-size:14px; }}
+        .info-table tr:last-child td {{ border-bottom:none; }}
+        .info-label {{ color:#64748b; width:42%; }}
+        .info-val {{ color:#0f172a; font-weight:600; text-align:right; }}
+        .footer {{ background:#f8f9fa; padding:20px; text-align:center; font-size:13px; color:#888; border-top:1px solid #eee; }}
+    </style>
+</head>
+<body>
+    <div class='email-container'>
+        <div class='header'>
+            <h1>{headerTitle}</h1>
+        </div>
+        <div class='content'>
+            {contentHtml}
+        </div>
+        <div class='footer'>
+            © 2026 JobMarket System. Kết nối ứng viên &amp; nhà tuyển dụng hàng đầu.
+        </div>
+    </div>
+</body>
+</html>";
+        }
+
+        /// <summary>
+        /// Gửi email chào mừng khi đăng ký tài khoản thành công
+        /// </summary>
+        public async Task<bool> SendWelcomeEmailAsync(string toEmail, string fullName, string role)
+        {
+            bool isEmployer = string.Equals(role, "Employer", StringComparison.OrdinalIgnoreCase);
+            string roleText = isEmployer ? "Nhà tuyển dụng" : "Ứng viên";
+            string safeName = WebUtility.HtmlEncode(fullName);
+            string safeEmail = WebUtility.HtmlEncode(toEmail);
+
+            string nextSteps = isEmployer
+                ? "<li>Hoàn thiện thông tin doanh nghiệp và gửi hồ sơ xác thực KYC.</li><li>Đăng tin tuyển dụng để tiếp cận hàng nghìn ứng viên tiềm năng.</li><li>Sử dụng bảng Kanban ATS &amp; AI lọc CV để quản lý hồ sơ hiệu quả.</li>"
+                : "<li>Hoàn thiện hồ sơ cá nhân (Portfolio) để gây ấn tượng với nhà tuyển dụng.</li><li>Tạo CV chuyên nghiệp từ bộ mẫu chuẩn ATS của JobMarket.</li><li>Khám phá và ứng tuyển ngay vào các việc làm phù hợp.</li>";
+
+            string content = $@"
+                <p>Xin chào <strong>{safeName}</strong>,</p>
+                <p>Chúc mừng bạn đã đăng ký thành công tài khoản <strong>{roleText}</strong> trên hệ thống <strong>JobMarket</strong>!</p>
+                <table class='info-table'>
+                    <tr><td class='info-label'>Email đăng nhập</td><td class='info-val'>{safeEmail}</td></tr>
+                    <tr><td class='info-label'>Vai trò tài khoản</td><td class='info-val'>{roleText}</td></tr>
+                    <tr><td class='info-label'>Thời gian đăng ký</td><td class='info-val'>{DateTime.Now:dd/MM/yyyy HH:mm}</td></tr>
+                </table>
+                <p><strong>Gợi ý bắt đầu nhanh:</strong></p>
+                <ul style='padding-left:20px; margin:8px 0 18px;'>{nextSteps}</ul>
+                <p style='font-size:13px; color:#64748b;'>Nếu bạn cần hỗ trợ, hãy phản hồi lại email này hoặc truy cập mục Thông báo trong tài khoản JobMarket.</p>";
+
+            string subject = "[JobMarket] Chào mừng bạn đăng ký tài khoản thành công!";
+            string body = BuildBrandedHtml("Chào mừng đến với JobMarket", "#00b14f", content);
+            return await SendEmailAsync(toEmail, subject, body);
+        }
+
+        /// <summary>
+        /// Gửi email xác nhận thanh toán &amp; kích hoạt gói JobMarket Pro thành công
+        /// </summary>
+        public async Task<bool> SendPremiumReceiptEmailAsync(
+            string toEmail,
+            string fullName,
+            string planName,
+            decimal amount,
+            int durationDays,
+            DateTime? expirationDate,
+            string? transactionNo,
+            string? bankCode)
+        {
+            string safeName = WebUtility.HtmlEncode(fullName);
+            string safePlan = WebUtility.HtmlEncode(planName);
+            string safeTxn = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(transactionNo) ? "N/A" : transactionNo);
+            string safeBank = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(bankCode) ? "VNPay" : bankCode);
+            string expText = expirationDate?.ToString("dd/MM/yyyy HH:mm") ?? $"{durationDays} ngày kể từ hôm nay";
+
+            string content = $@"
+                <div style='text-align:center; margin-bottom:18px;'>
+                    <span style='background:#fef3c7; color:#b45309; padding:6px 14px; border-radius:20px; font-weight:700;'>👑 KÍCH HOẠT JOBMARKET PRO THÀNH CÔNG</span>
+                </div>
+                <p>Xin chào <strong>{safeName}</strong>,</p>
+                <p>Hệ thống đã ghi nhận thanh toán thành công qua cổng <strong>VNPay</strong> và kích hoạt quyền lợi <strong>JobMarket Pro</strong> cho tài khoản của bạn.</p>
+                <table class='info-table'>
+                    <tr><td class='info-label'>Gói dịch vụ</td><td class='info-val'>{safePlan}</td></tr>
+                    <tr><td class='info-label'>Số tiền thanh toán</td><td class='info-val' style='color:#00b14f;'>{amount:N0} VNĐ</td></tr>
+                    <tr><td class='info-label'>Thời hạn gói</td><td class='info-val'>{durationDays} ngày</td></tr>
+                    <tr><td class='info-label'>Hiệu lực đến</td><td class='info-val'>{expText}</td></tr>
+                    <tr><td class='info-label'>Mã giao dịch VNPay</td><td class='info-val'>{safeTxn}</td></tr>
+                    <tr><td class='info-label'>Ngân hàng / Kênh</td><td class='info-val'>{safeBank}</td></tr>
+                </table>
+                <p>Tất cả đặc quyền của gói <strong>{safePlan}</strong> đã được mở khóa ngay lập tức. Chúc bạn sử dụng hiệu quả trên JobMarket!</p>";
+
+            string subject = $"[JobMarket Pro] Xác nhận kích hoạt thành công gói {planName}";
+            string body = BuildBrandedHtml("JobMarket Pro - Biên lai thanh toán", "#0f766e", content);
+            return await SendEmailAsync(toEmail, subject, body);
+        }
     }
 }

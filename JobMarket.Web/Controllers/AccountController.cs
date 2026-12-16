@@ -11,11 +11,28 @@ namespace JobMarket.Web.Controllers
     {
         private readonly UserService _userService;
         private readonly EmailService _emailService;
+        private readonly NotificationService _notificationService;
 
-        public AccountController(UserService userService, EmailService emailService)
+        public AccountController(UserService userService, EmailService emailService, NotificationService notificationService)
         {
             _userService = userService;
             _emailService = emailService;
+            _notificationService = notificationService;
+        }
+
+        private async Task NotifyNewRegistrationAsync(JobMarket.Models.Entities.User user, string roleLabel, string linkUrl)
+        {
+            try
+            {
+                await _notificationService.CreateNotificationAsync(
+                    user.UserID,
+                    "🎉 Chào mừng gia nhập JobMarket!",
+                    $"Tài khoản {roleLabel} ({user.Email}) đã được đăng ký thành công. Chúc bạn có trải nghiệm tuyệt vời trên JobMarket!",
+                    linkUrl);
+            }
+            catch { }
+
+            await _emailService.SendWelcomeEmailAsync(user.Email, user.FullName, user.Role);
         }
 
         [HttpGet]
@@ -141,6 +158,8 @@ namespace JobMarket.Web.Controllers
                     CookieAuthenticationDefaults.AuthenticationScheme,
                     new ClaimsPrincipal(claimsIdentity));
 
+                await NotifyNewRegistrationAsync(user, "Ứng viên", "/Profile");
+
                 return RedirectToAction("Index", "Home");
             }
             return View(model);
@@ -187,6 +206,8 @@ namespace JobMarket.Web.Controllers
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
                     new ClaimsPrincipal(claimsIdentity));
+
+                await NotifyNewRegistrationAsync(user, "Nhà tuyển dụng", "/Employer/Company");
 
                 return RedirectToAction("Index", "Employer");
             }

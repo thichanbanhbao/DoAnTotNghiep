@@ -15,12 +15,21 @@ namespace JobMarket.Web.Controllers
         private readonly UserService _userService;
         private readonly JobMarketDbContext _context;
         private readonly IConfiguration _configuration;
+        private readonly EmailService _emailService;
+        private readonly NotificationService _notificationService;
 
-        public PaymentController(UserService userService, JobMarketDbContext context, IConfiguration configuration)
+        public PaymentController(
+            UserService userService,
+            JobMarketDbContext context,
+            IConfiguration configuration,
+            EmailService emailService,
+            NotificationService notificationService)
         {
             _userService = userService;
             _context = context;
             _configuration = configuration;
+            _emailService = emailService;
+            _notificationService = notificationService;
         }
 
         private int GetCurrentUserId()
@@ -203,6 +212,34 @@ namespace JobMarket.Web.Controllers
                     };
                     _context.Transactions.Add(transaction);
                     await _context.SaveChangesAsync();
+
+                    // 3. Báo về tài khoản (In-app Notification) & gửi email biên lai
+                    decimal paidAmount = amount > 0 ? amount : plan.Price;
+                    var updatedUser = await _userService.GetByIdAsync(userId);
+                    string expText = updatedUser?.PremiumExpirationDate?.ToString("dd/MM/yyyy") ?? $"{plan.DurationDays} ngày tới";
+
+                    try
+                    {
+                        await _notificationService.CreateNotificationAsync(
+                            userId,
+                            $"👑 Kích hoạt thành công gói {plan.Name}",
+                            $"Thanh toán {paidAmount:N0} VNĐ qua VNPay thành công (Mã GD: {vnp_TransactionNo}). Gói JobMarket Pro có hiệu lực đến {expText}.",
+                            "/Premium");
+                    }
+                    catch { }
+
+                    if (updatedUser != null && !string.IsNullOrWhiteSpace(updatedUser.Email))
+                    {
+                        await _emailService.SendPremiumReceiptEmailAsync(
+                            updatedUser.Email,
+                            updatedUser.FullName,
+                            plan.Name,
+                            paidAmount,
+                            plan.DurationDays,
+                            updatedUser.PremiumExpirationDate,
+                            vnp_TransactionNo,
+                            vnp_BankCode);
+                    }
                 }
 
                 ViewBag.IsSuccess = true;
