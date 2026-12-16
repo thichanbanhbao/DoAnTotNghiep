@@ -25,10 +25,11 @@ namespace JobMarket.Web.Controllers
         public async Task<IActionResult> Index()
         {
             await PrepareRevenueData();
-            // Lấy 8 giao dịch mới nhất để hiển thị tổng quan ở Dashboard doanh thu
+            // Lấy 8 giao dịch thành công mới nhất để hiển thị tổng quan ở Dashboard doanh thu
             var recentTransactions = await _context.Transactions
                 .Include(t => t.User)
                 .Include(t => t.Plan)
+                .Where(t => t.Status == "Completed")
                 .OrderByDescending(t => t.CreatedAt)
                 .Take(8)
                 .ToListAsync();

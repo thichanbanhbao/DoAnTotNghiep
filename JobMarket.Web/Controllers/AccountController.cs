@@ -134,7 +134,7 @@ namespace JobMarket.Web.Controllers
             {
                 // Đăng ký vào DB
                 var (success, message, user) = await _userService.RegisterAsync(
-                    model.FullName, model.Email, model.Password);
+                    model.FullName, model.Email, model.Password, "Candidate", model.Username);
 
                 if (!success)
                 {
@@ -188,7 +188,7 @@ namespace JobMarket.Web.Controllers
             {
                 // Gọi UserService để tạo tài khoản, bắt buộc role = "Employer"
                 var (success, message, user) = await _userService.RegisterAsync(
-                    model.FullName, model.Email, model.Password, "Employer");
+                    model.FullName, model.Email, model.Password, "Employer", model.Username);
 
                 if (!success)
                 {

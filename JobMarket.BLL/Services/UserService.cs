@@ -19,16 +19,21 @@ namespace JobMarket.BLL.Services
         }
 
         // Đăng ký tài khoản mới
-        public async Task<(bool Success, string Message, User? User)> RegisterAsync(string fullName, string email, string password, string role = "Candidate")
+        public async Task<(bool Success, string Message, User? User)> RegisterAsync(string fullName, string email, string password, string role = "Candidate", string? username = null)
         {
             // Kiểm tra email đã tồn tại
             if (await _userRepo.EmailExistsAsync(email))
                 return (false, "Email đã được sử dụng", null);
 
+            string? cleanUsername = string.IsNullOrWhiteSpace(username) ? null : username.Trim();
+            if (cleanUsername != null && await _userRepo.UsernameExistsAsync(cleanUsername))
+                return (false, "Tên đăng nhập đã được sử dụng", null);
+
             var user = new User
             {
                 FullName = fullName,
                 Email = email,
+                Username = cleanUsername,
                 PasswordHash = BCryptHelper.HashPassword(password),
                 Role = role
             };
@@ -37,12 +42,12 @@ namespace JobMarket.BLL.Services
             return (true, "Đăng ký thành công", user);
         }
 
-        // Đăng nhập
-        public async Task<(bool Success, string Message, User? User)> LoginAsync(string email, string password)
+        // Đăng nhập (hỗ trợ cả Email và Tên đăng nhập)
+        public async Task<(bool Success, string Message, User? User)> LoginAsync(string identifier, string password)
         {
-            var user = await _userRepo.GetByEmailAsync(email);
+            var user = await _userRepo.GetByUsernameOrEmailAsync(identifier);
             if (user == null)
-                return (false, "Email không tồn tại", null);
+                return (false, "Tên đăng nhập hoặc Email không tồn tại", null);
 
             if (!BCryptHelper.VerifyPassword(password, user.PasswordHash))
                 return (false, "Mật khẩu không đúng", null);

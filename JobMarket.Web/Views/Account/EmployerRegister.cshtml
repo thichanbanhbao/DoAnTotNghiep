@@ -65,6 +65,15 @@
             </div>
 
             <div class="er-form-group">
+                <label class="er-label" asp-for="Username">Tên đăng nhập (tùy chọn)</label>
+                <div class="er-input-with-icon">
+                    <i class="fas fa-user-tag input-icon"></i>
+                    <input asp-for="Username" class="er-form-control" placeholder="Tên đăng nhập (dùng để đăng nhập nhanh)" />
+                </div>
+                <span asp-validation-for="Username" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
+            </div>
+
+            <div class="er-form-group">
                 <label class="er-label" asp-for="Password">Mật khẩu <span class="req">*</span></label>
                 <div class="er-input-with-icon">
                     <i class="fas fa-lock input-icon" style="color:#d9534f;"></i>
@@ -190,6 +199,7 @@
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script src="~/js/password-toggle.js" asp-append-version="true"></script>
 <script>
     (function () {
         const wardsByCity = {
