@@ -362,9 +362,10 @@ namespace JobMarket.Web.Controllers
 
         private async Task RefreshSignInAsync(User user)
         {
+            var displayName = !string.IsNullOrWhiteSpace(user.Username) ? user.Username : user.FullName;
             var claims = new List<Claim>
             {
-                new(ClaimTypes.Name, user.Email),
+                new(ClaimTypes.Name, displayName),
                 new(ClaimTypes.Email, user.Email),
                 new(ClaimTypes.Role, user.Role),
                 new("FullName", user.FullName),
