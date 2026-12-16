@@ -1235,6 +1235,133 @@
     color: #fff;
 }
 
+/* --- Dark Mode Support & A4 Paper Isolation --- */
+html.dark .cv-editor-wrapper {
+    background: #0b1120;
+}
+
+html.dark .cv-top-nav {
+    background: var(--bg-white);
+    border-bottom-color: var(--border);
+}
+
+html.dark .btn-back-tpl,
+html.dark .cv-title-box,
+html.dark .nav-tool,
+html.dark .btn-preview {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text-dark);
+}
+
+html.dark .btn-back-tpl:hover,
+html.dark .nav-tool:hover,
+html.dark .btn-preview:hover {
+    background: var(--border);
+    color: var(--text-dark);
+}
+
+html.dark .cv-status {
+    color: var(--text-dark);
+}
+
+html.dark .nav-divider {
+    background: var(--border);
+}
+
+html.dark .cv-panel {
+    background: var(--bg-white);
+    border-color: var(--border);
+    color: var(--text-body);
+}
+
+html.dark .panel-header {
+    background: var(--surface-2);
+    border-bottom-color: var(--border);
+}
+
+html.dark .panel-header h3,
+html.dark .close-panel {
+    color: var(--text-dark);
+}
+
+html.dark .control-group label {
+    color: var(--text-muted) !important;
+}
+
+html.dark .range-wrapper {
+    color: var(--text-muted);
+}
+
+html.dark .btn-chip,
+html.dark .tpl-switch-item,
+html.dark .sec-toggle-row,
+html.dark .sec-order-row,
+html.dark .suggestions-list-box li,
+html.dark .library-card {
+    background: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text-body);
+}
+
+html.dark .btn-chip:hover,
+html.dark .tpl-switch-item:hover,
+html.dark .suggestions-list-box li:hover,
+html.dark .library-card:hover {
+    border-color: #00b14f;
+    background: rgba(0, 177, 79, 0.12);
+    color: var(--text-dark);
+}
+
+html.dark .btn-chip.active,
+html.dark .tpl-switch-item.active {
+    background: rgba(0, 177, 79, 0.2);
+    border-color: #00b14f;
+    color: #4ade80;
+}
+
+html.dark .tpl-switch-item strong,
+html.dark .library-card strong {
+    color: var(--text-dark);
+}
+
+html.dark .tpl-switch-item span,
+html.dark .library-card span {
+    color: var(--text-muted);
+}
+
+html.dark .cv-tip-bar {
+    background: var(--bg-white);
+    color: var(--text-body);
+    border: 1px solid var(--border);
+    border-left: 4px solid #00b14f;
+}
+
+/* Keep A4 CV paper in print/light mode regardless of UI theme */
+html.dark .cv-a4-page {
+    color: #1e293b;
+}
+
+html.dark .cv-a4-page h1,
+html.dark .cv-a4-page h2,
+html.dark .cv-a4-page h3,
+html.dark .cv-a4-page h4 {
+    color: #1e293b;
+}
+
+html.dark .cv-a4-page .cv-name,
+html.dark .cv-a4-page .section-title {
+    color: var(--cv-theme);
+}
+
+html.dark .cv-a4-page .cv-job-title {
+    color: #475569;
+}
+
+html.dark .cv-a4-page.cv-tpl-5 .section-title {
+    color: #0f172a;
+}
+
 /* --- Print Styles --- */
 @media print {
     body, html {
