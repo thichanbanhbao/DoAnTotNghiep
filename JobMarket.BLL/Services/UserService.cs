@@ -65,6 +65,24 @@ namespace JobMarket.BLL.Services
             return await _userRepo.GetByIdAsync(id);
         }
 
+        // Tìm hoặc tạo tài khoản ứng viên từ đăng nhập OAuth (Google / Facebook)
+        public async Task<(User User, bool IsNewUser)> GetOrCreateExternalUserAsync(string email, string fullName)
+        {
+            var existing = await _userRepo.GetByEmailAsync(email);
+            if (existing != null)
+                return (existing, false);
+
+            var user = new User
+            {
+                FullName = string.IsNullOrWhiteSpace(fullName) ? email.Split('@')[0] : fullName.Trim(),
+                Email = email.Trim(),
+                PasswordHash = BCryptHelper.HashPassword(Guid.NewGuid().ToString("N")),
+                Role = "Candidate"
+            };
+            await _userRepo.AddAsync(user);
+            return (user, true);
+        }
+
         // Nâng cấp tài khoản Premium
         public async Task<bool> UpgradeToPremiumAsync(int userId, int durationDays = 30)
         {

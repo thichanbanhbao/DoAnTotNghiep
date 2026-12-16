@@ -12,12 +12,18 @@ namespace JobMarket.Web.Controllers
         private readonly UserService _userService;
         private readonly EmailService _emailService;
         private readonly NotificationService _notificationService;
+        private readonly IAuthenticationSchemeProvider _schemeProvider;
 
-        public AccountController(UserService userService, EmailService emailService, NotificationService notificationService)
+        public AccountController(
+            UserService userService,
+            EmailService emailService,
+            NotificationService notificationService,
+            IAuthenticationSchemeProvider schemeProvider)
         {
             _userService = userService;
             _emailService = emailService;
             _notificationService = notificationService;
+            _schemeProvider = schemeProvider;
         }
 
         private async Task NotifyNewRegistrationAsync(JobMarket.Models.Entities.User user, string roleLabel, string linkUrl)
@@ -33,6 +39,91 @@ namespace JobMarket.Web.Controllers
             catch { }
 
             await _emailService.SendWelcomeEmailAsync(user.Email, user.FullName, user.Role);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
+        {
+            var scheme = await _schemeProvider.GetSchemeAsync(provider);
+            if (scheme == null)
+            {
+                TempData["ErrorMessage"] = $"Đăng nhập qua {provider} chưa được cấu hình.";
+                return RedirectToAction("Login");
+            }
+
+            var redirectUrl = Url.Action(nameof(ExternalLoginCallback), "Account", new { returnUrl });
+            var properties = new AuthenticationProperties { RedirectUri = redirectUrl };
+            return Challenge(properties, provider);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ExternalLoginCallback(string? returnUrl = null, string? remoteError = null)
+        {
+            if (!string.IsNullOrEmpty(remoteError))
+            {
+                TempData["ErrorMessage"] = "Đăng nhập mạng xã hội thất bại hoặc đã bị hủy.";
+                return RedirectToAction("Login");
+            }
+
+            var authResult = await HttpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (!authResult.Succeeded || authResult.Principal == null)
+            {
+                TempData["ErrorMessage"] = "Không thể xác thực thông tin từ nhà cung cấp.";
+                return RedirectToAction("Login");
+            }
+
+            var email = authResult.Principal.FindFirstValue(ClaimTypes.Email);
+            var fullName = authResult.Principal.FindFirstValue(ClaimTypes.Name) ?? "";
+
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                TempData["ErrorMessage"] = "Tài khoản mạng xã hội không cung cấp địa chỉ Email.";
+                return RedirectToAction("Login");
+            }
+
+            var (user, isNewUser) = await _userService.GetOrCreateExternalUserAsync(email, fullName);
+
+            if (user.IsLocked)
+            {
+                TempData["ErrorMessage"] = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.";
+                return RedirectToAction("Login");
+            }
+
+            if (JobMarket.Web.Services.AdminRbac.IsAdminPortalRole(user.Role))
+            {
+                TempData["ErrorMessage"] = "Tài khoản nội bộ không được phép đăng nhập tại cổng công khai.";
+                return RedirectToAction("Login");
+            }
+
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, user.Email),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim("FullName", user.FullName),
+                new Claim("UserID", user.UserID.ToString())
+            };
+
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(
+                CookieAuthenticationDefaults.AuthenticationScheme,
+                new ClaimsPrincipal(claimsIdentity),
+                new AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7) });
+
+            if (isNewUser)
+            {
+                await NotifyNewRegistrationAsync(user, "Ứng viên", "/Profile");
+            }
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return Redirect(returnUrl);
+
+            if (user.Role == "Employer")
+                return RedirectToAction("Index", "Employer");
+
+            return RedirectToAction("Index", "Home");
         }
 
         [HttpGet]
