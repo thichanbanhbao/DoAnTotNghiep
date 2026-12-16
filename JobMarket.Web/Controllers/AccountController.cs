@@ -75,7 +75,7 @@ namespace JobMarket.Web.Controllers
 
                 if (JobMarket.Web.Services.AdminRbac.IsAdminPortalRole(user!.Role))
                 {
-                    ModelState.AddModelError("", "Tài khoản nội bộ không thể đăng nhập tại đây. Vui lòng sử dụng cổng quản trị (/AdminAccount/Login).");
+                    ModelState.AddModelError("", "Tài khoản nội bộ không được phép đăng nhập tại cổng công khai.");
                     return View(model);
                 }
 
@@ -253,7 +253,7 @@ namespace JobMarket.Web.Controllers
                 // Chỉ cho phép Employer đăng nhập qua kênh này
                 if (user!.Role != "Employer")
                 {
-                    ModelState.AddModelError("", "Vui lòng chỉ sử dụng tài khoản Ứng viên để đăng nhập hệ thống tìm việc, tài khoản này không được hỗ trợ cho Nhà Tuyển Dụng.");
+                    ModelState.AddModelError("", "Chỉ tài khoản Nhà tuyển dụng mới có thể đăng nhập tại cổng này.");
                     return View(model);
                 }
 
