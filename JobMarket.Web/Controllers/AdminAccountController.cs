@@ -57,9 +57,10 @@ namespace JobMarket.Web.Controllers
                     return View(model);
                 }
 
+                var displayName = !string.IsNullOrWhiteSpace(user.Username) ? user.Username : user.FullName;
                 var claims = new List<Claim>
                 {
-                    new Claim(ClaimTypes.Name, user.Email),
+                    new Claim(ClaimTypes.Name, displayName),
                     new Claim(ClaimTypes.Email, user.Email),
                     new Claim(ClaimTypes.Role, user.Role),
                     new Claim("FullName", user.FullName),

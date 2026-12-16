@@ -26,6 +26,20 @@ namespace JobMarket.Web.Controllers
             _schemeProvider = schemeProvider;
         }
 
+        private static ClaimsIdentity BuildClaimsIdentity(JobMarket.Models.Entities.User user)
+        {
+            var displayName = !string.IsNullOrWhiteSpace(user.Username) ? user.Username : user.FullName;
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.Name, displayName),
+                new Claim(ClaimTypes.Email, user.Email),
+                new Claim(ClaimTypes.Role, user.Role),
+                new Claim("FullName", user.FullName),
+                new Claim("UserID", user.UserID.ToString())
+            };
+            return new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+        }
+
         private async Task NotifyNewRegistrationAsync(JobMarket.Models.Entities.User user, string roleLabel, string linkUrl)
         {
             try
@@ -97,16 +111,7 @@ namespace JobMarket.Web.Controllers
                 return RedirectToAction("Login");
             }
 
-            var claims = new List<Claim>
-            {
-                new Claim(ClaimTypes.Name, user.Email),
-                new Claim(ClaimTypes.Email, user.Email),
-                new Claim(ClaimTypes.Role, user.Role),
-                new Claim("FullName", user.FullName),
-                new Claim("UserID", user.UserID.ToString())
-            };
-
-            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            var claimsIdentity = BuildClaimsIdentity(user);
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity),
@@ -170,16 +175,7 @@ namespace JobMarket.Web.Controllers
                     return View(model);
                 }
 
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, user!.Email),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role),
-                    new Claim("FullName", user.FullName),
-                    new Claim("UserID", user.UserID.ToString())
-                };
-
-                var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var claimsIdentity = BuildClaimsIdentity(user!);
 
                 var authProperties = new AuthenticationProperties
                 {
@@ -234,16 +230,7 @@ namespace JobMarket.Web.Controllers
                 }
 
                 // Tự động đăng nhập sau đăng ký
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, user!.Email),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role),
-                    new Claim("FullName", user.FullName),
-                    new Claim("UserID", user.UserID.ToString())
-                };
-
-                var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var claimsIdentity = BuildClaimsIdentity(user!);
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
@@ -288,16 +275,7 @@ namespace JobMarket.Web.Controllers
                 }
 
                 // Tự động đăng nhập
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, user!.Email),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role),
-                    new Claim("FullName", user.FullName),
-                    new Claim("UserID", user.UserID.ToString())
-                };
-
-                var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var claimsIdentity = BuildClaimsIdentity(user!);
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
@@ -349,16 +327,7 @@ namespace JobMarket.Web.Controllers
                 }
 
                 // Tự động đăng nhập (ghi đè cookie hiện hành nếu có)
-                var claims = new List<Claim>
-                {
-                    new Claim(ClaimTypes.Name, user.Email),
-                    new Claim(ClaimTypes.Email, user.Email),
-                    new Claim(ClaimTypes.Role, user.Role),
-                    new Claim("FullName", user.FullName),
-                    new Claim("UserID", user.UserID.ToString())
-                };
-
-                var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+                var claimsIdentity = BuildClaimsIdentity(user);
 
                 var authProperties = new AuthenticationProperties
                 {
