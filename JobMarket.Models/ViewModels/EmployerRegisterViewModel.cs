@@ -32,11 +32,10 @@ namespace JobMarket.Models.ViewModels
 
         [Required(ErrorMessage = "Vui lòng chọn địa điểm làm việc")]
         public string WorkLocation { get; set; } = null!; // Ví dụ: Hồ Chí Minh, Hà Nội...
-        
-        // Cấp phường xã sẽ làm mộc tùy thuộc nếu có time, tạm giữ string
+
+        public string? Ward { get; set; }
 
         [Required(ErrorMessage = "Bạn phải đồng ý với Điều khoản và Chính sách.")]
-        [Range(typeof(bool), "true", "true", ErrorMessage = "Bạn phải đồng ý với Điều khoản và Chính sách.")]
         public bool AcceptTerms { get; set; }
     }
 }

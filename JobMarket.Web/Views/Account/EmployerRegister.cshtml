@@ -130,21 +130,23 @@
                     <label class="er-label" asp-for="WorkLocation">Địa điểm làm việc <span class="req">*</span></label>
                     <div class="er-input-with-icon">
                         <i class="fas fa-map-marker-alt input-icon"></i>
-                        <select asp-for="WorkLocation" class="er-form-control">
+                        <select asp-for="WorkLocation" id="workLocationSelect" class="er-form-control">
                             <option value="">Chọn tỉnh/thành phố</option>
                             <option value="Hồ Chí Minh">TP Hồ Chí Minh</option>
                             <option value="Hà Nội">Hà Nội</option>
                             <option value="Đà Nẵng">Đà Nẵng</option>
+                            <option value="Bình Dương">Bình Dương</option>
                         </select>
                     </div>
                     <span asp-validation-for="WorkLocation" class="text-danger" style="color:#d9534f;font-size:12px;"></span>
                 </div>
                 <div class="col">
-                    <!-- Phường/xã placeholder -->
-                    <label class="er-label">Phường/ xã</label>
+                    <label class="er-label" asp-for="Ward">Phường/ xã</label>
                     <div class="er-input-with-icon">
-                        <i class="fas fa-map input-icon" style="color:#ccc;"></i>
-                        <input type="text" class="er-form-control" placeholder="Chọn phường/xã" disabled style="background:#f0f0f0;" />
+                        <i class="fas fa-map input-icon"></i>
+                        <select asp-for="Ward" id="wardSelect" class="er-form-control" disabled>
+                            <option value="">Chọn phường/xã</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -188,5 +190,64 @@
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    (function () {
+        const wardsByCity = {
+            "Hồ Chí Minh": [
+                "Phường Bến Nghé (Quận 1)", "Phường Bến Thành (Quận 1)", "Phường Đa Kao (Quận 1)",
+                "Phường Thảo Điền (TP. Thủ Đức)", "Phường Linh Trung (TP. Thủ Đức)",
+                "Phường 12 (Quận 3)", "Phường 14 (Quận 10)", "Phường Tân Phú (Quận 7)",
+                "Phường Tân Phong (Quận 7)", "Phường 25 (Bình Thạnh)", "Phường 11 (Phú Nhuận)"
+            ],
+            "Hà Nội": [
+                "Phường Tràng Tiền (Hoàn Kiếm)", "Phường Hàng Bông (Hoàn Kiếm)",
+                "Phường Dịch Vọng (Cầu Giấy)", "Phường Trung Hòa (Cầu Giấy)",
+                "Phường Láng Hạ (Đống Đa)", "Phường Mỹ Đình 1 (Nam Từ Liêm)",
+                "Phường Nhân Chính (Thanh Xuân)", "Phường Bách Khoa (Hai Bà Trưng)"
+            ],
+            "Đà Nẵng": [
+                "Phường Hải Châu I (Hải Châu)", "Phường Thạch Thang (Hải Châu)",
+                "Phường An Hải Bắc (Sơn Trà)", "Phường Mỹ An (Ngũ Hành Sơn)",
+                "Phường Hòa Khánh Bắc (Liên Chiểu)", "Phường Thanh Khê Tây (Thanh Khê)"
+            ],
+            "Bình Dương": [
+                "Phường Phú Hòa (TP. Thủ Dầu Một)", "Phường Hiệp Thành (TP. Thủ Dầu Một)",
+                "Phường Chánh Nghĩa (TP. Thủ Dầu Một)", "Phường Phú Lợi (TP. Thủ Dầu Một)",
+                "Phường Dĩ An (TP. Dĩ An)", "Phường Thuận Giao (TP. Thuận An)"
+            ]
+        };
+
+        const citySelect = document.getElementById("workLocationSelect");
+        const wardSelect = document.getElementById("wardSelect");
+        const initialWard = "@(Model?.Ward ?? "")";
+
+        function populateWards(selectedWard) {
+            const city = citySelect.value;
+            const list = wardsByCity[city] || [];
+            wardSelect.innerHTML = '<option value="">Chọn phường/xã</option>';
+
+            if (list.length === 0) {
+                wardSelect.disabled = true;
+                return;
+            }
+
+            list.forEach(function (w) {
+                const opt = document.createElement("option");
+                opt.value = w;
+                opt.textContent = w;
+                if (selectedWard && selectedWard === w) opt.selected = true;
+                wardSelect.appendChild(opt);
+            });
+            wardSelect.disabled = false;
+        }
+
+        if (citySelect && wardSelect) {
+            citySelect.addEventListener("change", function () { populateWards(""); });
+            if (citySelect.value) {
+                populateWards(initialWard);
+            }
+        }
+    })();
+</script>
 </body>
 </html>

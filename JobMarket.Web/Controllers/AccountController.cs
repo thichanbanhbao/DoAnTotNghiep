@@ -179,6 +179,11 @@ namespace JobMarket.Web.Controllers
         [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("auth")]
         public async Task<IActionResult> EmployerRegister(EmployerRegisterViewModel model)
         {
+            if (!model.AcceptTerms)
+            {
+                ModelState.AddModelError(nameof(model.AcceptTerms), "Bạn phải đồng ý với Điều khoản và Chính sách.");
+            }
+
             if (ModelState.IsValid)
             {
                 // Gọi UserService để tạo tài khoản, bắt buộc role = "Employer"
