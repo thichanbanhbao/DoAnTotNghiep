@@ -6,45 +6,46 @@
         display: flex; align-items: center; justify-content: center;
     }
     .custom-apply-modal {
-        background: white; border-radius: 12px; width: 90%; max-width: 750px;
+        background: var(--bg-white, white); color: var(--text-body, #333); border: 1px solid var(--border, transparent);
+        border-radius: 12px; width: 90%; max-width: 750px;
         max-height: 90vh; display: flex; flex-direction: column;
         box-shadow: 0 10px 40px rgba(0,0,0,0.2);
         font-family: 'Inter', sans-serif;
     }
     .modal-header {
-        padding: 20px 25px; border-bottom: 1px solid #eee;
+        padding: 20px 25px; border-bottom: 1px solid var(--border, #eee);
         display: flex; justify-content: space-between; align-items: center;
     }
-    .modal-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: #333; line-height: 1.4; }
+    .modal-header h3 { margin: 0; font-size: 18px; font-weight: 600; color: var(--text-dark, #333); line-height: 1.4; }
     .btn-close-modal {
-        background: #f1f2f6; border: none; width: 32px; height: 32px;
+        background: var(--surface-2, #f1f2f6); border: 1px solid var(--border, transparent); width: 32px; height: 32px;
         border-radius: 50%; display: flex; align-items: center; justify-content: center;
-        cursor: pointer; color: #666; transition: background 0.3s;
+        cursor: pointer; color: var(--text-muted, #666); transition: background 0.3s;
     }
-    .btn-close-modal:hover { background: #e2e4e8; }
+    .btn-close-modal:hover { border-color: #00b14f; color: var(--text-dark, #333); }
     .modal-body {
         padding: 25px; overflow-y: auto; flex: 1;
     }
     .modal-section-title {
-        font-size: 16px; font-weight: 600; color: #333; margin-bottom: 15px;
+        font-size: 16px; font-weight: 600; color: var(--text-dark, #333); margin-bottom: 15px;
         display: flex; align-items: center; gap: 8px;
     }
 
     /* === CV Tab chuyển đổi === */
     .cv-tab-group {
         display: flex; gap: 0; margin-bottom: 16px; border-radius: 8px;
-        overflow: hidden; border: 1px solid #e0e0e0;
+        overflow: hidden; border: 1px solid var(--border, #e0e0e0);
     }
     .cv-tab {
         flex: 1; padding: 10px 16px; text-align: center; cursor: pointer;
-        font-size: 14px; font-weight: 500; color: #666;
-        background: #f8f9fa; border: none; transition: all 0.3s;
+        font-size: 14px; font-weight: 500; color: var(--text-muted, #666);
+        background: var(--surface-2, #f8f9fa); border: none; transition: all 0.3s;
         display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .cv-tab.active {
         background: #00b14f; color: white; font-weight: 600;
     }
-    .cv-tab:not(.active):hover { background: #e8f5e9; color: #00b14f; }
+    .cv-tab:not(.active):hover { background: var(--ds-primary-50, #e8f5e9); color: #10b981; }
     .cv-tab i { font-size: 13px; }
 
     /* === Panel chứa nội dung tab === */
@@ -53,13 +54,13 @@
 
     /* === Danh sách CV đã có === */
     .cv-list-container {
-        border: 1px solid #e0e0e0; border-radius: 8px; padding: 4px;
-        background: #fafafa; max-height: 220px; overflow-y: auto;
+        border: 1px solid var(--border, #e0e0e0); border-radius: 8px; padding: 4px;
+        background: var(--bg-light, #fafafa); max-height: 220px; overflow-y: auto;
     }
     .cv-list-empty {
-        text-align: center; padding: 30px 20px; color: #999;
+        text-align: center; padding: 30px 20px; color: var(--text-muted, #999);
     }
-    .cv-list-empty i { font-size: 36px; color: #ddd; margin-bottom: 10px; display: block; }
+    .cv-list-empty i { font-size: 36px; color: var(--text-muted, #ddd); margin-bottom: 10px; display: block; }
     .cv-list-empty p { margin: 0; font-size: 14px; }
     .cv-list-empty a { color: #00b14f; text-decoration: underline; font-weight: 500; }
 
@@ -67,11 +68,11 @@
         display: flex; align-items: center; gap: 12px;
         padding: 12px 14px; border-radius: 6px; cursor: pointer;
         transition: all 0.2s; border: 2px solid transparent;
-        background: white; margin-bottom: 4px;
+        background: var(--surface-2, white); margin-bottom: 4px;
     }
     .cv-item:last-child { margin-bottom: 0; }
-    .cv-item:hover { background: #f0faf4; border-color: #b2dfdb; }
-    .cv-item.selected { border-color: #00b14f; background: #e8f5e9; }
+    .cv-item:hover { background: var(--ds-primary-50, #f0faf4); border-color: rgba(0,177,79,0.35); }
+    .cv-item.selected { border-color: #00b14f; background: var(--ds-primary-50, #e8f5e9); }
 
     .cv-item-radio {
         width: 18px; height: 18px; accent-color: #00b14f;
@@ -85,7 +86,7 @@
     }
     .cv-item-info { flex: 1; min-width: 0; }
     .cv-item-title {
-        font-size: 14px; font-weight: 600; color: #333;
+        font-size: 14px; font-weight: 600; color: var(--text-dark, #333);
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .cv-item-meta {
@@ -102,15 +103,15 @@
     /* === Upload panel === */
     .cv-upload-box {
         border: 2px dashed #00b14f; border-radius: 8px; padding: 24px;
-        background: #f9fffb; text-align: center; cursor: pointer;
+        background: var(--surface-2, #f9fffb); text-align: center; cursor: pointer;
         transition: all 0.3s; position: relative;
     }
-    .cv-upload-box:hover { background: #e8f5e9; border-color: #009845; }
-    .cv-upload-box.dragging { background: #c8e6c9; border-color: #00b14f; }
+    .cv-upload-box:hover { background: var(--ds-primary-50, #e8f5e9); border-color: #009845; }
+    .cv-upload-box.dragging { background: rgba(0,177,79,0.2); border-color: #00b14f; }
     .upload-content { display: flex; flex-direction: column; align-items: center; gap: 8px; }
     .upload-icon { font-size: 32px; color: #00b14f; }
-    .upload-text { text-align: center; color: #333; }
-    .upload-text p { color: #888; font-size: 13px; margin: 4px 0 0; }
+    .upload-text { text-align: center; color: var(--text-dark, #333); }
+    .upload-text p { color: var(--text-muted, #888); font-size: 13px; margin: 4px 0 0; }
     .btn-upload {
         background: #00b14f; border: none; padding: 8px 20px; border-radius: 6px;
         font-weight: 600; cursor: pointer; color: white; margin-top: 6px;
@@ -134,23 +135,24 @@
     .required { color: #ff4d4f; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
     .form-full { grid-column: span 2; }
-    .modal-form-group label { display: block; font-weight: 500; color: #444; margin-bottom: 8px; font-size: 14px; }
+    .modal-form-group label { display: block; font-weight: 500; color: var(--text-dark, #444); margin-bottom: 8px; font-size: 14px; }
     .form-input {
-        width: 100%; padding: 10px 15px; border: 1px solid #ddd; border-radius: 6px;
+        width: 100%; padding: 10px 15px; border: 1px solid var(--border, #ddd); border-radius: 6px;
+        background: var(--surface-2, #fff); color: var(--text-dark, #1e293b);
         font-size: 14px; transition: border-color 0.3s; box-sizing: border-box;
     }
     .form-input:focus { outline: none; border-color: #00b14f; }
     .form-textarea { resize: vertical; min-height: 100px; }
     .warning-box {
-        background: #fff2f0; border: 1px solid #ffccc7; border-radius: 8px;
+        background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px;
         padding: 15px; margin-top: 20px;
     }
-    .warning-title { color: #ff4d4f; font-weight: 600; margin-bottom: 5px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
-    .warning-box p { color: #666; font-size: 13px; margin: 0; line-height: 1.5; }
-    .agreement-box { margin-top: 20px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #333; }
+    .warning-title { color: #ef4444; font-weight: 600; margin-bottom: 5px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    .warning-box p { color: var(--text-body, #666); font-size: 13px; margin: 0; line-height: 1.5; }
+    .agreement-box { margin-top: 20px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-body, #333); }
     .agreement-box input[type="checkbox"] { margin-top: 3px; accent-color: #00b14f; width: 16px; height: 16px; min-width: 16px; }
-    .modal-footer { padding: 15px 25px; border-top: 1px solid #eee; display: flex; justify-content: space-between; }
-    .btn-cancel { padding: 10px 24px; border: 1px solid #ddd; background: #f1f2f6; border-radius: 6px; font-weight: 600; cursor: pointer; color: #333; }
+    .modal-footer { padding: 15px 25px; border-top: 1px solid var(--border, #eee); display: flex; justify-content: space-between; }
+    .btn-cancel { padding: 10px 24px; border: 1px solid var(--border, #ddd); background: var(--surface-2, #f1f2f6); border-radius: 6px; font-weight: 600; cursor: pointer; color: var(--text-dark, #333); }
     .btn-submit { padding: 10px 24px; border: none; background: #00b14f; border-radius: 6px; font-weight: 600; cursor: pointer; color: white; transition: background 0.3s; }
     .btn-submit:hover { background: #009845; }
     .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
