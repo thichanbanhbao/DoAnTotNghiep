@@ -1,7 +1,7 @@
 ﻿/* employer.css - Styles for Job Posting and Employer management */
 
 .employer-page {
-    background-color: #f0f2f5;
+    background-color: var(--bg-light, #f0f2f5);
     padding: 60px 0;
     min-height: calc(100vh - 80px);
 }
@@ -112,8 +112,9 @@
 }
 
 .btn-draft {
-    background: #f4f5f5;
-    color: #495057;
+    background: var(--surface-2, #f4f5f5);
+    color: var(--text-body, #495057);
+    border: 1px solid var(--border, #e2e8f0);
 }
 
 .btn-publish {
@@ -146,7 +147,7 @@
 .step-item {
     position: relative;
     z-index: 2;
-    background: #f0f2f5;
+    background: var(--bg-light, #f0f2f5);
     padding: 0 10px;
     display: flex;
     flex-direction: column;
