@@ -284,7 +284,7 @@ button {
 }
 
 .dropdown li a:hover {
-  background: #f8f9fa;
+  background: var(--surface-2, #f8f9fa);
   color: var(--primary);
 }
 
@@ -598,7 +598,7 @@ button {
 }
 
 .user-info:hover {
-  background: #f4f5f5;
+  background: var(--surface-2, #f4f5f5);
 }
 
 .user-avatar {
@@ -646,7 +646,7 @@ button {
 }
 
 .user-dropdown li a:hover {
-  background: #f8f9fa;
+  background: var(--surface-2, #f8f9fa);
   color: var(--primary);
 }
 
@@ -2045,7 +2045,7 @@ button {
 }
 
 .user-info:hover {
-    background: #f8f9fa;
+    background: var(--surface-2, #f8f9fa);
     border-color: var(--primary);
 }
 
