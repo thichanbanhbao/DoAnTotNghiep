@@ -84,7 +84,7 @@
   <aside>
     <div class="pf-card pf-side pf-border-@cardBorder">
       <div id="pfAvatarFrame" class="pf-av pf-frame-@avatarFrame">
-        @if (!string.IsNullOrEmpty(Model.AvatarUrl)) { <img src="@Model.AvatarUrl" alt="Avatar" /> }
+        @if (!string.IsNullOrEmpty(Model.AvatarUrl)) { <img src="@Model.AvatarUrl" alt="Avatar" onerror="this.onerror=null;this.src='/images/default-avatar.png';" /> }
         else { @(Model.FullName.Substring(0, 1).ToUpper()) }
       </div>
       <strong style="font-size:16px;">@Model.FullName</strong><br />

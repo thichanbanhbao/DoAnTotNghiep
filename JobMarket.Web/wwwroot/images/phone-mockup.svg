@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 440" fill="none">
+  <rect x="12" y="10" width="236" height="420" rx="34" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+  <rect x="24" y="24" width="212" height="392" rx="24" fill="#f8fafc"/>
+  <rect x="92" y="32" width="76" height="12" rx="6" fill="#0f172a"/>
+  <rect x="36" y="58" width="188" height="44" rx="10" fill="#00b14f"/>
+  <text x="52" y="84" font-family="Inter, Arial, sans-serif" font-size="14" font-weight="800" fill="#ffffff">JobMarket App</text>
+  <rect x="36" y="114" width="188" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="48" y="128" width="32" height="32" rx="8" fill="#dcfce7"/>
+  <rect x="88" y="130" width="112" height="8" rx="4" fill="#0f172a"/>
+  <rect x="88" y="144" width="76" height="6" rx="3" fill="#64748b"/>
+  <rect x="88" y="158" width="60" height="14" rx="7" fill="#dcfce7"/>
+  <text x="118" y="168" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="700" fill="#15803d">25 - 35 Tr</text>
+  <rect x="36" y="198" width="188" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="48" y="212" width="32" height="32" rx="8" fill="#dbeafe"/>
+  <rect x="88" y="214" width="120" height="8" rx="4" fill="#0f172a"/>
+  <rect x="88" y="228" width="84" height="6" rx="3" fill="#64748b"/>
+  <rect x="88" y="242" width="60" height="14" rx="7" fill="#dbeafe"/>
+  <text x="118" y="252" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="8" font-weight="700" fill="#1d4ed8">AI Match 94%</text>
+  <rect x="36" y="282" width="188" height="72" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+  <rect x="48" y="296" width="32" height="32" rx="8" fill="#fef3c7"/>
+  <rect x="88" y="298" width="104" height="8" rx="4" fill="#0f172a"/>
+  <rect x="88" y="312" width="68" height="6" rx="3" fill="#64748b"/>
+  <rect x="36" y="368" width="188" height="34" rx="10" fill="#00b14f"/>
+  <text x="130" y="389" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="11" font-weight="700" fill="#ffffff">Ứng tuyển 1 chạm</text>
+</svg>
