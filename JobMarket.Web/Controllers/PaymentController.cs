@@ -5,6 +5,7 @@ using JobMarket.Models.Entities;
 using JobMarket.DAL.Data;
 using JobMarket.Web.Services;
 using Microsoft.EntityFrameworkCore;
+using System.Collections.Concurrent;
 using System.Security.Claims;
 
 namespace JobMarket.Web.Controllers
@@ -17,6 +18,7 @@ namespace JobMarket.Web.Controllers
         private readonly IConfiguration _configuration;
         private readonly EmailService _emailService;
         private readonly NotificationService _notificationService;
+        private static readonly ConcurrentDictionary<string, byte> _processedTxnRefs = new();
 
         public PaymentController(
             UserService userService,
@@ -64,9 +66,9 @@ namespace JobMarket.Web.Controllers
                     currentPrice = fallbackPlan?.Price ?? 0;
                 }
 
-                if (plan.Price < currentPrice)
+                if (plan.Price <= currentPrice)
                 {
-                    TempData["ErrorMessage"] = "Bạn đang sử dụng gói cao hơn, không thể chuyển đổi xuống gói nhỏ hơn!";
+                    TempData["ErrorMessage"] = "Bạn đang sử dụng gói này hoặc gói cao hơn rồi, không cần đăng ký lại!";
                     return RedirectToAction("Index", "Premium");
                 }
             }
@@ -88,6 +90,27 @@ namespace JobMarket.Web.Controllers
 
             var plan = await _context.SubscriptionPlans.FindAsync(planId);
             if (plan == null) return NotFound();
+
+            var currentUser = await _userService.GetByIdAsync(userId);
+            if (currentUser != null && currentUser.HasActivePremium)
+            {
+                var latestTx = await _context.Transactions
+                    .Include(t => t.Plan)
+                    .Where(t => t.UserID == userId && t.Status == "Completed")
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync();
+                decimal curPrice = latestTx?.Plan?.Price ?? 0;
+                if (latestTx == null)
+                {
+                    var fbPlan = await _context.SubscriptionPlans.FindAsync(currentUser.Role == "Employer" ? 2 : 1);
+                    curPrice = fbPlan?.Price ?? 0;
+                }
+                if (plan.Price <= curPrice)
+                {
+                    TempData["ErrorMessage"] = "Bạn đang sử dụng gói này hoặc gói cao hơn rồi!";
+                    return RedirectToAction("Index", "Premium");
+                }
+            }
 
             var vnpayConfig = _configuration.GetSection("VnPay");
             var vnp_Url = vnpayConfig["BaseUrl"] ?? "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html";
@@ -195,17 +218,28 @@ namespace JobMarket.Web.Controllers
 
             if (checkSignature && vnp_ResponseCode == "00")
             {
-                // 1. Nâng cấp tài khoản user lên Premium
-                if (userId > 0 && plan != null)
+                string txnKey = !string.IsNullOrWhiteSpace(vnp_TxnRef)
+                    ? vnp_TxnRef
+                    : $"JM_{userId}_{planId}_{vnp_TransactionNo}";
+
+                bool recentlyCompleted = userId > 0 && plan != null && await _context.Transactions.AnyAsync(t =>
+                    t.UserID == userId &&
+                    t.PlanID == plan.PlanID &&
+                    t.Status == "Completed" &&
+                    t.CreatedAt >= DateTime.Now.AddMinutes(-2));
+
+                // 1. Nâng cấp tài khoản & ghi nhận giao dịch duy nhất 1 lần (chống F5 / trùng lặp)
+                if (userId > 0 && plan != null && !recentlyCompleted && _processedTxnRefs.TryAdd(txnKey, 0))
                 {
                     await _userService.UpgradeToPremiumAsync(userId, plan.DurationDays);
 
                     // 2. Lưu lịch sử giao dịch vào database
+                    decimal paidAmount = amount > 0 ? amount : plan.Price;
                     var transaction = new Transaction
                     {
                         UserID = userId,
                         PlanID = plan.PlanID,
-                        Amount = amount > 0 ? amount : plan.Price,
+                        Amount = paidAmount,
                         Status = "Completed",
                         PaymentMethod = "VNPay",
                         CreatedAt = DateTime.Now
@@ -213,21 +247,8 @@ namespace JobMarket.Web.Controllers
                     _context.Transactions.Add(transaction);
                     await _context.SaveChangesAsync();
 
-                    // 3. Báo về tài khoản (In-app Notification) & gửi email biên lai
-                    decimal paidAmount = amount > 0 ? amount : plan.Price;
+                    // 3. Gửi email biên lai (thông báo trong tài khoản đã được tạo trong UpgradeToPremiumAsync)
                     var updatedUser = await _userService.GetByIdAsync(userId);
-                    string expText = updatedUser?.PremiumExpirationDate?.ToString("dd/MM/yyyy") ?? $"{plan.DurationDays} ngày tới";
-
-                    try
-                    {
-                        await _notificationService.CreateNotificationAsync(
-                            userId,
-                            $"👑 Kích hoạt thành công gói {plan.Name}",
-                            $"Thanh toán {paidAmount:N0} VNĐ qua VNPay thành công (Mã GD: {vnp_TransactionNo}). Gói JobMarket Pro có hiệu lực đến {expText}.",
-                            "/Premium");
-                    }
-                    catch { }
-
                     if (updatedUser != null && !string.IsNullOrWhiteSpace(updatedUser.Email))
                     {
                         await _emailService.SendPremiumReceiptEmailAsync(

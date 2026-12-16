@@ -7,6 +7,9 @@ namespace JobMarket.Models.ViewModels
         [Required(ErrorMessage = "Vui lòng nhập họ và tên")]
         public string FullName { get; set; } = null!;
 
+        [MaxLength(50, ErrorMessage = "Tên đăng nhập tối đa 50 ký tự")]
+        public string? Username { get; set; }
+
         [Required(ErrorMessage = "Vui lòng nhập Email")]
         [EmailAddress(ErrorMessage = "Email không hợp lệ")]
         public string Email { get; set; } = null!;

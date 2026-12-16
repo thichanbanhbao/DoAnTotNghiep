@@ -266,7 +266,7 @@ namespace JobMarket.BLL.Services
                 Benefits = model.Benefits,
                 ExpirationDate = model.ExpiryDate,
                 IsNew = true,
-                Status = "Active"
+                Status = "Pending"
             };
 
             await _jobRepo.AddAsync(job);

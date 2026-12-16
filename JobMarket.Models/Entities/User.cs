@@ -17,6 +17,9 @@ namespace JobMarket.Models.Entities
         [Required, MaxLength(100)]
         public string Email { get; set; } = string.Empty;
 
+        [MaxLength(50)]
+        public string? Username { get; set; }
+
         [Required, MaxLength(255)]
         public string PasswordHash { get; set; } = string.Empty;
 

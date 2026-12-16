@@ -22,6 +22,21 @@ namespace JobMarket.DAL.Repositories
             return await _context.Users.FirstOrDefaultAsync(u => u.Email == email);
         }
 
+        // Lấy user theo Email hoặc Tên đăng nhập
+        public async Task<User?> GetByUsernameOrEmailAsync(string identifier)
+        {
+            var key = identifier.Trim();
+            return await _context.Users.FirstOrDefaultAsync(u =>
+                u.Email == key || (u.Username != null && u.Username == key));
+        }
+
+        // Kiểm tra tên đăng nhập đã tồn tại chưa
+        public async Task<bool> UsernameExistsAsync(string username)
+        {
+            var key = username.Trim();
+            return await _context.Users.AnyAsync(u => u.Username != null && u.Username == key);
+        }
+
         // Lấy user theo ID
         public async Task<User?> GetByIdAsync(int id)
         {

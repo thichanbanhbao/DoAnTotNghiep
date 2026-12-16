@@ -78,6 +78,15 @@ using (var scope = app.Services.CreateScope())
     }
     catch { }
 
+    // Đảm bảo cột Username tồn tại trên bảng Users
+    try
+    {
+        db.Database.ExecuteSqlRaw(@"
+            IF COL_LENGTH('Users', 'Username') IS NULL
+                ALTER TABLE Users ADD Username nvarchar(50) NULL;");
+    }
+    catch { }
+
     // Đảm bảo bảng JobReports luôn tồn tại trong SQL Server
     try
     {

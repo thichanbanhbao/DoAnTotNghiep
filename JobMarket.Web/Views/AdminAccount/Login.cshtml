@@ -101,6 +101,20 @@
             font-size: 13px;
             color: #7f8c8d;
         }
+        .jm-pw-wrap { position: relative; }
+        .jm-pw-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            padding: 4px;
+            font-size: 15px;
+        }
+        .jm-pw-toggle:hover { color: var(--primary); }
     </style>
 </head>
 <body>
@@ -120,8 +134,8 @@
             }
 
             <div class="form-group">
-                <label class="form-label">Email nội bộ</label>
-                <input type="email" asp-for="Username" class="form-control" placeholder="admin@example.com" required autofocus />
+                <label class="form-label">Tên đăng nhập hoặc Email nội bộ</label>
+                <input type="text" asp-for="Username" class="form-control" placeholder="admin@jobmarket.com hoặc tên đăng nhập" required autofocus />
             </div>
 
             <div class="form-group">
@@ -142,5 +156,6 @@
             Khu vực dành riêng cho nhân viên nội bộ
         </div>
     </div>
+    <script src="~/js/password-toggle.js" asp-append-version="true"></script>
 </body>
 </html>
