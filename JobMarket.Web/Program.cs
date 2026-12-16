@@ -62,6 +62,13 @@ var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefault
         };
     });
 
+static Task HandleOAuthRemoteFailure(Microsoft.AspNetCore.Authentication.RemoteFailureContext ctx)
+{
+    ctx.HandleResponse();
+    ctx.Response.Redirect("/Account/ExternalLoginCallback?remoteError=cancelled");
+    return Task.CompletedTask;
+}
+
 var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
 var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
 if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
@@ -71,6 +78,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
         options.ClientId = googleClientId;
         options.ClientSecret = googleClientSecret;
         options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.Events.OnRemoteFailure = HandleOAuthRemoteFailure;
     });
 }
 
@@ -83,6 +91,7 @@ if (!string.IsNullOrWhiteSpace(fbAppId) && !string.IsNullOrWhiteSpace(fbAppSecre
         options.AppId = fbAppId;
         options.AppSecret = fbAppSecret;
         options.SignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+        options.Events.OnRemoteFailure = HandleOAuthRemoteFailure;
     });
 }
 
