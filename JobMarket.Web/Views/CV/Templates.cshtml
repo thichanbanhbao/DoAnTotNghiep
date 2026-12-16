@@ -32,15 +32,7 @@
 
             <form method="get" id="cvFilterForm" class="cv-filters">
                 <input type="hidden" name="category" value="@Model.SelectedCategory" />
-                <div class="filter-left" style="display:flex; gap:12px; align-items:center;">
-                    <select name="lang" class="cv-select" onchange="document.getElementById('cvFilterForm').submit()">
-                        <option value="ALL" selected="@(selectedLang == "ALL")">Tất cả ngôn ngữ</option>
-                        <option value="VN" selected="@(selectedLang == "VN")">Tiếng Việt (VN)</option>
-                        <option value="EN" selected="@(selectedLang == "EN")">Tiếng Anh (EN)</option>
-                        <option value="JP" selected="@(selectedLang == "JP")">Tiếng Nhật (JP)</option>
-                        <option value="KR" selected="@(selectedLang == "KR")">Tiếng Hàn (KR)</option>
-                    </select>
-                </div>
+                <div class="filter-left"></div>
                 <div class="filter-right">
                     <span>Sắp xếp theo:</span>
                     <select name="sort" class="cv-select" onchange="document.getElementById('cvFilterForm').submit()">
@@ -224,13 +216,6 @@
                                         <div class="art-t8-tr"><span>JLPT N2</span><div class="art-line w75"></div></div>
                                     </div>
                                 </div>
-                            }
-                        </div>
-
-                        <div class="cv-lang-badges">
-                            @foreach (var lang in template.Languages)
-                            {
-                                <span class="lang-badge">@lang</span>
                             }
                         </div>
 
