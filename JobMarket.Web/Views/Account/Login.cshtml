@@ -1,7 +1,10 @@
 @model JobMarket.Models.ViewModels.LoginViewModel
+@inject Microsoft.AspNetCore.Authentication.IAuthenticationSchemeProvider SchemeProvider
 @{
     ViewData["Title"] = "Đăng nhập - Job Market";
     Layout = null; // Full screen experience
+    bool hasGoogle = await SchemeProvider.GetSchemeAsync("Google") != null;
+    bool hasFacebook = await SchemeProvider.GetSchemeAsync("Facebook") != null;
 }
 
 <!DOCTYPE html>
@@ -54,26 +57,26 @@
                     Chưa có tài khoản? <a asp-action="Register">Đăng ký ngay</a>
                 </div>
 
-                <div class="social-login">
-                    <p>Hoặc đăng nhập bằng</p>
-                    <div id="socialNotice" style="display:none; margin-bottom:10px; padding:8px 12px; border-radius:8px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; font-size:12.5px;"></div>
-                    <div class="social-btns">
-                        <button type="button" class="social-btn facebook" onclick="showSocialNotice('Facebook')">
-                            <i class="fab fa-facebook-f"></i> Facebook
-                        </button>
-                        <button type="button" class="social-btn google" onclick="showSocialNotice('Google')">
-                            <i class="fab fa-google"></i> Google
-                        </button>
+                @if (hasGoogle || hasFacebook)
+                {
+                    <div class="social-login">
+                        <p>Hoặc đăng nhập bằng</p>
+                        <div class="social-btns">
+                            @if (hasFacebook)
+                            {
+                                <a asp-action="ExternalLogin" asp-route-provider="Facebook" class="social-btn facebook" style="text-decoration:none;">
+                                    <i class="fab fa-facebook-f"></i> Facebook
+                                </a>
+                            }
+                            @if (hasGoogle)
+                            {
+                                <a asp-action="ExternalLogin" asp-route-provider="Google" class="social-btn google" style="text-decoration:none;">
+                                    <i class="fab fa-google"></i> Google
+                                </a>
+                            }
+                        </div>
                     </div>
-                </div>
-                <script>
-                    function showSocialNotice(provider) {
-                        var el = document.getElementById('socialNotice');
-                        if (!el) return;
-                        el.textContent = 'Đăng nhập qua ' + provider + ' hiện chưa kích hoạt trong bản demo. Vui lòng đăng nhập bằng Email & Mật khẩu.';
-                        el.style.display = 'block';
-                    }
-                </script>
+                }
             </form>
         </div>
     </div>
