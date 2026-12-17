@@ -25,9 +25,9 @@ namespace JobMarket.Web.Controllers
             return userIdClaim != null ? int.Parse(userIdClaim.Value) : 0;
         }
 
-        // GET /Premium — Trang JobMarket Pro
+        // GET /Premium — Trang JobMarket Pro (?for=employer để khách xem bảng giá doanh nghiệp)
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? @for = null)
         {
             bool isPremium = false;
             string role = "";
@@ -42,6 +42,11 @@ namespace JobMarket.Web.Controllers
                 isPremium = user?.HasActivePremium ?? false;
                 role = user?.Role ?? "";
                 ViewBag.ExpirationDate = user?.PremiumExpirationDate;
+            }
+            else if (string.Equals(@for, "employer", StringComparison.OrdinalIgnoreCase))
+            {
+                // Khách vãng lai từ trang Nhà tuyển dụng: hiển thị bảng giá doanh nghiệp
+                role = "Employer";
             }
 
             ViewBag.IsPremium = isPremium;
