@@ -54,8 +54,8 @@
     <header class="navbar b2b-navbar" id="navbar">
       <div class="container navbar-container">
         <div class="navbar-left">
-          <!-- LOGO -->
-          <a asp-controller="Employer" asp-action="Index" class="logo-wrapper">
+          <!-- LOGO: luôn đưa về trang chủ JobMarket -->
+          <a asp-controller="Home" asp-action="Index" class="logo-wrapper" title="Về trang chủ JobMarket">
             <div class="logo-content" style="flex-direction: row; align-items: center; gap: 8px;">
                <div class="logo-topcv" style="font-size: 26px; margin: 0;">
                 Job<span class="logo-cv">Market</span>
@@ -71,9 +71,10 @@
             <ul style="gap: 14px;">
               <li><a href="/Employer#gioi-thieu" style="font-weight: 600; color: #00b14f;">Giới thiệu</a></li>
               <li><a href="/Employer#dich-vu" style="font-weight: 600; color: #333;">Dịch vụ</a></li>
-              <li><a asp-controller="Premium" asp-action="Index" style="font-weight: 600; color: #333;">Báo giá</a></li>
+              <li><a asp-controller="Premium" asp-action="Index" asp-route-for="employer" style="font-weight: 600; color: #333;">Báo giá</a></li>
               <li><a asp-controller="Support" asp-action="Index" style="font-weight: 600; color: #333;">Hỗ trợ</a></li>
               <li><a asp-controller="Blog" asp-action="Index" style="font-weight: 600; color: #333;">Blog tuyển dụng</a></li>
+              <li><a asp-controller="Home" asp-action="Index" style="font-weight: 600; color: #333;"><i class="fas fa-arrow-left" style="font-size:11px;"></i> Dành cho ứng viên</a></li>
             </ul>
           </nav>
         </div>
@@ -191,6 +192,8 @@
               <li><a asp-controller="Job" asp-action="Create">Đăng tin tuyển dụng</a></li>
               <li><a asp-controller="Talent" asp-action="Index">Tìm kiếm hồ sơ</a></li>
               <li><a asp-controller="Company" asp-action="Profile">Truyền thông thương hiệu</a></li>
+              <li><a asp-controller="Premium" asp-action="Index" asp-route-for="employer">Bảng giá dịch vụ</a></li>
+              <li><a asp-controller="Home" asp-action="Index">Về trang chủ JobMarket</a></li>
             </ul>
           </div>
           <div class="footer-col">

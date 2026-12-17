@@ -142,7 +142,7 @@
                         }
                         else
                         {
-                            <a href="/Account/Login" class="btn-plan upgrade">
+                            <a href="@(role == "Employer" ? "/Account/EmployerLogin" : "/Account/Login")" class="btn-plan upgrade">
                                 <i class="fas fa-sign-in-alt"></i> Đăng nhập để nâng cấp
                             </a>
                         }
