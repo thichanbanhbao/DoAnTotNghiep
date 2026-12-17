@@ -14,14 +14,16 @@
   .cd-filter button{background:#111827;color:#fff;border:0;border-radius:10px;padding:10px 22px;cursor:pointer;font-weight:600}
   .cd-filter label{display:flex;align-items:center;gap:6px;color:#fff}
   .cd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
-  .cd-card{background:var(--bg-white,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:.2s;display:block}
+  .cd-card{background:var(--bg-white,#fff);border:1px solid var(--border,#e5e7eb);border-radius:14px;padding:18px;text-decoration:none;color:inherit;transition:.2s;display:flex;flex-direction:column;height:100%}
   .cd-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.09);border-color:#00b14f}
-  .cd-logo{width:72px;height:72px;border:1px solid var(--border,#eee);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface-2,#fff);margin-bottom:12px;font-size:26px;font-weight:700;color:#00b14f}
-  .cd-logo img{max-width:100%;max-height:100%;object-fit:contain}
-  .cd-name{font-weight:700;font-size:16px;overflow-wrap:anywhere;color:var(--text-dark,#111827)}
+  .cd-logo{width:72px;height:72px;flex-shrink:0;border:1px solid var(--border,#eee);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:var(--surface-2,#fff);margin-bottom:12px;font-size:26px;font-weight:700;color:#00b14f}
+  .cd-logo img{width:100%;height:100%;object-fit:contain}
+  .cd-name{font-weight:700;font-size:16px;line-height:1.4;overflow-wrap:anywhere;color:var(--text-dark,#111827);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
   .cd-ver{color:#00b14f;font-size:14px}
-  .cd-meta{color:var(--text-muted,#6b7280);font-size:13px;margin-top:4px}
-  .cd-jobs{margin-top:10px;display:inline-block;background:rgba(0,177,79,0.12);color:#10b981;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:600}
+  .cd-meta{color:var(--text-muted,#6b7280);font-size:13px;line-height:1.5;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .cd-meta.cd-addr{-webkit-line-clamp:2;min-height:3em}
+  .cd-jobs{margin-top:auto;align-self:flex-start;display:inline-block;background:rgba(0,177,79,0.12);color:#10b981;border-radius:20px;padding:3px 12px;font-size:12px;font-weight:600}
+  .cd-card-body{flex:1;display:flex;flex-direction:column;gap:0;margin-bottom:12px}
   .cd-pager{text-align:center;margin:22px 0}
   .cd-pager a{display:inline-block;padding:6px 12px;margin:0 2px;border:1px solid var(--border,#e5e7eb);border-radius:8px;text-decoration:none;color:var(--text-body,#374151)}
   .cd-pager a.on{background:#00b14f;color:#fff;border-color:#00b14f}
@@ -64,10 +66,12 @@
             @if (!string.IsNullOrEmpty(c.LogoUrl)) { <img src="@c.LogoUrl" alt="@c.CompanyName" loading="lazy" onerror="this.onerror=null;this.src='/images/default-company.png';" /> }
             else { @(c.CompanyName.Substring(0, 1).ToUpper()) }
           </div>
-          <div class="cd-name">@c.CompanyName @if (c.IsVerified) { <i class="fas fa-circle-check cd-ver" title="Đã xác thực"></i> }</div>
-          <div class="cd-meta">@(c.Industry ?? "Chưa cập nhật ngành")</div>
-          <div class="cd-meta"><i class="fas fa-location-dot"></i> @(c.Address ?? "—")</div>
-          @if (c.ReviewCount > 0) { <div class="cd-meta" style="color:#f59e0b"><i class="fas fa-star"></i> @c.AvgRating.ToString("0.0") <span style="color:#9ca3af">(@c.ReviewCount đánh giá)</span></div> }
+          <div class="cd-card-body">
+            <div class="cd-name" title="@c.CompanyName">@c.CompanyName @if (c.IsVerified) { <i class="fas fa-circle-check cd-ver" title="Đã xác thực"></i> }</div>
+            <div class="cd-meta">@(c.Industry ?? "Chưa cập nhật ngành")</div>
+            <div class="cd-meta cd-addr" title="@c.Address"><i class="fas fa-location-dot"></i> @(c.Address ?? "—")</div>
+            @if (c.ReviewCount > 0) { <div class="cd-meta" style="color:#f59e0b"><i class="fas fa-star"></i> @c.AvgRating.ToString("0.0") <span style="color:#9ca3af">(@c.ReviewCount đánh giá)</span></div> }
+          </div>
           <span class="cd-jobs">@c.OpenJobs việc đang tuyển</span>
         </a>
     }
