@@ -8,7 +8,6 @@ namespace JobMarket.BLL.Services
     {
         private readonly string _pythonPath = "python"; // Hoặc đường dẫn tuyệt đối đến python.exe
         private readonly string _scriptPath;
-        private readonly string _tempPath;
 
         public AIService()
         {
@@ -19,20 +18,14 @@ namespace JobMarket.BLL.Services
                 currentDir = currentDir.Parent;
             }
 
-            if (currentDir != null)
-            {
-                _scriptPath = Path.Combine(currentDir.FullName, "cv_matcher.py");
-                _tempPath = Path.Combine(currentDir.FullName, "temp_ai_data.json");
-            }
-            else
-            {
-                _scriptPath = "cv_matcher.py";
-                _tempPath = "temp_ai_data.json";
-            }
+            _scriptPath = currentDir != null
+                ? Path.Combine(currentDir.FullName, "cv_matcher.py")
+                : "cv_matcher.py";
         }
 
         public async Task<List<MatchingResult>> MatchCVsAsync(JobPostViewModel job, List<ApplicantViewModel> cvs)
         {
+            var tempPath = Path.Combine(Path.GetTempPath(), $"jm_ai_match_{Guid.NewGuid():N}.json");
             try
             {
                 var data = new
@@ -52,12 +45,12 @@ namespace JobMarket.BLL.Services
                 };
 
                 string jsonInput = JsonSerializer.Serialize(data);
-                await File.WriteAllTextAsync(_tempPath, jsonInput);
+                await File.WriteAllTextAsync(tempPath, jsonInput);
 
                 ProcessStartInfo start = new ProcessStartInfo
                 {
                     FileName = _pythonPath,
-                    Arguments = $"\"{_scriptPath}\" \"{_tempPath}\"",
+                    Arguments = $"\"{_scriptPath}\" \"{tempPath}\"",
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
@@ -90,6 +83,10 @@ namespace JobMarket.BLL.Services
             {
                 Console.WriteLine($"[CRITICAL] AI Match fallback: {ex.Message}");
                 return ComputeHeuristicMatch(job, cvs);
+            }
+            finally
+            {
+                try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
             }
         }
 

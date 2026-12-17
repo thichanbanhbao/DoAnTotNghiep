@@ -14,19 +14,18 @@ using System.Xml.Linq;
 namespace JobMarket.Web.Controllers
 {
     [Authorize]
-    [IgnoreAntiforgeryToken]
     public class FileUploadController : Controller
     {
         private readonly IWebHostEnvironment _env;
 
         private static readonly HashSet<string> AllowedImageExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg", ".ico"
+            ".jpg", ".jpeg", ".png", ".gif", ".webp"
         };
 
         private static readonly HashSet<string> AllowedFileExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp", ".svg",
+            ".jpg", ".jpeg", ".png", ".gif", ".webp",
             ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx",
             ".txt", ".csv", ".zip", ".rar", ".7z", ".mp3", ".mp4"
         };
@@ -45,16 +44,20 @@ namespace JobMarket.Web.Controllers
                 return Content("Không có tệp nào được tải lên.");
             }
 
-            var ext = Path.GetExtension(file.FileName);
-            if (string.IsNullOrEmpty(ext) || !AllowedFileExtensions.Contains(ext))
+            var kind = string.Equals(type, "Files", StringComparison.OrdinalIgnoreCase)
+                ? JobMarket.Web.Services.UploadKind.ImageOrDocument
+                : JobMarket.Web.Services.UploadKind.Image;
+            var validationError = JobMarket.Web.Services.UploadSecurity.Validate(file, kind);
+            if (validationError != null)
             {
                 if (!string.IsNullOrEmpty(CKEditorFuncNum))
                 {
-                    var errScript = $"<script type=\"text/javascript\">window.parent.CKEDITOR.tools.callFunction({SanitizeJs(CKEditorFuncNum)}, \"\", \"Định dạng tệp không được hỗ trợ.\");</script>";
+                    var errScript = $"<script type=\"text/javascript\">window.parent.CKEDITOR.tools.callFunction({SanitizeJs(CKEditorFuncNum)}, \"\", \"{SanitizeJs(validationError)}\");</script>";
                     return Content(errScript, "text/html; charset=utf-8");
                 }
-                return BadRequest(new { success = false, message = "Định dạng tệp không được hỗ trợ." });
+                return BadRequest(new { success = false, message = validationError });
             }
+            var ext = Path.GetExtension(file.FileName);
 
             var subFolder = string.Equals(type, "Files", StringComparison.OrdinalIgnoreCase) ? "files" : "blog";
             var directoryPath = Path.Combine(_env.WebRootPath, "uploads", subFolder);
