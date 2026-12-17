@@ -306,9 +306,10 @@ namespace JobMarket.Web.Controllers
                 TempData["PwError"] = "Mật khẩu hiện tại không đúng.";
                 return RedirectToAction(nameof(Index));
             }
-            if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6 || newPassword.Length > 100)
+            if (string.IsNullOrEmpty(newPassword) || newPassword.Length < 6 || newPassword.Length > 100 ||
+                !Regex.IsMatch(newPassword, @"^(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{6,100}$"))
             {
-                TempData["PwError"] = "Mật khẩu mới phải từ 6 đến 100 ký tự.";
+                TempData["PwError"] = "Mật khẩu mới phải từ 6–100 ký tự, có ít nhất 1 chữ viết hoa và 1 ký tự đặc biệt.";
                 return RedirectToAction(nameof(Index));
             }
             if (newPassword != confirmPassword)

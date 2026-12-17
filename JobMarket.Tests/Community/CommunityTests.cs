@@ -250,12 +250,23 @@ public class ProfileControllerTests
     {
         var e = new TestEnv(); var u = await e.AddUserAsync("A", "a@x.com");
         var c = Make(e, u.UserID);
-        await c.ChangePassword("pw", "newpass1", "newpass1");
+        await c.ChangePassword("pw", "NewPass@1", "NewPass@1");
         var fresh = e.Db.Users.Single(x => x.UserID == u.UserID);
-        Assert.True(BCryptHelper.VerifyPassword("newpass1", fresh.PasswordHash));
+        Assert.True(BCryptHelper.VerifyPassword("NewPass@1", fresh.PasswordHash));
         Assert.False(BCryptHelper.VerifyPassword("pw", fresh.PasswordHash));
         Assert.NotNull(c.TempData["PwSuccess"]);
         Assert.Single(e.Db.Notifications.Where(n => n.UserID == u.UserID));
+    }
+
+    [Fact]
+    public async Task ChangePassword_WeakPassword_Rejected()
+    {
+        var e = new TestEnv(); var u = await e.AddUserAsync("A", "a@x.com");
+        var c = Make(e, u.UserID);
+        await c.ChangePassword("pw", "newpass1", "newpass1");
+        Assert.NotNull(c.TempData["PwError"]);
+        var fresh = e.Db.Users.Single(x => x.UserID == u.UserID);
+        Assert.True(BCryptHelper.VerifyPassword("pw", fresh.PasswordHash));
     }
 
     [Fact]
