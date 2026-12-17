@@ -16,6 +16,7 @@ namespace JobMarket.Models.ViewModels
 
         [Required(ErrorMessage = "Vui lòng nhập mật khẩu")]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Mật khẩu phải từ 6-100 ký tự")]
+        [RegularExpression(@"^(?=.*[A-Z])(?=.*[^a-zA-Z0-9]).{6,100}$", ErrorMessage = "Mật khẩu phải có ít nhất 1 chữ viết hoa và 1 ký tự đặc biệt (VD: @, #, !, $...)")]
         [DataType(DataType.Password)]
         public string Password { get; set; } = null!;
 
