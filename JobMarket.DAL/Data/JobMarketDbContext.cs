@@ -162,7 +162,19 @@ namespace JobMarket.DAL.Data
                 new Category { CategoryID = 1, CategoryName = "IT - Phần mềm", IconClass = "fas fa-laptop-code" },
                 new Category { CategoryID = 2, CategoryName = "Marketing", IconClass = "fas fa-bullhorn" },
                 new Category { CategoryID = 3, CategoryName = "Kinh doanh / Bán hàng", IconClass = "fas fa-chart-line" },
-                new Category { CategoryID = 4, CategoryName = "Kế toán / Kiểm toán", IconClass = "fas fa-calculator" }
+                new Category { CategoryID = 4, CategoryName = "Kế toán / Kiểm toán", IconClass = "fas fa-calculator" },
+                new Category { CategoryID = 5, CategoryName = "Hành chính / Nhân sự", IconClass = "fas fa-users-cog" },
+                new Category { CategoryID = 6, CategoryName = "Thiết kế đồ họa / UI-UX", IconClass = "fas fa-palette" },
+                new Category { CategoryID = 7, CategoryName = "Tài chính / Ngân hàng", IconClass = "fas fa-university" },
+                new Category { CategoryID = 8, CategoryName = "Logistics / Xuất nhập khẩu", IconClass = "fas fa-shipping-fast" },
+                new Category { CategoryID = 9, CategoryName = "Chăm sóc khách hàng", IconClass = "fas fa-headset" },
+                new Category { CategoryID = 10, CategoryName = "Giáo dục / Đào tạo", IconClass = "fas fa-graduation-cap" },
+                new Category { CategoryID = 11, CategoryName = "Y tế / Dược phẩm", IconClass = "fas fa-heartbeat" },
+                new Category { CategoryID = 12, CategoryName = "Xây dựng / Kiến trúc", IconClass = "fas fa-hard-hat" },
+                new Category { CategoryID = 13, CategoryName = "Sản xuất / Vận hành", IconClass = "fas fa-industry" },
+                new Category { CategoryID = 14, CategoryName = "Du lịch / Nhà hàng - Khách sạn", IconClass = "fas fa-concierge-bell" },
+                new Category { CategoryID = 15, CategoryName = "Luật / Pháp lý", IconClass = "fas fa-balance-scale" },
+                new Category { CategoryID = 16, CategoryName = "Bất động sản", IconClass = "fas fa-building" }
             );
 
             // --- Seed Companies ---

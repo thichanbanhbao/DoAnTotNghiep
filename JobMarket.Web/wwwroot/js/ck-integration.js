@@ -827,9 +827,20 @@
         });
     });
 
+    function setContent(editorId, html) {
+        var inst = editorInstances[editorId];
+        if (inst) {
+            inst.setData(html || '');
+        } else {
+            var el = document.getElementById(editorId);
+            if (el) el.value = html || '';
+        }
+    }
+
     window.JM_CK = {
         initEditor: initEditor,
         insertTemplate: insertTemplate,
+        setContent: setContent,
         openFinder: openFinder,
         openMediaManager: openMediaManager,
         syncAll: syncAllEditors

@@ -333,10 +333,16 @@ namespace JobMarket.Web.Controllers
         // NHÀ TUYỂN DỤNG - CRUD Tin tuyển dụng
         // ==========================================
 
+        private async Task LoadCategoriesAsync()
+        {
+            ViewBag.Categories = await _context.Categories.AsNoTracking().OrderBy(c => c.CategoryName).ToListAsync();
+        }
+
         [HttpGet]
         [Authorize(Roles = "Employer")]
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
+            await LoadCategoriesAsync();
             return View(new JobPostViewModel());
         }
 
@@ -413,6 +419,7 @@ namespace JobMarket.Web.Controllers
             }
 
             ViewBag.JobId = id;
+            await LoadCategoriesAsync();
             return View(model);
         }
 

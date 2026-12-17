@@ -45,15 +45,29 @@
 
                     <div class="form-group-custom">
                         <label asp-for="Industry"></label>
-                        <select asp-for="Industry" class="form-input-custom">
+                        <select asp-for="Industry" id="industrySelect" class="form-input-custom">
                             <option value="">-- Chọn ngành nghề --</option>
-                            <option value="IT">Công nghệ thông tin</option>
-                            <option value="Marketing">Marketing / Truyền thông</option>
-                            <option value="Finance">Tài chính / Kế toán</option>
-                            <option value="Sales">Kinh doanh / Bán hàng</option>
-                            <option value="HR">Hành chính / Nhân sự</option>
+                            @if (ViewBag.Categories is IEnumerable<JobMarket.Models.Entities.Category> cats)
+                            {
+                                foreach (var c in cats)
+                                {
+                                    <option value="@c.CategoryName">@c.CategoryName</option>
+                                }
+                            }
+                            else
+                            {
+                                <option value="IT - Phần mềm">IT - Phần mềm</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="Kinh doanh / Bán hàng">Kinh doanh / Bán hàng</option>
+                                <option value="Kế toán / Kiểm toán">Kế toán / Kiểm toán</option>
+                                <option value="Hành chính / Nhân sự">Hành chính / Nhân sự</option>
+                            }
                         </select>
                         <span asp-validation-for="Industry" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group-custom form-full" style="margin-top:-8px;">
+                        <div id="hrPositionSuggestions" class="hr-pos-suggest-box"></div>
                     </div>
 
                     <div class="form-group-custom">
@@ -171,6 +185,7 @@
     
     
     <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+    <script src="~/js/hr-job-suggestions.js" asp-append-version="true"></script>
     <script>
         function handleLocationChange(sel) {
             var customInput = document.getElementById('customLocationInput');

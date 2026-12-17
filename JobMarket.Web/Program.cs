@@ -111,14 +111,34 @@ using (var scope = app.Services.CreateScope())
     }
     catch { }
 
-    // Đảm bảo cột Username tồn tại trên bảng Users & TxnRef trên bảng Transactions
+    // Đảm bảo cột Username tồn tại trên bảng Users & TxnRef trên bảng Transactions + Seed thêm ngành nghề
     try
     {
         db.Database.ExecuteSqlRaw(@"
             IF COL_LENGTH('Users', 'Username') IS NULL
                 ALTER TABLE Users ADD Username nvarchar(50) NULL;
             IF COL_LENGTH('Transactions', 'TxnRef') IS NULL
-                ALTER TABLE Transactions ADD TxnRef nvarchar(100) NULL;");
+                ALTER TABLE Transactions ADD TxnRef nvarchar(100) NULL;
+            IF OBJECT_ID('Categories', 'U') IS NOT NULL
+            BEGIN
+                INSERT INTO Categories (CategoryName, IconClass)
+                SELECT v.Name, v.Icon
+                FROM (VALUES
+                    (N'Hành chính / Nhân sự', 'fas fa-users-cog'),
+                    (N'Thiết kế đồ họa / UI-UX', 'fas fa-palette'),
+                    (N'Tài chính / Ngân hàng', 'fas fa-university'),
+                    (N'Logistics / Xuất nhập khẩu', 'fas fa-shipping-fast'),
+                    (N'Chăm sóc khách hàng', 'fas fa-headset'),
+                    (N'Giáo dục / Đào tạo', 'fas fa-graduation-cap'),
+                    (N'Y tế / Dược phẩm', 'fas fa-heartbeat'),
+                    (N'Xây dựng / Kiến trúc', 'fas fa-hard-hat'),
+                    (N'Sản xuất / Vận hành', 'fas fa-industry'),
+                    (N'Du lịch / Nhà hàng - Khách sạn', 'fas fa-concierge-bell'),
+                    (N'Luật / Pháp lý', 'fas fa-balance-scale'),
+                    (N'Bất động sản', 'fas fa-building')
+                ) AS v(Name, Icon)
+                WHERE NOT EXISTS (SELECT 1 FROM Categories c WHERE c.CategoryName = v.Name);
+            END");
     }
     catch { }
 
