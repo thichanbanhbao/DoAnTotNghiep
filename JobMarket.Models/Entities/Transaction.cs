@@ -20,6 +20,9 @@ namespace JobMarket.Models.Entities
         [MaxLength(50)]
         public string? PaymentMethod { get; set; }
 
+        [MaxLength(100)]
+        public string? TxnRef { get; set; }
+
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         // Navigation

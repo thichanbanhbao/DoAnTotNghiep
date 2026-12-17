@@ -111,12 +111,14 @@ using (var scope = app.Services.CreateScope())
     }
     catch { }
 
-    // Đảm bảo cột Username tồn tại trên bảng Users
+    // Đảm bảo cột Username tồn tại trên bảng Users & TxnRef trên bảng Transactions
     try
     {
         db.Database.ExecuteSqlRaw(@"
             IF COL_LENGTH('Users', 'Username') IS NULL
-                ALTER TABLE Users ADD Username nvarchar(50) NULL;");
+                ALTER TABLE Users ADD Username nvarchar(50) NULL;
+            IF COL_LENGTH('Transactions', 'TxnRef') IS NULL
+                ALTER TABLE Transactions ADD TxnRef nvarchar(100) NULL;");
     }
     catch { }
 

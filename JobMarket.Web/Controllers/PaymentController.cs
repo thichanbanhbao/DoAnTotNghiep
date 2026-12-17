@@ -151,8 +151,128 @@ namespace JobMarket.Web.Controllers
                 vnpay.AddRequestData("vnp_BankCode", bankCode);
             }
 
+            // Tạo bản ghi Pending với TxnRef để đối soát IPN & Return URL
+            _context.Transactions.Add(new Transaction
+            {
+                UserID = userId,
+                PlanID = plan.PlanID,
+                Amount = plan.Price,
+                Status = "Pending",
+                PaymentMethod = "VNPay",
+                TxnRef = txnRef,
+                CreatedAt = DateTime.Now
+            });
+            await _context.SaveChangesAsync();
+
             var paymentUrl = vnpay.CreateRequestUrl(vnp_Url, vnp_HashSecret);
             return Redirect(paymentUrl);
+        }
+
+        private async Task<(string RspCode, string Message)> ConfirmSuccessfulTransactionAsync(
+            string txnRef, int userId, SubscriptionPlan plan, decimal amount, string transactionNo, string bankCode)
+        {
+            if (amount > 0 && amount != plan.Price)
+                return ("04", "Invalid amount");
+
+            var existing = !string.IsNullOrWhiteSpace(txnRef)
+                ? await _context.Transactions.FirstOrDefaultAsync(t => t.TxnRef == txnRef)
+                : null;
+
+            if (existing != null && existing.Status == "Completed")
+                return ("02", "Order already confirmed");
+
+            string lockKey = !string.IsNullOrWhiteSpace(txnRef) ? txnRef : $"JM_{userId}_{plan.PlanID}_{transactionNo}";
+            if (!_processedTxnRefs.TryAdd(lockKey, 0))
+                return ("02", "Order already confirmed");
+
+            decimal paidAmount = amount > 0 ? amount : plan.Price;
+            await _userService.UpgradeToPremiumAsync(userId, plan.DurationDays);
+
+            if (existing != null)
+            {
+                existing.Status = "Completed";
+                existing.Amount = paidAmount;
+            }
+            else
+            {
+                _context.Transactions.Add(new Transaction
+                {
+                    UserID = userId,
+                    PlanID = plan.PlanID,
+                    Amount = paidAmount,
+                    Status = "Completed",
+                    PaymentMethod = "VNPay",
+                    TxnRef = txnRef,
+                    CreatedAt = DateTime.Now
+                });
+            }
+            await _context.SaveChangesAsync();
+
+            var updatedUser = await _userService.GetByIdAsync(userId);
+            if (updatedUser != null && !string.IsNullOrWhiteSpace(updatedUser.Email))
+            {
+                await _emailService.SendPremiumReceiptEmailAsync(
+                    updatedUser.Email,
+                    updatedUser.FullName,
+                    plan.Name,
+                    paidAmount,
+                    plan.DurationDays,
+                    updatedUser.PremiumExpirationDate,
+                    transactionNo,
+                    bankCode);
+            }
+            return ("00", "Confirm Success");
+        }
+
+        // GET: /Payment/VnPayIpn (Server-to-Server callback theo chuẩn VNPay)
+        [HttpGet]
+        [AllowAnonymous]
+        public async Task<IActionResult> VnPayIpn()
+        {
+            var vnpay = new VnPayLibrary();
+            foreach (var (key, value) in Request.Query)
+            {
+                if (!string.IsNullOrEmpty(key) && key.StartsWith("vnp_"))
+                    vnpay.AddResponseData(key, value.ToString());
+            }
+
+            var vnp_HashSecret = _configuration["VnPay:HashSecret"] ?? "";
+            var vnp_SecureHash = Request.Query["vnp_SecureHash"].ToString();
+            if (!vnpay.ValidateSignature(vnp_SecureHash, vnp_HashSecret))
+                return Json(new { RspCode = "97", Message = "Invalid signature" });
+
+            var vnp_ResponseCode = vnpay.GetResponseData("vnp_ResponseCode");
+            var vnp_TransactionNo = vnpay.GetResponseData("vnp_TransactionNo");
+            var vnp_TxnRef = vnpay.GetResponseData("vnp_TxnRef");
+            var vnp_AmountStr = vnpay.GetResponseData("vnp_Amount");
+            var vnp_BankCode = vnpay.GetResponseData("vnp_BankCode");
+
+            decimal amount = long.TryParse(vnp_AmountStr, out var rawAmount) ? rawAmount / 100m : 0;
+            int userId = 0, planId = 0;
+            var parts = vnp_TxnRef.Split('_');
+            if (parts.Length >= 3)
+            {
+                int.TryParse(parts[1], out userId);
+                int.TryParse(parts[2], out planId);
+            }
+
+            var plan = await _context.SubscriptionPlans.FindAsync(planId);
+            if (userId <= 0 || plan == null)
+                return Json(new { RspCode = "01", Message = "Order not found" });
+
+            if (vnp_ResponseCode == "00")
+            {
+                var (rspCode, msg) = await ConfirmSuccessfulTransactionAsync(vnp_TxnRef, userId, plan, amount, vnp_TransactionNo, vnp_BankCode);
+                return Json(new { RspCode = rspCode, Message = msg });
+            }
+
+            var pending = await _context.Transactions.FirstOrDefaultAsync(t => t.TxnRef == vnp_TxnRef && t.Status == "Pending");
+            if (pending != null)
+            {
+                pending.Status = "Failed";
+                await _context.SaveChangesAsync();
+            }
+            return Json(new { RspCode = "00", Message = "Confirm Success" });
         }
 
         // GET: /Payment/VnPayReturn
@@ -218,48 +338,14 @@ namespace JobMarket.Web.Controllers
 
             if (checkSignature && vnp_ResponseCode == "00")
             {
-                string txnKey = !string.IsNullOrWhiteSpace(vnp_TxnRef)
-                    ? vnp_TxnRef
-                    : $"JM_{userId}_{planId}_{vnp_TransactionNo}";
-
-                bool recentlyCompleted = userId > 0 && plan != null && await _context.Transactions.AnyAsync(t =>
-                    t.UserID == userId &&
-                    t.PlanID == plan.PlanID &&
-                    t.Status == "Completed" &&
-                    t.CreatedAt >= DateTime.Now.AddMinutes(-2));
-
-                // 1. Nâng cấp tài khoản & ghi nhận giao dịch duy nhất 1 lần (chống F5 / trùng lặp)
-                if (userId > 0 && plan != null && !recentlyCompleted && _processedTxnRefs.TryAdd(txnKey, 0))
+                if (userId > 0 && plan != null)
                 {
-                    await _userService.UpgradeToPremiumAsync(userId, plan.DurationDays);
-
-                    // 2. Lưu lịch sử giao dịch vào database
-                    decimal paidAmount = amount > 0 ? amount : plan.Price;
-                    var transaction = new Transaction
+                    var (rspCode, _) = await ConfirmSuccessfulTransactionAsync(vnp_TxnRef, userId, plan, amount, vnp_TransactionNo, vnp_BankCode);
+                    if (rspCode == "04")
                     {
-                        UserID = userId,
-                        PlanID = plan.PlanID,
-                        Amount = paidAmount,
-                        Status = "Completed",
-                        PaymentMethod = "VNPay",
-                        CreatedAt = DateTime.Now
-                    };
-                    _context.Transactions.Add(transaction);
-                    await _context.SaveChangesAsync();
-
-                    // 3. Gửi email biên lai (thông báo trong tài khoản đã được tạo trong UpgradeToPremiumAsync)
-                    var updatedUser = await _userService.GetByIdAsync(userId);
-                    if (updatedUser != null && !string.IsNullOrWhiteSpace(updatedUser.Email))
-                    {
-                        await _emailService.SendPremiumReceiptEmailAsync(
-                            updatedUser.Email,
-                            updatedUser.FullName,
-                            plan.Name,
-                            paidAmount,
-                            plan.DurationDays,
-                            updatedUser.PremiumExpirationDate,
-                            vnp_TransactionNo,
-                            vnp_BankCode);
+                        ViewBag.IsSuccess = false;
+                        ViewBag.Message = "Số tiền thanh toán không khớp với giá gói dịch vụ!";
+                        return View("VnPayReturn");
                     }
                 }
 
