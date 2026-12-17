@@ -190,3 +190,28 @@
     border-color: var(--primary);
     color: var(--primary);
 }
+
+.hr-pos-suggest-box {
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--surface-2, #f8fafc);
+    border: 1px dashed var(--border, #cbd5e1);
+}
+.hr-suggest-title {
+    font-size: 12.5px;
+    color: var(--text-body, #475569);
+    margin-bottom: 8px;
+}
+.hr-suggest-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.hr-pos-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px !important;
+    font-weight: 600;
+}
