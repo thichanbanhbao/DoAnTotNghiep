@@ -129,7 +129,11 @@ h1, h2, h3, h4 { color: var(--ds-ink); letter-spacing: -0.015em; }
 .industry-card:hover, .company-card:hover, .news-card:hover { transform: translateY(-5px); box-shadow: var(--ds-shadow); border-color: var(--ds-primary-100); }
 .industry-icon { background: var(--ds-grad) !important; color: #fff !important; border-radius: 16px !important; box-shadow: var(--ds-shadow-green); }
 .stats-section { background: var(--ds-grad-hero) !important; }
-.cta-wrapper { background: var(--ds-grad-hero) !important; border-radius: var(--ds-radius-lg) !important; box-shadow: var(--ds-shadow-lg); }
+.cta-wrapper { background: var(--ds-grad-hero) !important; border-radius: var(--ds-radius-lg) !important; box-shadow: var(--ds-shadow-lg); padding: 48px 56px; gap: 48px !important; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.08); }
+.cta-wrapper .cta-image { display: flex; justify-content: center; align-items: center; }
+.cta-wrapper .cta-image img { display: block; max-width: 100%; height: auto; }
+@media (max-width: 992px) { .cta-wrapper { padding: 36px 28px; gap: 32px !important; } }
+@media (max-width: 576px) { .cta-wrapper { padding: 28px 18px; border-radius: 16px !important; } .cta-buttons { flex-wrap: wrap; } }
 
 /* ---------- Home: new sections ---------- */
 .hm-stats { margin-top: -46px; position: relative; z-index: 5; }

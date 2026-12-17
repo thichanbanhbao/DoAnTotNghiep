@@ -1280,6 +1280,7 @@ button {
 }
 .cta-content {
   flex: 1;
+  min-width: 0;
 }
 .cta-content h2 {
   font-size: 34px;
@@ -1311,7 +1312,8 @@ button {
 }
 
 .cta-image {
-  flex: 0 0 380px;
+  flex: 0 1 380px;
+  min-width: 0;
 }
 .cta-placeholder {
   width: 100%;
