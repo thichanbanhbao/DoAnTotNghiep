@@ -402,6 +402,7 @@ namespace JobMarket.Web.Controllers
 
                 ModelState.AddModelError("", "Bạn cần tạo hồ sơ công ty trước khi đăng tin.");
             }
+            await LoadCategoriesAsync();
             return View(model);
         }
 
@@ -443,6 +444,7 @@ namespace JobMarket.Web.Controllers
             }
 
             ViewBag.JobId = id;
+            await LoadCategoriesAsync();
             return View(model);
         }
 

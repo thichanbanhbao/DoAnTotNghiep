@@ -138,6 +138,147 @@ using (var scope = app.Services.CreateScope())
                     (N'Bất động sản', 'fas fa-building')
                 ) AS v(Name, Icon)
                 WHERE NOT EXISTS (SELECT 1 FROM Categories c WHERE c.CategoryName = v.Name);
+            END
+
+            IF OBJECT_ID('Jobs', 'U') IS NOT NULL AND OBJECT_ID('Categories', 'U') IS NOT NULL
+            BEGIN
+                DECLARE @CatIT INT = (SELECT TOP 1 CategoryID FROM Categories WHERE CategoryName = N'IT - Phần mềm');
+                DECLARE @CatDesign INT = (SELECT TOP 1 CategoryID FROM Categories WHERE CategoryName = N'Thiết kế đồ họa / UI-UX');
+                DECLARE @CatBanking INT = (SELECT TOP 1 CategoryID FROM Categories WHERE CategoryName = N'Tài chính / Ngân hàng');
+                DECLARE @CatSales INT = (SELECT TOP 1 CategoryID FROM Categories WHERE CategoryName = N'Kinh doanh / Bán hàng');
+
+                -- 1. Chuẩn hóa các công việc bị gán nhầm nhóm ngành từ dữ liệu seed cũ (khi mới có 4 ngành đầu)
+                IF @CatIT IS NOT NULL
+                BEGIN
+                    UPDATE Jobs SET CategoryID = @CatIT
+                    WHERE (Title LIKE N'%Data Analyst%' OR Title LIKE N'%Business Intelligence%' OR Title LIKE N'%Business Analyst%')
+                      AND (CategoryID IS NULL OR CategoryID = @CatSales);
+
+                    UPDATE Jobs SET CategoryID = @CatIT
+                    WHERE CategoryID IS NULL
+                      AND (Title LIKE N'%tester%' OR Title LIKE N'%QA%' OR Title LIKE N'%QC%'
+                           OR Title LIKE N'%Python%' OR Title LIKE N'%Developer%' OR Title LIKE N'%Engineer%'
+                           OR Title LIKE N'%.NET%' OR Title LIKE N'%Java%' OR Title LIKE N'%Frontend%' OR Title LIKE N'%Backend%');
+                END
+
+                IF @CatDesign IS NOT NULL
+                BEGIN
+                    UPDATE Jobs SET CategoryID = @CatDesign
+                    WHERE (Title LIKE N'%UI/UX%' OR Title LIKE N'%UI-UX%' OR Title LIKE N'%Product Designer%' OR Title LIKE N'%Graphic Designer%')
+                      AND (CategoryID IS NULL OR CategoryID <> @CatDesign);
+                END
+
+                IF @CatBanking IS NOT NULL
+                BEGIN
+                    UPDATE Jobs SET CategoryID = @CatBanking
+                    WHERE (Title LIKE N'%Corporate RM%' OR Title LIKE N'%Tín dụng%' OR Title LIKE N'%Ngân hàng%')
+                      AND (CategoryID IS NULL OR CategoryID = @CatSales);
+                END
+
+                -- Đảm bảo không còn bản ghi Job nào bị CategoryID = NULL
+                IF @CatIT IS NOT NULL
+                BEGIN
+                    UPDATE Jobs SET CategoryID = @CatIT WHERE CategoryID IS NULL;
+                END
+
+                -- 2. Chuẩn hóa cột Experience cho các job seed cũ bị NULL để bộ lọc Kinh nghiệm khớp chính xác
+                UPDATE Jobs SET Experience = N'3-5'
+                WHERE Experience IS NULL AND (Title LIKE N'%Senior%' OR Title LIKE N'%Lead%' OR Title LIKE N'%Manager%' OR Requirements LIKE N'%3 năm%' OR Requirements LIKE N'%4 năm%' OR Requirements LIKE N'%3+ năm%');
+
+                UPDATE Jobs SET Experience = N'Junior'
+                WHERE Experience IS NULL AND (Title LIKE N'%Junior%' OR Title LIKE N'%Fresher%' OR Requirements LIKE N'%dưới 1 năm%');
+
+                UPDATE Jobs SET Experience = N'1-2'
+                WHERE Experience IS NULL;
+
+                -- 3. Bổ sung việc làm mẫu chuẩn chuyên môn cho đầy đủ 16 nhóm ngành (idempotent theo Title)
+                DECLARE @DefaultCo INT = (SELECT TOP 1 CompanyID FROM Companies ORDER BY CompanyID);
+                IF @DefaultCo IS NOT NULL
+                BEGIN
+                    DECLARE @CoFpt INT = ISNULL((SELECT TOP 1 CompanyID FROM Companies WHERE CompanyName LIKE N'%FPT%'), @DefaultCo);
+                    DECLARE @CoViettel INT = ISNULL((SELECT TOP 1 CompanyID FROM Companies WHERE CompanyName LIKE N'%Viettel%'), @DefaultCo);
+                    DECLARE @CoShopee INT = ISNULL((SELECT TOP 1 CompanyID FROM Companies WHERE CompanyName LIKE N'%Shopee%'), @DefaultCo);
+                    DECLARE @CoTcb INT = ISNULL((SELECT TOP 1 CompanyID FROM Companies WHERE CompanyName LIKE N'%Techcombank%'), @DefaultCo);
+                    DECLARE @CoMomo INT = ISNULL((SELECT TOP 1 CompanyID FROM Companies WHERE CompanyName LIKE N'%MoMo%'), @DefaultCo);
+                    DECLARE @CoVin INT = ISNULL((SELECT TOP 1 CompanyID FROM Companies WHERE CompanyName LIKE N'%Vingroup%'), @DefaultCo);
+
+                    INSERT INTO Jobs (CompanyID, CategoryID, Title, Description, Requirements, Benefits, SalaryMin, SalaryMax, SalaryText, Location, JobType, Experience, Status, IsHot, IsUrgent, IsNew, CreatedAt, ExpirationDate)
+                    SELECT v.CompanyID, c.CategoryID, v.Title, v.Description, v.Requirements, v.Benefits, v.SalaryMin, v.SalaryMax, v.SalaryText, v.Location, v.JobType, v.Experience, N'Active', v.IsHot, v.IsUrgent, v.IsNew, GETDATE(), DATEADD(DAY, 45, GETDATE())
+                    FROM (VALUES
+                        (@CoViettel, N'Kinh doanh / Bán hàng', N'Chuyên viên Kinh doanh Giải pháp Doanh nghiệp B2B (Account Executive)',
+                            N'<p>Tìm kiếm, tư vấn và phát triển khách hàng doanh nghiệp cho các giải pháp chuyển đổi số, Cloud và hạ tầng CNTT. Xây dựng kế hoạch kinh doanh, đàm phán hợp đồng và chăm sóc khách hàng trọng điểm.</p>',
+                            N'<p>- Kinh nghiệm 1 - 2 năm mảng kinh doanh B2B, phần mềm hoặc giải pháp doanh nghiệp.<br/>- Kỹ năng giao tiếp, thuyết trình, đàm phán và chốt hợp đồng tốt.</p>',
+                            N'<p>- Lương cứng + Hoa hồng doanh số hấp dẫn.<br/>- Thưởng quý/năm, bảo hiểm sức khỏe toàn diện.</p>',
+                            18, 35, N'18 - 35 Triệu', N'Hà Nội', N'Toàn thời gian', N'1-2', CAST(1 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoShopee, N'Kinh doanh / Bán hàng', N'Trưởng nhóm Phát triển Kinh doanh Thương mại Điện tử (Key Account Sales Lead)',
+                            N'<p>Quản lý và mở rộng danh mục đối tác thương hiệu lớn (Key Accounts) trên sàn TMĐT. Tư vấn chiến lược tăng trưởng doanh số, gói hiển thị và chương trình Mega Campaign cho nhà bán hàng.</p>',
+                            N'<p>- Từ 3 năm kinh nghiệm Sales / Key Account Management trong lĩnh vực TMĐT, FMCG hoặc Bán lẻ.<br/>- Tư duy phân tích số liệu doanh thu và dẫn dắt đội nhóm.</p>',
+                            N'<p>- Thu nhập cạnh tranh theo KPI tăng trưởng ngành hàng.<br/>- Môi trường năng động, lộ trình thăng tiến rõ ràng.</p>',
+                            22, 40, N'22 - 40 Triệu', N'TP. Hồ Chí Minh', N'Toàn thời gian', N'3-5', CAST(1 AS BIT), CAST(1 AS BIT), CAST(0 AS BIT)),
+                        (@CoShopee, N'Thiết kế đồ họa / UI-UX', N'Chuyên viên Thiết kế Đồ họa & Nhận diện Thương hiệu (Senior Graphic Designer)',
+                            N'<p>Thiết kế bộ nhận diện chủ đạo (Key Visual), banner chiến dịch Mega Sale và ấn phẩm truyền thông đa kênh. Phối hợp cùng đội ngũ Creative & Brand để đảm bảo chất lượng thẩm mỹ đồng nhất.</p>',
+                            N'<p>- Thành thạo Adobe Photoshop, Illustrator, After Effects/Figma cơ bản.<br/>- Có Portfolio nổi bật trong mảng E-commerce, Agency hoặc Digital Brand (1 - 2 năm kinh nghiệm).</p>',
+                            N'<p>- Cấp máy MacBook làm việc, thưởng dự án sáng tạo.<br/>- Bảo hiểm sức khỏe cao cấp và 15 ngày phép/năm.</p>',
+                            16, 26, N'16 - 26 Triệu', N'TP. Hồ Chí Minh', N'Toàn thời gian', N'1-2', CAST(0 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoTcb, N'Tài chính / Ngân hàng', N'Chuyên viên Phân tích Đầu tư & Tài chính Doanh nghiệp (FP&A / CFA)',
+                            N'<p>Xây dựng mô hình tài chính, phân tích hiệu quả danh mục đầu tư, lập dự báo dòng tiền và báo cáo quản trị chiến lược cho khối Ngân hàng Bán buôn.</p>',
+                            N'<p>- Tốt nghiệp Đại học chuyên ngành Tài chính - Ngân hàng, Đầu tư; ưu tiên ứng viên có CFA Level 1/2.<br/>- Từ 2 - 4 năm kinh nghiệm phân tích tài chính, định giá hoặc tín dụng doanh nghiệp.</p>',
+                            N'<p>- Thưởng hiệu quả kinh doanh 3 - 6 tháng lương.<br/>- Gói vay ưu đãi CBNV và bảo hiểm Techcare.</p>',
+                            25, 42, N'25 - 42 Triệu', N'Hà Nội', N'Toàn thời gian', N'3-5', CAST(1 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoFpt, N'Hành chính / Nhân sự', N'Chuyên viên Tuyển dụng Công nghệ (IT Talent Acquisition Specialist)',
+                            N'<p>Phụ trách quy trình tuyển dụng trọn gói (End-to-end Recruitment) cho các dự án phần mềm quốc tế (Java, .NET, Cloud, AI). Xây dựng nguồn ứng viên chất lượng và thương hiệu tuyển dụng.</p>',
+                            N'<p>- Từ 1 - 2 năm kinh nghiệm tuyển dụng IT tại doanh nghiệp công nghệ hoặc Headhunt.<br/>- Kỹ năng phỏng vấn đánh giá năng lực (Behavioral Interview) và tiếng Anh giao tiếp tốt.</p>',
+                            N'<p>- Thưởng tuyển dụng theo từng vị trí onboard thành công.<br/>- Khám sức khỏe định kỳ, bảo hiểm FPT Care.</p>',
+                            15, 25, N'15 - 25 Triệu', N'Hà Nội', N'Toàn thời gian', N'1-2', CAST(0 AS BIT), CAST(1 AS BIT), CAST(1 AS BIT)),
+                        (@CoShopee, N'Logistics / Xuất nhập khẩu', N'Chuyên viên Điều phối Chuỗi cung ứng & Vận hành Kho vận (Logistics Specialist)',
+                            N'<p>Quản lý kế hoạch điều phối luồng hàng hóa, tối ưu thời gian giao nhận chặng cuối (Last-mile Delivery) và kiểm soát chứng từ xuất nhập khẩu cho kho ngoại quan.</p>',
+                            N'<p>- Tốt nghiệp chuyên ngành Logistics, Quản lý chuỗi cung ứng, Kinh tế đối ngoại.<br/>- Từ 1 - 2 năm kinh nghiệm vận hành kho vận, 3PL hoặc thủ tục hải quan / XNK.</p>',
+                            N'<p>- Phụ cấp ca/vận hành, thưởng KPI giao vận.<br/>- Bảo hiểm sức khỏe toàn diện và cơ hội luân chuyển quốc tế.</p>',
+                            15, 24, N'15 - 24 Triệu', N'TP. Hồ Chí Minh', N'Toàn thời gian', N'1-2', CAST(0 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoMomo, N'Chăm sóc khách hàng', N'Chuyên viên Chăm sóc Khách hàng & Đảm bảo Chất lượng Dịch vụ (CSKH)',
+                            N'<p>Tiếp nhận, tư vấn và giải đáp thắc mắc của khách hàng & đối tác thanh toán qua kênh đa phương tiện (Hotline, Livechat, Email). Phối hợp xử lý khiếu nại giao dịch nhanh chóng.</p>',
+                            N'<p>- Giọng nói rõ ràng, kỹ năng lắng nghe và xử lý tình huống bình tĩnh, tận tâm.<br/>- Chấp nhận sinh viên mới tốt nghiệp hoặc ứng viên chưa có kinh nghiệm (được đào tạo bài bản).</p>',
+                            N'<p>- Lương cứng + Thưởng chất lượng cuộc gọi (CSAT).<br/>- Đóng BHXH đầy đủ, môi trường trẻ trung hiện đại.</p>',
+                            10, 15, N'10 - 15 Triệu', N'TP. Hồ Chí Minh', N'Toàn thời gian', N'None', CAST(0 AS BIT), CAST(1 AS BIT), CAST(1 AS BIT)),
+                        (@CoFpt, N'Giáo dục / Đào tạo', N'Chuyên viên Đào tạo & Phát triển Năng lực Nhân sự (L&D / Corporate Trainer)',
+                            N'<p>Thiết kế khung chương trình đào tạo hội nhập, kỹ năng mềm và quản lý học viện nội bộ. Tổ chức đánh giá hiệu quả sau đào tạo và phát triển lộ trình nghề nghiệp cho nhân sự.</p>',
+                            N'<p>- Kinh nghiệm 1 - 2 năm trong lĩnh vực Đào tạo doanh nghiệp (L&D), Giáo dục hoặc Phát triển tổ chức.<br/>- Kỹ năng đứng lớp, biên soạn học liệu E-learning và thuyết trình cuốn hút.</p>',
+                            N'<p>- Tài trợ 100% các chứng chỉ đào tạo quốc tế.<br/>- Chế độ nghỉ mát, bảo hiểm FPT Care cho bản thân và gia đình.</p>',
+                            16, 26, N'16 - 26 Triệu', N'Hà Nội', N'Toàn thời gian', N'1-2', CAST(0 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoVin, N'Y tế / Dược phẩm', N'Dược sĩ Lâm sàng & Đảm bảo Chất lượng Dược phẩm (Hệ thống Y tế)',
+                            N'<p>Tư vấn sử dụng thuốc an toàn, hợp lý tại bệnh viện; thẩm định y lệnh, theo dõi phản ứng thuốc và kiểm soát tiêu chuẩn bảo quản GSP/GPP cho danh mục dược phẩm.</p>',
+                            N'<p>- Tốt nghiệp Đại học Dược, có Chứng chỉ hành nghề Dược hoặc từ 1 - 2 năm kinh nghiệm tại bệnh viện / chuỗi nhà thuốc chuẩn GPP.<br/>- Cẩn thận, chuẩn mực đạo đức nghề nghiệp và đọc hiểu tài liệu y khoa tiếng Anh.</p>',
+                            N'<p>- Ưu đãi khám chữa bệnh tiêu chuẩn quốc tế cho nhân viên & người thân.<br/>- Thu nhập cạnh tranh, đào tạo liên tục CME.</p>',
+                            18, 30, N'18 - 30 Triệu', N'Hà Nội', N'Toàn thời gian', N'1-2', CAST(1 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoVin, N'Xây dựng / Kiến trúc', N'Kỹ sư Quản lý Dự án Xây dựng & Giám sát Thi công (Khu đô thị)',
+                            N'<p>Quản lý tiến độ, chất lượng kỹ thuật và an toàn lao động tại công trường dự án khu đô thị phức hợp. Phối hợp thẩm tra bản vẽ thiết kế, nghiệm thu khối lượng cùng nhà thầu.</p>',
+                            N'<p>- Tốt nghiệp Đại học Xây dựng Dân dụng & Công nghiệp, Kiến trúc.<br/>- Từ 3 - 5 năm kinh nghiệm giám sát hoặc quản lý dự án cao tầng; thành thạo AutoCAD, Revit/MS Project.</p>',
+                            N'<p>- Phụ cấp công trường, thưởng tiến độ bàn giao dự án.<br/>- Bảo hiểm tai nạn & sức khỏe 24/7, ưu đãi mua nhà nội bộ.</p>',
+                            22, 38, N'22 - 38 Triệu', N'Hà Nội', N'Toàn thời gian', N'3-5', CAST(1 AS BIT), CAST(1 AS BIT), CAST(0 AS BIT)),
+                        (@CoVin, N'Sản xuất / Vận hành', N'Kỹ sư Quản lý Sản xuất & Tối ưu Vận hành Nhà máy (Lean / QA-QC)',
+                            N'<p>Điều hành dây chuyền sản xuất tự động hóa, áp dụng Lean / Six Sigma để giảm tỷ lệ lỗi, tối ưu năng suất thiết bị tổng thể (OEE) và kiểm soát tiêu chuẩn ISO.</p>',
+                            N'<p>- Tốt nghiệp Kỹ thuật Cơ khí, Tự động hóa, Quản lý Công nghiệp.<br/>- Từ 3 năm kinh nghiệm quản lý sản xuất, QA/QC hoặc cải tiến quy trình tại nhà máy quy mô lớn.</p>',
+                            N'<p>- Xe đưa đón tuyến Hà Nội - Hải Phòng / hỗ trợ ký túc xá chuyên gia.<br/>- Thưởng năng suất sản xuất và tháng lương 13+.</p>',
+                            20, 35, N'20 - 35 Triệu', N'Hải Phòng', N'Toàn thời gian', N'3-5', CAST(0 AS BIT), CAST(1 AS BIT), CAST(1 AS BIT)),
+                        (@CoVin, N'Du lịch / Nhà hàng - Khách sạn', N'Quản lý Điều hành Dịch vụ Khách sạn & Nghỉ dưỡng 5 Sao (Hospitality Manager)',
+                            N'<p>Quản lý vận hành khối Tiền sảnh & Ẩm thực (Front Office / F&B) theo tiêu chuẩn nghỉ dưỡng 5 sao quốc tế. Đảm bảo trải nghiệm khách lưu trú và đào tạo nghiệp vụ đội ngũ.</p>',
+                            N'<p>- Tốt nghiệp Quản trị Khách sạn - Du lịch; giao tiếp tiếng Anh lưu loát.<br/>- Từ 3 năm kinh nghiệm vị trí Giám sát / Quản lý tại Resort hoặc Khách sạn 4 - 5 sao.</p>',
+                            N'<p>- Hỗ trợ lưu trú & ăn ca tiêu chuẩn khách sạn.<br/>- Phí phục vụ (Service Charge) hàng tháng + thưởng mùa cao điểm.</p>',
+                            18, 30, N'18 - 30 Triệu', N'Đà Nẵng', N'Toàn thời gian', N'3-5', CAST(0 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoTcb, N'Luật / Pháp lý', N'Chuyên viên Pháp chế Doanh nghiệp & Tuân thủ (Corporate Legal Counsel)',
+                            N'<p>Thẩm định pháp lý hợp đồng thương mại, hồ sơ tín dụng doanh nghiệp và quy chế nội bộ. Tư vấn tuân thủ quy định pháp luật về tài chính - ngân hàng và bảo vệ dữ liệu.</p>',
+                            N'<p>- Tốt nghiệp Cử nhân Luật (Luật Kinh tế / Luật Thương mại).<br/>- Từ 3 năm kinh nghiệm pháp chế doanh nghiệp, ngân hàng hoặc công ty luật uy tín.</p>',
+                            N'<p>- Chế độ đãi ngộ cạnh tranh khối Hội sở.<br/>- Bảo hiểm sức khỏe cao cấp, lộ trình lên Trưởng nhóm Pháp chế.</p>',
+                            22, 36, N'22 - 36 Triệu', N'Hà Nội', N'Toàn thời gian', N'3-5', CAST(0 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT)),
+                        (@CoVin, N'Bất động sản', N'Chuyên viên Tư vấn & Phát triển Kinh doanh Bất động sản Dự án',
+                            N'<p>Tư vấn danh mục sản phẩm căn hộ, nhà phố thương mại từ chủ đầu tư; phân tích bài toán dòng tiền đầu tư, hỗ trợ khách hàng thủ tục pháp lý và giải ngân ngân hàng.</p>',
+                            N'<p>- Kinh nghiệm 1 - 2 năm tư vấn bất động sản dự án, tài chính cá nhân hoặc bán hàng cao cấp.<br/>- Kỹ năng tư vấn chuyên nghiệp, am hiểu thị trường và chăm sóc khách hàng dài hạn.</p>',
+                            N'<p>- Lương cứng ổn định + Hoa hồng giao dịch lũy tiến cao + Thưởng nóng.<br/>- Cung cấp giỏ hàng trực tiếp chủ đầu tư và data khách hàng MKT.</p>',
+                            15, 35, N'15 - 35 Triệu', N'TP. Hồ Chí Minh', N'Toàn thời gian', N'1-2', CAST(1 AS BIT), CAST(0 AS BIT), CAST(1 AS BIT))
+                    ) AS v(CompanyID, CatName, Title, Description, Requirements, Benefits, SalaryMin, SalaryMax, SalaryText, Location, JobType, Experience, IsHot, IsUrgent, IsNew)
+                    JOIN Categories c ON c.CategoryName = v.CatName
+                    WHERE NOT EXISTS (SELECT 1 FROM Jobs j WHERE j.Title = v.Title);
+                END
             END");
     }
     catch { }

@@ -99,15 +99,16 @@ namespace JobMarket.DAL.Repositories
             if (categoryId.HasValue && categoryId.Value > 0)
                 query = query.Where(j => j.CategoryID == categoryId.Value);
 
-            // Filter job types (hỗ trợ thêm Remote / Từ xa)
-            if (jobTypes != null && jobTypes.Any())
+            // Filter job types (đồng bộ cả tiếng Việt và tiếng Anh có/không gạch nối: Full-time, FullTime, Toàn thời gian...)
+            if (jobTypes != null && jobTypes.Any(jt => !string.IsNullOrWhiteSpace(jt)))
             {
-                var expandedJobTypes = new List<string>(jobTypes);
-                if (jobTypes.Contains("Toàn thời gian")) expandedJobTypes.Add("FullTime");
-                if (jobTypes.Contains("Bán thời gian")) expandedJobTypes.Add("PartTime");
-                if (jobTypes.Contains("Thực tập")) { expandedJobTypes.Add("Intern"); expandedJobTypes.Add("Internship"); }
-                if (jobTypes.Contains("Remote") || jobTypes.Contains("Làm việc từ xa")) { expandedJobTypes.Add("Remote"); expandedJobTypes.Add("Làm việc từ xa"); }
-                
+                var expandedJobTypes = new List<string>(jobTypes.Where(jt => !string.IsNullOrWhiteSpace(jt)));
+                if (jobTypes.Contains("Toàn thời gian")) { expandedJobTypes.Add("FullTime"); expandedJobTypes.Add("Full-time"); expandedJobTypes.Add("Full time"); }
+                if (jobTypes.Contains("Bán thời gian")) { expandedJobTypes.Add("PartTime"); expandedJobTypes.Add("Part-time"); expandedJobTypes.Add("Part time"); }
+                if (jobTypes.Contains("Thực tập")) { expandedJobTypes.Add("Intern"); expandedJobTypes.Add("Internship"); expandedJobTypes.Add("Thực tập sinh"); }
+                if (jobTypes.Contains("Remote") || jobTypes.Contains("Làm việc từ xa")) { expandedJobTypes.Add("Remote"); expandedJobTypes.Add("Làm việc từ xa"); expandedJobTypes.Add("Hybrid"); }
+                if (jobTypes.Contains("Freelance")) { expandedJobTypes.Add("Freelance"); expandedJobTypes.Add("Contract"); expandedJobTypes.Add("Thời vụ"); }
+
                 query = query.Where(j => j.JobType != null && (expandedJobTypes.Contains(j.JobType) || (jobTypes.Contains("Remote") && j.JobType.Contains("Remote"))));
             }
 
