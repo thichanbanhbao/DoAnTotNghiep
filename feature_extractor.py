@@ -21,7 +21,7 @@ class MultiFeatureExtractor(BaseEstimator, TransformerMixin):
       6. cosine_sim     — Độ tương đồng ngữ nghĩa TF-IDF Cosine
     """
     def __init__(self):
-        self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)
+        self.vectorizer = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1, max_features=20000)
 
     def fit(self, X, y=None):
         # Import lazy để tránh vòng lặp circular import

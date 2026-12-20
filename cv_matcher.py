@@ -163,14 +163,15 @@ def preprocess_text(text):
 # 3. THUẬT TOÁN TRÍCH XUẤT THỰC THỂ TỰ XÂY DỰNG (CUSTOM NER / IE)
 # ==============================================================================
 _NEGATION_CLAUSE_REGEX = re.compile(
-    r'(?:chưa biết|không biết|chưa làm|không làm|chưa dùng|chưa từng|chưa nắm được|chưa học|chưa có kiến thức|không thành thạo)[^.;\n]*',
+    r'(?:chưa biết|không biết|chưa làm|không làm|chưa dùng|chưa từng|chưa nắm được|chưa học|chưa có kiến thức|không thành thạo|no experience (?:in|with)|not familiar with|don\'t know|do not know|lack of experience (?:in|with)|haven\'t used|never used)[^.;\n]*',
     re.IGNORECASE
 )
 
 def extract_skills_from_text(text):
     """
     Trích xuất danh sách kỹ năng chuẩn hoá từ văn bản dựa trên 320+ Skill Taxonomy.
-    Tự động loại bỏ các mệnh đề phủ định (VD: 'chưa biết Docker', 'không biết C#')
+    Tự động loại bỏ các mệnh đề phủ định tiếng Việt và tiếng Anh
+    (VD: 'chưa biết Docker', 'no experience in Docker', 'not familiar with Kubernetes')
     và sử dụng bộ Regex đã biên dịch sẵn (pre-compiled) giúp tốc độ xử lý cực nhanh.
     """
     if not text:
