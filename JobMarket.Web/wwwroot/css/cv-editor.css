@@ -154,7 +154,7 @@
 }
 
 .btn-save:hover {
-    background: #008f40;
+    background: var(--primary-dark, #1d4ed8);
 }
 
 .btn-upload-cv {
@@ -457,7 +457,7 @@
 }
 
 .btn-add-custom-sec:hover {
-    background: #008f40;
+    background: var(--primary-dark, #1d4ed8);
 }
 
 /* --- Suggestions & Library --- */

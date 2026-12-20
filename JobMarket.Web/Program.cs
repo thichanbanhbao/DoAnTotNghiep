@@ -645,6 +645,7 @@ if (!app.Environment.IsDevelopment())
     app.UseHttpsRedirection();
 }
 app.UseMiddleware<SourceProtectionMiddleware>();
+app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
@@ -652,13 +653,11 @@ app.UseAuthentication();
 app.UseJobMarketSecurity();
 app.UseAuthorization();
 
-app.MapStaticAssets();
 app.MapHub<JobMarket.Web.Hubs.ChatHub>("/chatHub");
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
 app.Run();
 
