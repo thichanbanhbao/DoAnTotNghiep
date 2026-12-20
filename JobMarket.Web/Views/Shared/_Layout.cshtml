@@ -97,17 +97,20 @@
                   <li><a href="/Profile"><i class="fas fa-id-card"></i> Hồ sơ &amp; Portfolio cá nhân</a></li>
                 </ul>
               </li>
-              <li>
-                <a asp-controller="Job" asp-action="Applied" class="jm-u-nav-link @((navCtrl == "Job" && (navAct == "Applied" || navAct == "Saved")) || navCtrl == "JobAlert" ? "active" : "")">
-                  Việc của tôi <i class="fas fa-chevron-down"></i>
-                </a>
-                <ul class="jm-u-drop">
-                  <li><a asp-controller="Job" asp-action="Applied"><i class="fas fa-clipboard-check"></i> Việc làm đã ứng tuyển</a></li>
-                  <li><a asp-controller="Job" asp-action="Saved"><i class="far fa-bookmark"></i> Việc làm đã lưu</a></li>
-                  <li><a href="/CandidateAI/Top"><i class="fas fa-star"></i> Việc làm hợp CV của tôi</a></li>
-                  <li><a asp-controller="JobAlert" asp-action="Index"><i class="far fa-bell"></i> Thông báo việc làm</a></li>
-                </ul>
-              </li>
+              @if (User.Identity != null && User.Identity.IsAuthenticated)
+              {
+                <li>
+                  <a asp-controller="Job" asp-action="Applied" class="jm-u-nav-link @((navCtrl == "Job" && (navAct == "Applied" || navAct == "Saved")) || navCtrl == "JobAlert" ? "active" : "")">
+                    Việc của tôi <i class="fas fa-chevron-down"></i>
+                  </a>
+                  <ul class="jm-u-drop">
+                    <li><a asp-controller="Job" asp-action="Applied"><i class="fas fa-clipboard-check"></i> Việc làm đã ứng tuyển</a></li>
+                    <li><a asp-controller="Job" asp-action="Saved"><i class="far fa-bookmark"></i> Việc làm đã lưu</a></li>
+                    <li><a href="/CandidateAI/Top"><i class="fas fa-star"></i> Việc làm hợp CV của tôi</a></li>
+                    <li><a asp-controller="JobAlert" asp-action="Index"><i class="far fa-bell"></i> Thông báo việc làm</a></li>
+                  </ul>
+                </li>
+              }
               <li>
                 <a href="/CompanyDirectory" class="jm-u-nav-link @(navCtrl == "CompanyDirectory" || navCtrl == "Blog" || navCtrl == "Tool" ? "active" : "")">
                   Khám phá <i class="fas fa-chevron-down"></i>
@@ -123,7 +126,7 @@
               </li>
               <li>
                 <a asp-controller="Premium" asp-action="Index" class="jm-u-nav-link @(navCtrl == "Premium" ? "active" : "")">
-                  JobMarket <span class="jm-u-pro-pill">Pro</span>
+                  Gói <span class="jm-u-pro-pill">Pro</span>
                 </a>
               </li>
             }
@@ -222,11 +225,14 @@
         <a asp-controller="Job" asp-action="Index" class="jm-u-nav-link">Việc làm</a>
         <a href="/CandidateAI" class="jm-u-nav-link">AI So khớp CV</a>
         <a asp-controller="CV" asp-action="Templates" class="jm-u-nav-link">Mẫu CV</a>
-        <a asp-controller="Job" asp-action="Applied" class="jm-u-nav-link">Việc của tôi</a>
+        @if (User.Identity != null && User.Identity.IsAuthenticated)
+        {
+          <a asp-controller="Job" asp-action="Applied" class="jm-u-nav-link">Việc của tôi</a>
+        }
         <a href="/CompanyDirectory" class="jm-u-nav-link">Công ty</a>
         <a asp-controller="Tool" asp-action="Salary" class="jm-u-nav-link">Công cụ</a>
         <a asp-controller="Blog" asp-action="Index" class="jm-u-nav-link">Cẩm nang</a>
-        <a asp-controller="Premium" asp-action="Index" class="jm-u-nav-link">Pro</a>
+        <a asp-controller="Premium" asp-action="Index" class="jm-u-nav-link">Gói Pro</a>
       }
     </nav>
 
@@ -417,6 +423,49 @@
                 });
             }
         </script>
+        @if (User.IsInRole("Candidate"))
+        {
+            <script>
+                // Chỉ chấm & hiển thị vòng điểm AI thực tế khi Ứng viên đã đăng nhập VÀ đã có CV
+                (function () {
+                    document.addEventListener('DOMContentLoaded', function () {
+                        var slots = document.querySelectorAll('[data-ai-job]');
+                        if (!slots.length) return;
+                        fetch('/CandidateAI/TopJson?take=60', { credentials: 'same-origin' })
+                            .then(function (r) { return r.ok ? r.json() : null; })
+                            .then(function (d) {
+                                if (!d || !d.success || !d.hasCv || !d.items || !d.items.length) return;
+                                var map = {};
+                                d.items.forEach(function (it) { map[String(it.jobId)] = it; });
+                                var cvTitle = (d.cv && d.cv.title) ? d.cv.title : 'CV mặc định';
+                                var cvId = (d.cv && d.cv.id) ? d.cv.id : '';
+                                slots.forEach(function (slot) {
+                                    var jid = slot.getAttribute('data-ai-job');
+                                    var item = map[String(jid)];
+                                    if (!item) return;
+                                    var sc = Math.max(0, Math.min(100, Math.round(Number(item.score) || 0)));
+                                    var circ = 100.53;
+                                    var off = (circ * (1 - sc / 100)).toFixed(1);
+                                    var stroke = sc >= 75 ? 'var(--primary)' : (sc >= 45 ? '#d97706' : '#dc2626');
+                                    var url = '/CandidateAI?jobId=' + encodeURIComponent(jid) + (cvId ? '&resumeId=' + encodeURIComponent(cvId) : '');
+                                    var a = document.createElement('a');
+                                    a.className = 'jm-u-ring-wrap';
+                                    a.href = url;
+                                    a.title = 'Độ khớp thực tế với "' + cvTitle + '": ' + sc + '% — Nhấn để xem phân tích';
+                                    a.innerHTML =
+                                        '<svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">' +
+                                          '<circle cx="20" cy="20" r="16" fill="none" stroke="var(--surface-2)" stroke-width="3.5" />' +
+                                          '<circle cx="20" cy="20" r="16" fill="none" stroke="' + stroke + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="100.53" stroke-dashoffset="' + off + '" transform="rotate(-90 20 20)" />' +
+                                        '</svg>' +
+                                        '<span class="jm-u-ring-num">' + sc + '%</span>';
+                                    slot.replaceWith(a);
+                                });
+                            })
+                            .catch(function () { });
+                    });
+                })();
+            </script>
+        }
     }
 
     <script>

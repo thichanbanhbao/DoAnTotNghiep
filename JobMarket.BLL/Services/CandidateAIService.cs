@@ -228,7 +228,7 @@ namespace JobMarket.BLL.Services
                 }).OrderByDescending(r => r.Score).ToList();
                 _cache.Set(key, all, TimeSpan.FromMinutes(15));
             }
-            response.Items = all.Take(Math.Clamp(take, 1, 30)).ToList();
+            response.Items = all.Take(Math.Clamp(take, 1, MaxJobsScanned)).ToList();
             return response;
         }
 

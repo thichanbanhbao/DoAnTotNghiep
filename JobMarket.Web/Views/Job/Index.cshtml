@@ -150,7 +150,7 @@
                     </div>
 
                     <div style="margin-top:12px;padding:12px;border-radius:12px;background:var(--primary-soft);color:var(--admin-accent-text, var(--primary));font-size:12px;line-height:1.5;">
-                        <b>Mẹo nhỏ:</b> Nhấn vào vòng tròn điểm số trên thẻ việc làm để chấm độ tương thích AI với CV của bạn.
+                        <b>Mẹo nhỏ:</b> Đăng nhập và tải lên CV mặc định để hệ thống tự động chấm điểm AI độ khớp thực tế trên từng thẻ việc làm.
                     </div>
                 </div>
             </aside>
@@ -254,9 +254,6 @@
                         {
                             var isSaved = savedIds.Contains(job.Id);
                             var isApplied = appliedJobIds.Contains(job.Id);
-                            int ringVal = job.IsHot ? 94 : (81 + (job.Id * 7) % 15);
-                            double circ = 100.53;
-                            string dashOff = (circ * (1.0 - ringVal / 100.0)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
 
                             <article class="job-card jm-u-job-card" data-href="@Url.Action("Detail", "Job", new { id = job.Id })">
                                 <div class="jm-u-co-logo">
@@ -295,13 +292,10 @@
                                 </div>
 
                                 <div class="jm-u-job-actions" onclick="event.stopPropagation()">
-                                    <a href="/CandidateAI?jobId=@job.Id" class="jm-u-ring-wrap" title="Chấm điểm AI độ khớp CV với công việc này (@ringVal%)">
-                                        <svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">
-                                            <circle cx="20" cy="20" r="16" fill="none" stroke="var(--surface-2)" stroke-width="3.5" />
-                                            <circle cx="20" cy="20" r="16" fill="none" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="100.53" stroke-dashoffset="@dashOff" transform="rotate(-90 20 20)" />
-                                        </svg>
-                                        <span class="jm-u-ring-num">@ringVal</span>
-                                    </a>
+                                    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
+                                    {
+                                        <span data-ai-job="@job.Id" style="display:none;"></span>
+                                    }
 
                                     @if (User.Identity?.IsAuthenticated == true)
                                     {
