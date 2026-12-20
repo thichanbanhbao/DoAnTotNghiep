@@ -83,19 +83,28 @@
                         <button type="button" id="btnResetFilters" class="jm-u-btn jm-u-btn-soft" style="padding:4px 10px;font-size:12px;"><i class="fas fa-undo"></i> Xóa lọc</button>
                     </div>
 
+                    @{
+                        var curBadge = (Model.Badge ?? Model.SelectedBadges?.FirstOrDefault() ?? "").ToLowerInvariant();
+                        var curSalary = Model.SelectedSalaries?.FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? "";
+                        var curExp = Model.SelectedExperiences?.FirstOrDefault(e => !string.IsNullOrWhiteSpace(e)) ?? "";
+                    }
                     <div class="filter-group">
                         <span class="filter-group-heading">Nhãn ưu tiên</span>
                         <div class="filter-list">
                             <label class="filter-item">
-                                <input type="checkbox" name="SelectedBadges" value="Hot" form="searchForm" class="js-ajax-filter" @(Model.SelectedBadges?.Contains("Hot") == true || Model.Badge == "hot" ? "checked" : "") />
+                                <input type="radio" name="sidebarBadgeRadio" value="" @(string.IsNullOrEmpty(curBadge) ? "checked" : "") />
+                                <span>Tất cả nhãn</span>
+                            </label>
+                            <label class="filter-item">
+                                <input type="radio" name="sidebarBadgeRadio" value="hot" @(curBadge == "hot" ? "checked" : "") />
                                 <span class="jm-u-tag hot">Việc làm Hot</span>
                             </label>
                             <label class="filter-item">
-                                <input type="checkbox" name="SelectedBadges" value="Urgent" form="searchForm" class="js-ajax-filter" @(Model.SelectedBadges?.Contains("Urgent") == true || Model.Badge == "urgent" ? "checked" : "") />
+                                <input type="radio" name="sidebarBadgeRadio" value="urgent" @(curBadge == "urgent" ? "checked" : "") />
                                 <span class="jm-u-tag urgent">Tuyển gấp</span>
                             </label>
                             <label class="filter-item">
-                                <input type="checkbox" name="SelectedBadges" value="New" form="searchForm" class="js-ajax-filter" @(Model.SelectedBadges?.Contains("New") == true || Model.Badge == "new" ? "checked" : "") />
+                                <input type="radio" name="sidebarBadgeRadio" value="new" @(curBadge == "new" ? "checked" : "") />
                                 <span class="jm-u-tag new">Mới nhất</span>
                             </label>
                         </div>
@@ -121,27 +130,29 @@
                     <div class="filter-group">
                         <span class="filter-group-heading">Mức lương</span>
                         <div class="filter-list">
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Dưới 10 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("Dưới 10 triệu") == true ? "checked" : "") /><span>Dưới 10 triệu</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="10 - 15 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("10 - 15 triệu") == true ? "checked" : "") /><span>10 - 15 triệu</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="15 - 25 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("15 - 25 triệu") == true ? "checked" : "") /><span>15 - 25 triệu</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Trên 25 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("Trên 25 triệu") == true ? "checked" : "") /><span>Trên 25 triệu</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Thỏa thuận" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("Thỏa thuận") == true ? "checked" : "") /><span>Thỏa thuận</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedSalaries" value="" form="searchForm" class="js-ajax-filter" @(string.IsNullOrEmpty(curSalary) ? "checked" : "") /><span>Tất cả mức lương</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedSalaries" value="Dưới 10 triệu" form="searchForm" class="js-ajax-filter" @(curSalary == "Dưới 10 triệu" ? "checked" : "") /><span>Dưới 10 triệu</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedSalaries" value="10 - 15 triệu" form="searchForm" class="js-ajax-filter" @(curSalary == "10 - 15 triệu" ? "checked" : "") /><span>10 - 15 triệu</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedSalaries" value="15 - 25 triệu" form="searchForm" class="js-ajax-filter" @(curSalary == "15 - 25 triệu" ? "checked" : "") /><span>15 - 25 triệu</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedSalaries" value="Trên 25 triệu" form="searchForm" class="js-ajax-filter" @(curSalary == "Trên 25 triệu" ? "checked" : "") /><span>Trên 25 triệu</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedSalaries" value="Thỏa thuận" form="searchForm" class="js-ajax-filter" @(curSalary == "Thỏa thuận" ? "checked" : "") /><span>Thỏa thuận</span></label>
                         </div>
                     </div>
 
                     <div class="filter-group">
                         <span class="filter-group-heading">Kinh nghiệm</span>
                         <div class="filter-list">
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Chưa có kinh nghiệm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("Chưa có kinh nghiệm") == true ? "checked" : "") /><span>Chưa có kinh nghiệm</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Dưới 1 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("Dưới 1 năm") == true ? "checked" : "") /><span>Dưới 1 năm</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="1 - 2 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("1 - 2 năm") == true ? "checked" : "") /><span>1 - 2 năm</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="3 - 5 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("3 - 5 năm") == true ? "checked" : "") /><span>3 - 5 năm</span></label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Trên 5 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("Trên 5 năm") == true ? "checked" : "") /><span>Trên 5 năm</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedExperiences" value="" form="searchForm" class="js-ajax-filter" @(string.IsNullOrEmpty(curExp) ? "checked" : "") /><span>Tất cả kinh nghiệm</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedExperiences" value="Chưa có kinh nghiệm" form="searchForm" class="js-ajax-filter" @(curExp == "Chưa có kinh nghiệm" ? "checked" : "") /><span>Chưa có kinh nghiệm</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedExperiences" value="Dưới 1 năm" form="searchForm" class="js-ajax-filter" @(curExp == "Dưới 1 năm" ? "checked" : "") /><span>Dưới 1 năm</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedExperiences" value="1 - 2 năm" form="searchForm" class="js-ajax-filter" @(curExp == "1 - 2 năm" ? "checked" : "") /><span>1 - 2 năm</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedExperiences" value="3 - 5 năm" form="searchForm" class="js-ajax-filter" @(curExp == "3 - 5 năm" ? "checked" : "") /><span>3 - 5 năm</span></label>
+                            <label class="filter-item"><input type="radio" name="SelectedExperiences" value="Trên 5 năm" form="searchForm" class="js-ajax-filter" @(curExp == "Trên 5 năm" ? "checked" : "") /><span>Trên 5 năm</span></label>
                         </div>
                     </div>
 
                     <div class="filter-group">
-                        <span class="filter-group-heading">Loại hình công việc</span>
+                        <span class="filter-group-heading">Loại hình (chọn nhiều)</span>
                         <div class="filter-list">
                             <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Toàn thời gian" form="searchForm" class="js-ajax-filter" @(Model.SelectedJobTypes?.Contains("Toàn thời gian") == true ? "checked" : "") /><span>Toàn thời gian</span></label>
                             <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Bán thời gian" form="searchForm" class="js-ajax-filter" @(Model.SelectedJobTypes?.Contains("Bán thời gian") == true ? "checked" : "") /><span>Bán thời gian</span></label>
@@ -437,13 +448,23 @@
                 });
             }
 
+            function syncBadgeUI(badgeVal) {
+                var b = String(badgeVal || '').toLowerCase();
+                formBadge.value = b;
+                document.querySelectorAll('input[name="sidebarBadgeRadio"]').forEach(function (r) {
+                    r.checked = (r.value.toLowerCase() === b);
+                });
+            }
+
             function resetAllFilters() {
                 form.reset();
                 document.getElementById('headerKeywordInput').value = '';
                 if (headerLoc) headerLoc.selectedIndex = 0;
-                formBadge.value = '';
+                syncBadgeUI('');
                 syncCategoryUI('');
-                document.querySelectorAll('.js-ajax-filter').forEach(function (cb) { cb.checked = false; });
+                document.querySelectorAll('.js-ajax-filter').forEach(function (el) {
+                    el.checked = (el.type === 'radio' && el.value === '');
+                });
                 applyFiltersAjax('/Job');
             }
 
@@ -466,12 +487,15 @@
                 });
             }
 
-            // Sidebar checkboxes & industry radios
+            // Sidebar radios & checkboxes
             document.addEventListener('change', function (e) {
                 if (e.target.classList.contains('js-ajax-filter')) {
                     applyFiltersAjax();
                 } else if (e.target.name === 'sidebarCategoryRadio') {
                     syncCategoryUI(e.target.value);
+                    applyFiltersAjax();
+                } else if (e.target.name === 'sidebarBadgeRadio') {
+                    syncBadgeUI(e.target.value);
                     applyFiltersAjax();
                 } else if (e.target.id === 'jobSortSelect') {
                     applyFiltersAjax();
@@ -482,7 +506,7 @@
             document.addEventListener('click', async function (e) {
                 var pill = e.target.closest('[data-badge-pill]');
                 if (pill) {
-                    formBadge.value = pill.getAttribute('data-badge-pill') || '';
+                    syncBadgeUI(pill.getAttribute('data-badge-pill') || '');
                     applyFiltersAjax();
                     return;
                 }

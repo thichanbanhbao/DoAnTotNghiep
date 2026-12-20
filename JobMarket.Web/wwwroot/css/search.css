@@ -114,6 +114,13 @@
     color: var(--text-dark);
 }
 
+.filter-group label.filter-item:has(input:checked),
+.filter-item:has(input:checked) {
+    background: var(--primary-soft);
+    color: var(--admin-accent-text, var(--primary));
+    font-weight: 600;
+}
+
 .filter-item input[type="checkbox"],
 .filter-item input[type="radio"] {
     width: 16px !important;
