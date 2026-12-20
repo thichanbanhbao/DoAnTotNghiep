@@ -83,8 +83,9 @@
                             <div class="cv-health" data-cv-health="@cv.ResumeID" style="margin:8px 0;font-size:13px;color:#667085">Đang chấm điểm CV…</div>
                             <div style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px;">
                                 <button type="button" onclick="togglePublicCV(@cv.ResumeID, this)"
+                                        title="@(cv.IsPublic ? "Nhà tuyển dụng có thể tìm thấy CV này trong Kho hồ sơ (/Talent). Bấm để ẩn." : "CV đang ẩn khỏi Kho hồ sơ Nhà tuyển dụng. Bấm để công khai.")"
                                         style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid @(cv.IsPublic ? "var(--primary-soft-border)" : "var(--border)"); background:@(cv.IsPublic ? "var(--primary-soft)" : "var(--surface-2)"); color:@(cv.IsPublic ? "var(--admin-accent-text, var(--primary))" : "var(--muted)"); cursor:pointer;">
-                                    <i class="fas @(cv.IsPublic ? "fa-globe" : "fa-lock")"></i> @(cv.IsPublic ? "Đang rải CV công khai" : "Đang ẩn với NTD")
+                                    <i class="fas @(cv.IsPublic ? "fa-globe" : "fa-lock")"></i> @(cv.IsPublic ? "Công khai với NTD" : "Đang ẩn với NTD")
                                 </button>
                                 @{ bool isBoosted = cv.BoostedUntil.HasValue && cv.BoostedUntil.Value > DateTime.Now; }
                                 <button type="button" onclick="boostCV(@cv.ResumeID)"
