@@ -397,8 +397,8 @@
             function applyHrChartTheme() {
                 if (typeof Chart === 'undefined') return;
                 var dark = document.documentElement.classList.contains('dark');
-                var tc = dark ? '#c9d8d2' : '#33443d';
-                var gc = dark ? 'rgba(125, 211, 252, 0.10)' : 'rgba(37, 99, 235, 0.09)';
+                var tc = dark ? '#e2e8f0' : '#334155';
+                var gc = dark ? 'rgba(148, 163, 184, 0.22)' : 'rgba(100, 116, 139, 0.16)';
                 Chart.defaults.color = tc;
                 Chart.defaults.borderColor = gc;
                 charts.forEach(function (c) {
@@ -433,7 +433,7 @@
                     }));
                     charts.push(new Chart(document.getElementById('chDaily'), {
                         type: 'line',
-                        data: { labels: d.daily.labels, datasets: [{ data: d.daily.values, borderColor: '#3b82f6', backgroundColor: 'rgba(69,138,116,.16)', fill: true, tension: .35 }] },
+                        data: { labels: d.daily.labels, datasets: [{ data: d.daily.values, borderColor: '#38bdf8', backgroundColor: 'rgba(56, 189, 248, 0.20)', fill: true, tension: .35 }] },
                         options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
                     }));
                     charts.push(new Chart(document.getElementById('chStatus'), {
