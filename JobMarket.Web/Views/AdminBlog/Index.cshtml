@@ -39,7 +39,7 @@
                         <div class="cell-wrap" style="font-weight:600;">@post.Title</div>
                         @if (!string.IsNullOrEmpty(post.ExternalLink))
                         {
-                            <div style="font-size:11px;"><i class="fas fa-link"></i> <a href="@post.ExternalLink" target="_blank" rel="noopener noreferrer" style="color:#3b82f6; text-decoration:none;">Link bài báo gốc</a></div>
+                            <div style="font-size:11px;"><i class="fas fa-link admin-accent-blue"></i> <a href="@post.ExternalLink" target="_blank" rel="noopener noreferrer" class="admin-link">Link bài báo gốc</a></div>
                         }
                     </td>
                     <td><span class="badge-soft blue">@post.Category</span></td>
@@ -57,7 +57,7 @@
                             <a asp-action="Edit" asp-route-id="@post.PostID" class="btn-outline-round" title="Chỉnh sửa"><i class="fas fa-edit"></i></a>
                             <form asp-action="Delete" method="post" data-confirm="Bạn có chắc chắn muốn xóa bài viết này?">
                                 <input type="hidden" name="id" value="@post.PostID" />
-                                <button type="submit" class="btn-outline-round" style="color:#dc2626" title="Xóa"><i class="fas fa-trash"></i></button>
+                                <button type="submit" class="btn-outline-round btn-sm-pad btn-danger-outline" title="Xóa"><i class="fas fa-trash"></i></button>
                             </form>
                         </div>
                     </td>
@@ -65,7 +65,7 @@
             }
             @if (!Model.Any())
             {
-                <tr><td colspan="7" style="text-align:center; color:#888;">Không có bài viết phù hợp</td></tr>
+                <tr><td colspan="7" class="admin-empty-cell">Không có bài viết phù hợp</td></tr>
             }
         </tbody>
     </table>

@@ -21,7 +21,7 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="8" style="text-align:center; color:var(--muted);">Chưa có dữ liệu</td></tr>
+                <tr><td colspan="8" class="admin-empty-cell">Chưa có dữ liệu</td></tr>
             }
             @foreach (var comp in Model)
             {
@@ -37,14 +37,14 @@
                         <div class="admin-hint">@comp.Industry</div>
                     </td>
                     <td>
-                        <div>@comp.User?.FullName</div>
+                        <div style="color:var(--text-strong);">@comp.User?.FullName</div>
                         <div class="admin-hint cell-wrap">@comp.User?.Email</div>
                     </td>
                     <td class="cell-wrap" style="max-width:220px;">
-                        <div class="admin-hint"><i class="fas fa-map-marker-alt" style="color:#ef4444; width:14px;"></i> @comp.Address</div>
+                        <div class="admin-hint"><i class="fas fa-map-marker-alt admin-accent-danger" style="width:14px;"></i> @comp.Address</div>
                         @if (!string.IsNullOrWhiteSpace(comp.Website))
                         {
-                            <div class="admin-hint"><i class="fas fa-globe" style="color:#3b82f6; width:14px;"></i> <a href="@comp.Website" target="_blank" rel="noopener noreferrer">@comp.Website</a></div>
+                            <div class="admin-hint"><i class="fas fa-globe admin-accent-blue" style="width:14px;"></i> <a href="@comp.Website" target="_blank" rel="noopener noreferrer" class="admin-link">@comp.Website</a></div>
                         }
                     </td>
                     <td style="white-space:nowrap;">@comp.CreatedAt.ToString("dd/MM/yyyy")</td>

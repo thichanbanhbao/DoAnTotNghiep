@@ -23,11 +23,11 @@
     {
         <p style="font-style:italic; color:var(--muted)">@Model.Summary</p>
     }
-    <div class="post-preview-content" style="line-height:1.7; overflow-wrap:anywhere;">
+    <div class="post-preview-content">
         @Html.Raw(JobMarket.Web.Services.HtmlSafe.Sanitize(Model.Content))
     </div>
     @if (!string.IsNullOrEmpty(Model.ExternalLink))
     {
-        <p style="margin-top:18px"><i class="fas fa-link"></i> <a href="@Model.ExternalLink" target="_blank" rel="noopener noreferrer">Nguồn bài viết gốc</a></p>
+        <p style="margin-top:18px"><i class="fas fa-link admin-accent-blue"></i> <a href="@Model.ExternalLink" target="_blank" rel="noopener noreferrer" class="admin-link">Nguồn bài viết gốc</a></p>
     }
 </div>

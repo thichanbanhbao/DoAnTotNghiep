@@ -5,10 +5,7 @@
 }
 
 <div class="admin-toolbar">
-    <div class="admin-toolbar-group">
-        <a asp-action="Index" asp-route-role="Candidate" class="@(ViewBag.CurrentRole == "Candidate" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Quản lý Ứng viên</a>
-        <a asp-action="Index" asp-route-role="Employer" class="@(ViewBag.CurrentRole == "Employer" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Quản lý Nhà Tuyển Dụng</a>
-    </div>
+    <div class="admin-hint">Quản lý trạng thái hoạt động và gói Pro của @(ViewBag.CurrentRole == "Employer" ? "nhà tuyển dụng" : "ứng viên")</div>
     <form method="get" asp-action="Index" class="admin-toolbar-group" style="margin:0;">
         <input type="hidden" name="role" value="@ViewBag.CurrentRole" />
         <input type="text" name="q" value="@ViewBag.Q" class="admin-input" style="width:240px; padding:7px 12px;" placeholder="Tìm tên, email hoặc SĐT..." aria-label="Tìm người dùng" />
@@ -39,7 +36,7 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="@(ViewBag.CurrentRole == "Employer" ? 7 : 6)" style="text-align:center; color:var(--muted);">Chưa có dữ liệu</td></tr>
+                <tr><td colspan="@(ViewBag.CurrentRole == "Employer" ? 7 : 6)" class="admin-empty-cell">Chưa có dữ liệu</td></tr>
             }
             @foreach (var user in Model)
             {
@@ -49,7 +46,7 @@
                         <div style="font-weight:600; color:var(--text-strong);">@user.FullName</div>
                         @if (user.IsPremium)
                         {
-                            <span class="badge-soft amber" style="font-size:10px; padding:2px 6px;">PRO</span>
+                            <span class="badge-soft amber" style="font-size:10.5px; padding:2px 6px;">PRO</span>
                         }
                     </td>
                     <td class="cell-wrap" style="min-width:160px;">@user.Email</td>
@@ -60,7 +57,7 @@
                         if (comp != null)
                         {
                             <td style="min-width:150px;">
-                                <div style="font-weight:600;">@comp.CompanyName</div>
+                                <div style="font-weight:600; color:var(--text-strong);">@comp.CompanyName</div>
                                 @if (comp.IsVerified) { <span class="badge-soft">Đã xác thực KYC</span> }
                                 else { <span class="badge-soft amber">Chờ KYC</span> }
                             </td>

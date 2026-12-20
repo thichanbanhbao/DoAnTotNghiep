@@ -29,7 +29,7 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="6" style="text-align:center; color:#888;">Chưa có bản ghi nào.</td></tr>
+                <tr><td colspan="6" class="admin-empty-cell">Chưa có bản ghi nào.</td></tr>
             }
             @foreach (var l in Model)
             {
@@ -54,7 +54,7 @@
             @for (int p = Math.Max(1, page - 3); p <= Math.Min(pages, page + 3); p++)
             {
                 var rv = new Dictionary<string, string?>(routeBase) { ["page"] = p.ToString() };
-                <a class="btn-outline-round @(p == page ? "active" : "")" style="@(p == page ? "background:var(--primary);color:#fff;border-color:var(--primary)" : "")" asp-action="Index" asp-all-route-data="rv">@p</a>
+                <a class="@(p == page ? "btn-primary-round" : "btn-outline-round") btn-sm-pad" asp-action="Index" asp-all-route-data="rv">@p</a>
             }
         </div>
     }
