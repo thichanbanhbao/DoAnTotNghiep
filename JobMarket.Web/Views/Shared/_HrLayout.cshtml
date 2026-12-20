@@ -4,7 +4,8 @@
     string userName = User.Identity?.Name ?? "HR";
     string initial = !string.IsNullOrWhiteSpace(userName) ? userName.Trim().Substring(0, 1).ToUpperInvariant() : "H";
 
-    bool isOverviewOrJobs = string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && (act == "Posted" || act == "Manage");
+    bool isOverviewOrJobs = (string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && (act == "Posted" || act == "Manage"))
+        || (string.Equals(ctrl, "Home", StringComparison.OrdinalIgnoreCase) && act == "Index");
     bool isCreateOrEdit = string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && (act == "Create" || act == "Edit");
     bool isAts = string.Equals(ctrl, "Ats", StringComparison.OrdinalIgnoreCase) || (string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && act == "Applicants");
     bool isTalent = string.Equals(ctrl, "Talent", StringComparison.OrdinalIgnoreCase);

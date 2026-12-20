@@ -26,21 +26,22 @@ html.dark .jm-u-topbar {
 }
 
 .jm-u-topbar-inner {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 20px;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 
 .jm-u-left {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 14px;
   min-width: 0;
+  flex-shrink: 0;
 }
 
 .jm-u-brand {
@@ -91,14 +92,15 @@ html.dark .jm-u-topbar {
 .jm-u-nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 12px;
+  gap: 5px;
+  padding: 6.5px 10px;
   border-radius: 9px;
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--muted);
   text-decoration: none;
   white-space: nowrap;
+  flex-shrink: 0;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
@@ -561,6 +563,8 @@ html.dark .jm-u-chip {
   grid-template-columns: 52px minmax(0, 1fr) auto;
   gap: 14px;
   align-items: center;
+  height: 100%;
+  box-sizing: border-box;
   padding: 15px 18px;
   background: var(--surface);
   border: 1px solid var(--border);
@@ -784,9 +788,12 @@ html.dark .jm-u-bento-card.pastel-aurora {
   border-color: var(--primary);
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1140px) {
   .jm-u-nav { display: none; }
   .jm-u-mobile-strip { display: flex; }
+}
+
+@media (max-width: 1024px) {
   .jm-u-stats-row,
   .jm-u-co-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .jm-u-job-grid-2,
