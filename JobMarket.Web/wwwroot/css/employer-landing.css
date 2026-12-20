@@ -29,11 +29,11 @@
 }
 
 .b2b-nav a:hover {
-    color: var(--primary, #367260) !important;
+    color: var(--primary, #2563eb) !important;
 }
 
 .btn-employer-contact:hover {
-    background: var(--primary-soft-border, #cbe2d7) !important;
+    background: var(--primary-soft-border, #bfdbfe) !important;
 }
 
 /* --- ROLE MODAL STYLES --- */
@@ -149,7 +149,7 @@
 .btn-role-select {
     display: inline-block;
     padding: 12px 24px;
-    background-color: var(--primary, #367260);
+    background-color: var(--primary, #2563eb);
     color: #fff;
     border-radius: 25px;
     font-weight: 600;
@@ -159,7 +159,7 @@
     text-align: center;
 }
 .btn-role-select:hover {
-    background-color: var(--primary-dark, #2b5e4e);
+    background-color: var(--primary-dark, #1d4ed8);
     color: #fff;
 }
 
@@ -179,10 +179,10 @@
 .employer-hero {
   background-color: var(--bg-light);
   background-image:
-    radial-gradient(rgba(54, 114, 96, 0.14) 1px, transparent 1px),
-    radial-gradient(ellipse 68% 90% at 12% 10%, rgba(142, 207, 181, 0.42), transparent 62%),
+    radial-gradient(rgba(37, 99, 235, 0.14) 1px, transparent 1px),
+    radial-gradient(ellipse 68% 90% at 12% 10%, rgba(125, 211, 252, 0.42), transparent 62%),
     radial-gradient(ellipse 60% 80% at 88% 18%, rgba(168, 216, 234, 0.36), transparent 62%),
-    linear-gradient(135deg, #edf6f1 0%, #eff5fb 52%, #f7f3ec 100%);
+    linear-gradient(135deg, #eff6ff 0%, #f0f9ff 52%, #f5f3ff 100%);
   background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
   border-bottom: 1px solid var(--border);
   position: relative;
@@ -193,10 +193,10 @@
 
 html.dark .employer-hero {
   background-image:
-    radial-gradient(rgba(154, 219, 194, 0.11) 1px, transparent 1px),
-    radial-gradient(ellipse 68% 90% at 12% 10%, rgba(110, 196, 164, 0.24), transparent 62%),
-    radial-gradient(ellipse 60% 80% at 88% 18%, rgba(125, 192, 224, 0.20), transparent 62%),
-    linear-gradient(135deg, #0f1b19 0%, #122126 52%, #151c1a 100%);
+    radial-gradient(rgba(125, 211, 252, 0.11) 1px, transparent 1px),
+    radial-gradient(ellipse 68% 90% at 12% 10%, rgba(56, 189, 248, 0.22), transparent 62%),
+    radial-gradient(ellipse 60% 80% at 88% 18%, rgba(129, 140, 248, 0.20), transparent 62%),
+    linear-gradient(135deg, #152238 0%, #192844 52%, #1e2440 100%);
 }
 
 .employer-hero::after {
@@ -258,7 +258,7 @@ html.dark .employer-hero {
 }
 
 .btn-employer-primary {
-  background: linear-gradient(135deg, #367260 0%, #42826e 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
   color: #ffffff;
   padding: 12px 26px;
   border-radius: 10px;
@@ -266,7 +266,7 @@ html.dark .employer-hero {
   font-weight: 700;
   border: none;
   transition: all 0.2s ease;
-  box-shadow: 0 8px 20px -6px rgba(54, 114, 96, 0.36);
+  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.36);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -320,7 +320,7 @@ html.dark .employer-hero {
 
 html.dark .employer-hero-box {
   background: rgba(19, 31, 29, 0.72);
-  border-color: rgba(154, 219, 194, 0.18);
+  border-color: rgba(125, 211, 252, 0.18);
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 40px -16px rgba(0, 0, 0, 0.55);
 }
 
@@ -374,13 +374,13 @@ html.dark .employer-hero-box {
 .stat-icon {
   width: 60px;
   height: 60px;
-  background: var(--primary-soft, #edf6f1);
+  background: var(--primary-soft, #eff6ff);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 15px;
-  color: var(--primary, #367260);
+  color: var(--primary, #2563eb);
   font-size: 24px;
 }
 
@@ -442,20 +442,20 @@ html.dark .employer-hero-box {
 .feature-card:hover {
   transform: translateY(-10px);
   box-shadow: 0 20px 40px rgba(0,0,0,0.08);
-  border-color: var(--primary, #367260);
+  border-color: var(--primary, #2563eb);
 }
 
 .feature-icon {
   width: 80px;
   height: 80px;
   margin: 0 auto 25px;
-  background: linear-gradient(135deg, var(--primary-soft, #edf6f1), var(--primary-soft-border, #cbe2d7));
+  background: linear-gradient(135deg, var(--primary-soft, #eff6ff), var(--primary-soft-border, #bfdbfe));
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
-  color: var(--primary, #367260);
+  color: var(--primary, #2563eb);
 }
 
 .feature-card h3 {
@@ -474,7 +474,7 @@ html.dark .employer-hero-box {
 /* --- CTA SECTION --- */
 .employer-cta-section {
   padding: 68px 0;
-  background: linear-gradient(135deg, #edf6f1 0%, #eff5fb 52%, #f7f3ec 100%);
+  background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 52%, #f5f3ff 100%);
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   color: var(--text-dark);
@@ -484,7 +484,7 @@ html.dark .employer-hero-box {
 }
 
 html.dark .employer-cta-section {
-  background: linear-gradient(135deg, #0f1b19 0%, #122126 52%, #151c1a 100%);
+  background: linear-gradient(135deg, #152238 0%, #192844 52%, #1e2440 100%);
 }
 
 .cta-pattern {
@@ -493,7 +493,7 @@ html.dark .employer-cta-section {
   left: 0;
   width: 100%;
   height: 100%;
-  background-image: radial-gradient(rgba(54, 114, 96, 0.14) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(37, 99, 235, 0.14) 1px, transparent 1px);
   background-size: 20px 20px;
   opacity: 0.7;
 }
@@ -536,7 +536,7 @@ html.dark .employer-cta-section {
 
 .contact-info {
   flex: 1;
-  background: linear-gradient(135deg, var(--primary, #367260) 0%, var(--primary-dark, #2b5e4e) 100%);
+  background: linear-gradient(135deg, var(--primary, #2563eb) 0%, var(--primary-dark, #1d4ed8) 100%);
   color: #fff;
   padding: 50px;
 }
@@ -621,13 +621,13 @@ html.dark .employer-cta-section {
 
 .form-control-b2b:focus {
   outline: none;
-  border-color: var(--primary, #367260);
-  box-shadow: 0 0 0 3px rgba(54, 114, 96, 0.1);
+  border-color: var(--primary, #2563eb);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .form-btn {
   width: 100%;
-  background: var(--primary, #367260);
+  background: var(--primary, #2563eb);
   color: #fff;
   padding: 14px;
   border: none;
@@ -640,5 +640,5 @@ html.dark .employer-cta-section {
 }
 
 .form-btn:hover {
-  background: var(--primary-dark, #2b5e4e);
+  background: var(--primary-dark, #1d4ed8);
 }

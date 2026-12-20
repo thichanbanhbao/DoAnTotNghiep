@@ -39,11 +39,11 @@
   .pf-card.pf-border-gold{border:2px solid #f59e0b !important;box-shadow:0 6px 18px rgba(245,158,11,0.12)}
   .pf-card.pf-border-glow{border:2px solid #10b981 !important;box-shadow:0 0 20px rgba(16,185,129,0.20)}
   .pf-card.pf-border-glass{border:1px solid rgba(99,102,241,0.35) !important;box-shadow:0 8px 22px rgba(99,102,241,0.12)}
-  .pf-card h2{font-size:15.5px;margin:0 0 12px;border-left:4px solid var(--primary, #367260);padding-left:10px}
+  .pf-card h2{font-size:15.5px;margin:0 0 12px;border-left:4px solid var(--primary, #2563eb);padding-left:10px}
   .pf-sections.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
   .pf-sections.pf-grid .pf-card{margin-bottom:0;display:flex;flex-direction:column}
   .pf-sections.pf-grid .pf-card[data-sec="achievements"]{grid-column:1 / -1}
-  .pf-av{width:96px;height:96px;border-radius:50%;background:var(--primary, #367260);color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;overflow:hidden}
+  .pf-av{width:96px;height:96px;border-radius:50%;background:var(--primary, #2563eb);color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;overflow:hidden}
   .pf-av.pf-frame-gold{border:4px solid #f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,0.25)}
   .pf-av.pf-frame-emerald{border:4px solid #10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.25)}
   .pf-av.pf-frame-royal{border:4px solid #8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,0.28)}
@@ -71,11 +71,11 @@
       <div class="pf-side-meta">
         @if (!string.IsNullOrWhiteSpace(Model.ContactEmail))
         {
-          <div><i class="fas fa-envelope" style="color:var(--primary, #367260);width:16px;"></i> @Model.ContactEmail</div>
+          <div><i class="fas fa-envelope" style="color:var(--primary, #2563eb);width:16px;"></i> @Model.ContactEmail</div>
         }
         @if (!string.IsNullOrWhiteSpace(Model.ContactPhone))
         {
-          <div><i class="fas fa-phone-alt" style="color:var(--primary, #367260);width:16px;"></i> @Model.ContactPhone</div>
+          <div><i class="fas fa-phone-alt" style="color:var(--primary, #2563eb);width:16px;"></i> @Model.ContactPhone</div>
         }
         @if (!string.IsNullOrWhiteSpace(Model.Bio))
         {
@@ -84,7 +84,7 @@
       </div>
       @if (User.IsInRole("Employer"))
       {
-        <a href="/Chat/Start?userId=@Model.UserID" style="display:block;margin-top:14px;background:var(--primary, #367260);color:#fff;padding:9px 14px;border-radius:9px;font-weight:700;font-size:13px;text-decoration:none;">
+        <a href="/Chat/Start?userId=@Model.UserID" style="display:block;margin-top:14px;background:var(--primary, #2563eb);color:#fff;padding:9px 14px;border-radius:9px;font-weight:700;font-size:13px;text-decoration:none;">
           <i class="far fa-comment-dots"></i> Nhắn tin ứng viên
         </a>
       }
@@ -106,7 +106,7 @@
 
     <div id="pfPortfolioSections" class="pf-sections @(layoutMode == "single" ? "" : "pf-grid")">
       <div class="pf-card pf-border-@cardBorder" data-sec="info">
-        <h2><i class="fas fa-address-card" style="color:var(--primary, #367260);"></i> Giới thiệu &amp; Liên hệ</h2>
+        <h2><i class="fas fa-address-card" style="color:var(--primary, #2563eb);"></i> Giới thiệu &amp; Liên hệ</h2>
         <p style="margin:0 0 10px;font-size:13.5px;color:var(--text-body,#334155);line-height:1.55;">
           @(string.IsNullOrWhiteSpace(Model.Bio) ? "Ứng viên chưa cập nhật phần giới thiệu bản thân." : Model.Bio)
         </p>
@@ -117,7 +117,7 @@
       </div>
 
       <div class="pf-card pf-border-@cardBorder" data-sec="avatar">
-        <h2><i class="fas fa-file-alt" style="color:var(--primary, #367260);"></i> Hồ sơ CV công khai (@resumes.Count)</h2>
+        <h2><i class="fas fa-file-alt" style="color:var(--primary, #2563eb);"></i> Hồ sơ CV công khai (@resumes.Count)</h2>
         @if (resumes.Any())
         {
           <div style="display:grid;gap:8px;">
@@ -125,7 +125,7 @@
             {
               <a href="/CV/View/@r.ResumeID" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:var(--bg-light,#f8fafc);border:1px solid var(--border,#e2e8f0);text-decoration:none;color:var(--text-dark,#0f172a);font-size:13px;font-weight:600;">
                 <span>@r.ResumeTitle @(r.IsDefault ? "★" : "")</span>
-                <span style="color:var(--primary, #367260);font-size:12px;">Xem CV <i class="fas fa-external-link-alt"></i></span>
+                <span style="color:var(--primary, #2563eb);font-size:12px;">Xem CV <i class="fas fa-external-link-alt"></i></span>
               </a>
             }
           </div>

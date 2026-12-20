@@ -14,13 +14,13 @@
     flex: 1;
     max-width: 60%;
     padding: 0 40px 40px 40px;
-    background-color: #f8f9fa;
+    background-color: var(--bg-light);
 }
 
 .er-right-col {
     flex: 1;
     max-width: 40%;
-    background: linear-gradient(135deg, #0f1c3f 0%, #162b26 100%);
+    background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 52%, #0284c7 100%);
     position: relative;
     display: flex;
     align-items: center;
@@ -51,33 +51,33 @@
 .er-header .logo-topcv {
     font-size: 28px;
     font-weight: 800;
-    color: #333;
+    color: var(--text-dark, #0f172a);
     margin: 0;
 }
 
 .er-header .logo-cv {
-    color: var(--primary, #367260);
+    color: var(--primary, #2563eb);
 }
 
 /* Title form đăng ký */
 .er-title {
-    color: var(--primary, #367260);
+    color: var(--primary, #2563eb);
     font-size: 22px;
     font-weight: 700;
     margin-bottom: 5px;
 }
 .er-subtitle {
-    color: #666;
+    color: var(--text-muted, #64748b);
     font-size: 14px;
     margin-bottom: 20px;
 }
 
 /* Khung quy định */
 .er-rules-box {
-    border: 1px solid var(--primary-soft-border, #cbe2d7);
+    border: 1px solid var(--primary-soft-border, #bfdbfe);
     border-radius: 8px;
     padding: 20px;
-    background-color: #fff;
+    background-color: var(--bg-white, #ffffff);
     margin-bottom: 25px;
     position: relative;
 }
@@ -89,30 +89,30 @@
     left: 0;
     width: 4px;
     height: 100%;
-    background-color: var(--primary, #367260);
+    background-color: var(--primary, #2563eb);
     border-top-left-radius: 8px;
     border-bottom-left-radius: 8px;
 }
 
 .er-rules-title {
-    color: var(--primary, #367260);
+    color: var(--primary, #2563eb);
     font-size: 16px;
     font-weight: 600;
     margin-bottom: 15px;
 }
 .er-rules-box p {
     font-size: 13px;
-    color: #555;
+    color: var(--text-body, #334155);
     margin-bottom: 10px;
     line-height: 1.5;
 }
 .er-hotline p {
     font-size: 13px;
-    color: #555;
+    color: var(--text-body, #334155);
     margin-bottom: 5px;
 }
 .er-hotline a {
-    color: var(--primary, #367260);
+    color: var(--primary, #2563eb);
     font-weight: 600;
     text-decoration: none;
     margin-right: 15px;
@@ -122,9 +122,9 @@
 .er-section-title {
     font-size: 18px;
     font-weight: 700;
-    color: #333;
+    color: var(--text-dark, #0f172a);
     margin-bottom: 15px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--border, #e2e8f0);
     padding-bottom: 10px;
 }
 
@@ -135,7 +135,7 @@
     gap: 10px;
     margin-bottom: 15px;
     font-size: 13px;
-    color: #555;
+    color: var(--text-body, #334155);
 }
 
 /* Form inputs */
@@ -154,7 +154,7 @@
 .er-label {
     display: block;
     font-size: 13px;
-    color: #333;
+    color: var(--text-dark, #0f172a);
     font-weight: 600;
     margin-bottom: 6px;
 }
@@ -171,7 +171,7 @@
     left: 15px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--primary, #367260);
+    color: var(--primary, #2563eb);
     font-size: 14px;
 }
 
@@ -179,16 +179,18 @@
     width: 100%;
     height: 40px;
     padding: 10px 15px 10px 40px;
-    border: 1px solid #dcdcdc;
-    border-radius: 4px;
+    border: 1px solid var(--border, #cbd5e1);
+    background-color: var(--bg-white, #ffffff);
+    color: var(--text-dark, #0f172a);
+    border-radius: 6px;
     font-size: 14px;
     outline: none;
     transition: all 0.2s;
 }
 
 .er-form-control:focus {
-    border-color: var(--primary, #367260);
-    box-shadow: 0 0 0 2px rgba(54, 114, 96, 0.1);
+    border-color: var(--primary, #2563eb);
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
 }
 
 .er-form-control.no-icon {
@@ -213,7 +215,7 @@
 .er-btn-submit {
     width: 100%;
     height: 45px;
-    background-color: var(--primary, #367260);
+    background-color: var(--primary, #2563eb);
     color: #fff;
     border: none;
     border-radius: 4px;
@@ -224,7 +226,7 @@
     margin-top: 10px;
 }
 .er-btn-submit:hover {
-    background-color: var(--primary-dark, #2b5e4e);
+    background-color: var(--primary-dark, #1d4ed8);
 }
 
 .er-footer-links {
@@ -233,7 +235,7 @@
     font-size: 14px;
 }
 .er-footer-links a {
-    color: var(--primary, #367260);
+    color: var(--primary, #2563eb);
     font-weight: 600;
     text-decoration: none;
 }

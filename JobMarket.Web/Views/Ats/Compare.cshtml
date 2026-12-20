@@ -21,7 +21,7 @@
 }
 <div class="cmp-page"><div class="container">
     <div style="margin-bottom:16px">
-        <a asp-action="Board" asp-route-id="@Model.JobId" style="color:var(--primary, #367260);text-decoration:none">← Quay lại bảng ATS</a>
+        <a asp-action="Board" asp-route-id="@Model.JobId" style="color:var(--primary, #2563eb);text-decoration:none">← Quay lại bảng ATS</a>
         <h1 style="font-size:22px;margin:6px 0">So sánh ứng viên — @Model.JobTitle</h1>
         @if (best == null) { <div style="color:#64748b;font-size:13px">Chưa có điểm AI. Quay lại bảng và bấm “Chấm điểm AI” (Premium) rồi so sánh lại để thấy điểm.</div> }
     </div>

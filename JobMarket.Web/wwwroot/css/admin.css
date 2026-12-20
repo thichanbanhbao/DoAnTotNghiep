@@ -4,79 +4,79 @@
    ============================================================================ */
 
 :root {
-  /* --- Soft Sage & Mist Pastel (Light Mode) --- */
-  --primary: #367260;
-  --primary-hover: #2b5e4e;
-  --primary-soft: rgba(54, 114, 96, 0.12);
-  --primary-soft-border: rgba(54, 114, 96, 0.24);
-  --admin-btn-grad: linear-gradient(135deg, #367260 0%, #407f6c 100%);
-  --admin-accent-text: #265c4b;
-  --admin-accent-glow: rgba(54, 114, 96, 0.24);
+  /* --- Sky Blue & Cloud Pastel (Light Mode) --- */
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: rgba(37, 99, 235, 0.10);
+  --primary-soft-border: rgba(37, 99, 235, 0.22);
+  --admin-btn-grad: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  --admin-accent-text: #1d4ed8;
+  --admin-accent-glow: rgba(37, 99, 235, 0.24);
 
   /* Canvas & Surfaces (Light SaaS Frosted Sidebar + Glass Header) */
-  --admin-bg: #f4f7f5;
-  --admin-header-bg: rgba(249, 252, 250, 0.80);
-  --admin-sidebar-bg: rgba(255, 255, 255, 0.90);
-  --admin-sidebar-border: rgba(54, 114, 96, 0.14);
-  --admin-sidebar-hover: rgba(54, 114, 96, 0.06);
-  --admin-sidebar-active-bg: rgba(54, 114, 96, 0.12);
-  --admin-sidebar-active-fg: #1d4d3e;
-  --admin-sidebar-accent: #367260;
-  --admin-brand-ink: #16241f;
-  --admin-text-color: #2b3b35;
-  --admin-sidebar-muted: #4b5e56;
-  --admin-sidebar-group: #687d74;
+  --admin-bg: #f8fafc;
+  --admin-header-bg: rgba(250, 252, 255, 0.84);
+  --admin-sidebar-bg: rgba(255, 255, 255, 0.94);
+  --admin-sidebar-border: rgba(37, 99, 235, 0.13);
+  --admin-sidebar-hover: rgba(37, 99, 235, 0.06);
+  --admin-sidebar-active-bg: rgba(37, 99, 235, 0.11);
+  --admin-sidebar-active-fg: #1d4ed8;
+  --admin-sidebar-accent: #2563eb;
+  --admin-brand-ink: #0f172a;
+  --admin-text-color: #1e293b;
+  --admin-sidebar-muted: #475569;
+  --admin-sidebar-group: #64748b;
 
   /* Text Hierarchy */
-  --text-strong: #16241f;
-  --text: #33443d;
-  --muted: #52665e;
+  --text-strong: #0f172a;
+  --text: #334155;
+  --muted: #64748b;
 
   /* Tier 1 Liquid Glass (Aurora Hero / KPIs / Sticky Topbar) */
-  --glass-bg: rgba(255, 255, 255, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.94), inset 0 -1px 0 rgba(22, 36, 31, 0.05);
-  --glass-shadow: 0 10px 28px -12px rgba(22, 36, 31, 0.12);
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.90);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96), inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+  --glass-shadow: 0 10px 28px -12px rgba(37, 99, 235, 0.12);
 
   /* Tier 2 High-Legibility Frosted Glass (Tables / Forms / Cards / Modals) */
-  --card-bg: rgba(255, 255, 255, 0.94);
-  --card-border: rgba(54, 114, 96, 0.14);
-  --card-shadow: 0 6px 20px -10px rgba(22, 36, 31, 0.09);
-  --th-bg: rgba(235, 242, 238, 0.86);
-  --row-hover: rgba(54, 114, 96, 0.05);
+  --card-bg: rgba(255, 255, 255, 0.96);
+  --card-border: rgba(37, 99, 235, 0.13);
+  --card-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.07);
+  --th-bg: rgba(241, 245, 249, 0.92);
+  --row-hover: rgba(37, 99, 235, 0.05);
   --input-bg: #ffffff;
-  --subcard-bg: rgba(242, 246, 244, 0.88);
-  --thumb-bg: #f8faf9;
+  --subcard-bg: rgba(248, 250, 252, 0.92);
+  --thumb-bg: #f8fafc;
 
   /* Aurora Ambient Background (Light) */
-  --aurora-base: linear-gradient(135deg, #edf6f1 0%, #eff5fb 52%, #f7f3ec 100%);
-  --aurora-scrim: rgba(255, 255, 255, 0.28);
-  --orb-1: rgba(142, 207, 181, 0.48);
-  --orb-2: rgba(168, 216, 234, 0.44);
-  --orb-3: rgba(232, 213, 189, 0.44);
-  --wave-1: rgba(134, 197, 169, 0.26);
-  --wave-2: rgba(147, 197, 224, 0.24);
+  --aurora-base: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 52%, #f5f3ff 100%);
+  --aurora-scrim: rgba(255, 255, 255, 0.30);
+  --orb-1: rgba(125, 211, 252, 0.45);
+  --orb-2: rgba(165, 180, 252, 0.38);
+  --orb-3: rgba(153, 246, 228, 0.34);
+  --wave-1: rgba(56, 189, 248, 0.24);
+  --wave-2: rgba(129, 140, 248, 0.20);
 
   /* Semantic Palette (Soothing Pastel-Safe & AA/AAA Readable) */
-  --admin-link: #2b6cb0;
-  --admin-success: #246652;
-  --admin-success-bg: rgba(54, 114, 96, 0.13);
-  --admin-success-border: rgba(54, 114, 96, 0.30);
-  --admin-warn: #9a5b13;
-  --admin-warn-bg: rgba(180, 118, 40, 0.13);
-  --admin-warn-border: rgba(180, 118, 40, 0.32);
-  --admin-danger: #b91c1c;
-  --admin-danger-bg: rgba(185, 28, 28, 0.10);
-  --admin-danger-border: rgba(185, 28, 28, 0.28);
-  --admin-blue: #2d5f9a;
-  --admin-blue-bg: rgba(66, 122, 184, 0.12);
-  --admin-blue-border: rgba(66, 122, 184, 0.28);
-  --admin-violet: #5e4b96;
-  --admin-violet-bg: rgba(110, 90, 168, 0.12);
-  --admin-rose: #9d4560;
-  --admin-rose-bg: rgba(168, 100, 124, 0.13);
-  --admin-slate-bg: rgba(82, 102, 94, 0.11);
-  --admin-star-off: rgba(82, 102, 94, 0.28);
+  --admin-link: #2563eb;
+  --admin-success: #047857;
+  --admin-success-bg: rgba(16, 185, 129, 0.12);
+  --admin-success-border: rgba(16, 185, 129, 0.28);
+  --admin-warn: #b45309;
+  --admin-warn-bg: rgba(245, 158, 11, 0.13);
+  --admin-warn-border: rgba(245, 158, 11, 0.32);
+  --admin-danger: #dc2626;
+  --admin-danger-bg: rgba(220, 38, 38, 0.10);
+  --admin-danger-border: rgba(220, 38, 38, 0.28);
+  --admin-blue: #1d4ed8;
+  --admin-blue-bg: rgba(37, 99, 235, 0.11);
+  --admin-blue-border: rgba(37, 99, 235, 0.26);
+  --admin-violet: #4f46e5;
+  --admin-violet-bg: rgba(99, 102, 241, 0.11);
+  --admin-rose: #be185d;
+  --admin-rose-bg: rgba(236, 72, 153, 0.11);
+  --admin-slate-bg: rgba(100, 116, 139, 0.11);
+  --admin-star-off: rgba(100, 116, 139, 0.28);
 
   /* Legacy Variable Aliases (prevents any light-mode style.css leak in Admin) */
   --card: var(--card-bg);
@@ -106,64 +106,64 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* --- Soft Sage & Mist Pastel (Dark Mode) --- */
-  --primary: #458a74;
-  --primary-hover: #367260;
-  --primary-soft: rgba(154, 219, 194, 0.14);
-  --primary-soft-border: rgba(154, 219, 194, 0.28);
-  --admin-btn-grad: linear-gradient(135deg, #367260 0%, #438370 100%);
-  --admin-accent-text: #9adbc2;
-  --admin-accent-glow: rgba(69, 138, 116, 0.30);
+  /* --- Soft Midnight Slate & Sky Blue (Dark Mode — Not pitch black!) --- */
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --primary-soft: rgba(56, 189, 248, 0.15);
+  --primary-soft-border: rgba(125, 211, 252, 0.28);
+  --admin-btn-grad: linear-gradient(135deg, #3b82f6 0%, #0ea5e9 100%);
+  --admin-accent-text: #7dd3fc;
+  --admin-accent-glow: rgba(59, 130, 246, 0.30);
 
   /* Canvas & Surfaces */
-  --admin-bg: #0d1413;
-  --admin-header-bg: rgba(15, 25, 23, 0.80);
-  --admin-sidebar-bg: rgba(13, 21, 20, 0.94);
-  --admin-sidebar-border: rgba(154, 219, 194, 0.13);
-  --admin-sidebar-hover: rgba(154, 219, 194, 0.07);
-  --admin-sidebar-active-bg: rgba(154, 219, 194, 0.15);
-  --admin-sidebar-active-fg: #eefaf4;
-  --admin-sidebar-accent: #9adbc2;
-  --admin-brand-ink: #eff5f2;
-  --admin-text-color: #dce7e2;
-  --admin-sidebar-muted: #9bb1a9;
-  --admin-sidebar-group: #708880;
+  --admin-bg: #131c2e;
+  --admin-header-bg: rgba(19, 28, 46, 0.84);
+  --admin-sidebar-bg: rgba(20, 29, 47, 0.95);
+  --admin-sidebar-border: rgba(148, 163, 184, 0.16);
+  --admin-sidebar-hover: rgba(56, 189, 248, 0.08);
+  --admin-sidebar-active-bg: rgba(56, 189, 248, 0.16);
+  --admin-sidebar-active-fg: #f0f9ff;
+  --admin-sidebar-accent: #7dd3fc;
+  --admin-brand-ink: #f1f5f9;
+  --admin-text-color: #e2e8f0;
+  --admin-sidebar-muted: #94a3b8;
+  --admin-sidebar-group: #64748b;
 
   /* Text Hierarchy */
-  --text-strong: #eff5f2;
-  --text: #c9d8d2;
-  --muted: #8fa69e;
+  --text-strong: #f1f5f9;
+  --text: #cbd5e1;
+  --muted: #94a3b8;
 
   /* Tier 1 Liquid Glass */
-  --glass-bg: rgba(19, 31, 29, 0.66);
-  --glass-border: rgba(154, 219, 194, 0.18);
-  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.25);
-  --glass-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+  --glass-bg: rgba(28, 40, 64, 0.72);
+  --glass-border: rgba(125, 211, 252, 0.20);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.15), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  --glass-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.45);
 
   /* Tier 2 High-Legibility Frosted Glass */
-  --card-bg: rgba(19, 31, 29, 0.92);
-  --card-border: rgba(154, 219, 194, 0.15);
-  --card-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.45);
-  --th-bg: rgba(26, 42, 39, 0.92);
-  --row-hover: rgba(154, 219, 194, 0.06);
-  --input-bg: #101b19;
-  --subcard-bg: rgba(15, 24, 22, 0.85);
-  --thumb-bg: rgba(248, 250, 249, 0.94);
+  --card-bg: rgba(26, 37, 58, 0.94);
+  --card-border: rgba(148, 163, 184, 0.18);
+  --card-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.36);
+  --th-bg: rgba(35, 49, 77, 0.94);
+  --row-hover: rgba(56, 189, 248, 0.07);
+  --input-bg: #172236;
+  --subcard-bg: rgba(22, 32, 51, 0.88);
+  --thumb-bg: rgba(248, 250, 252, 0.95);
 
   /* Aurora Ambient Background (Dark) */
-  --aurora-base: linear-gradient(135deg, #0f1b19 0%, #122126 52%, #151c1a 100%);
-  --aurora-scrim: rgba(10, 17, 16, 0.34);
-  --orb-1: rgba(110, 196, 164, 0.34);
-  --orb-2: rgba(125, 192, 224, 0.28);
-  --orb-3: rgba(214, 186, 152, 0.22);
-  --wave-1: rgba(134, 197, 169, 0.18);
-  --wave-2: rgba(147, 197, 224, 0.15);
+  --aurora-base: linear-gradient(135deg, #152238 0%, #192844 52%, #1e2440 100%);
+  --aurora-scrim: rgba(15, 23, 42, 0.30);
+  --orb-1: rgba(56, 189, 248, 0.26);
+  --orb-2: rgba(129, 140, 248, 0.22);
+  --orb-3: rgba(45, 212, 191, 0.18);
+  --wave-1: rgba(56, 189, 248, 0.18);
+  --wave-2: rgba(129, 140, 248, 0.15);
 
   /* Semantic Palette (Dark High Contrast) */
-  --admin-link: #93c5fd;
-  --admin-success: #9adbc2;
-  --admin-success-bg: rgba(154, 219, 194, 0.16);
-  --admin-success-border: rgba(154, 219, 194, 0.32);
+  --admin-link: #7dd3fc;
+  --admin-success: #6ee7b7;
+  --admin-success-bg: rgba(52, 211, 153, 0.15);
+  --admin-success-border: rgba(52, 211, 153, 0.32);
   --admin-warn: #fcd34d;
   --admin-warn-bg: rgba(252, 211, 77, 0.14);
   --admin-warn-border: rgba(252, 211, 77, 0.32);
@@ -177,8 +177,8 @@
   --admin-violet-bg: rgba(196, 181, 253, 0.15);
   --admin-rose: #f9a8d4;
   --admin-rose-bg: rgba(249, 168, 212, 0.14);
-  --admin-slate-bg: rgba(143, 166, 158, 0.16);
-  --admin-star-off: rgba(143, 166, 158, 0.34);
+  --admin-slate-bg: rgba(148, 163, 184, 0.16);
+  --admin-star-off: rgba(148, 163, 184, 0.34);
 }
 
 /* ============================================================================
@@ -1081,7 +1081,7 @@ body {
 [data-theme="dark"] .jm-qdot.amber { background: #fbbf24; }
 [data-theme="dark"] .jm-qdot.danger { background: #f87171; }
 [data-theme="dark"] .jm-qdot.info { background: #93c5fd; }
-[data-theme="dark"] .jm-qdot.sage { background: #9adbc2; }
+[data-theme="dark"] .jm-qdot.sage { background: #7dd3fc; }
 
 .delta {
   font-weight: 700;

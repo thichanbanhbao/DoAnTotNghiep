@@ -663,7 +663,7 @@
         var gridEl = overlay.querySelector('[data-role="file-grid"]');
         var crumbEl = overlay.querySelector('[data-role="breadcrumb"]');
 
-        crumbEl.innerHTML = '<i class="fas fa-folder-open" style="color:#00b14f;"></i> ' + escapeHtml(mediaState.currentFolder);
+        crumbEl.innerHTML = '<i class="fas fa-folder-open" style="color:var(--primary, #2563eb);"></i> ' + escapeHtml(mediaState.currentFolder);
         gridEl.innerHTML = '<div class="jm-media-empty"><i class="fas fa-spinner fa-spin fa-2x"></i><p style="margin-top:10px;">Đang tải danh sách tệp...</p></div>';
 
         var url = '/FileUpload/MediaList?folder=' + encodeURIComponent(mediaState.currentFolder) +
@@ -676,7 +676,7 @@
                 if (!data || !data.success) return;
 
                 mediaState.currentFolder = data.currentFolder || '/';
-                crumbEl.innerHTML = '<i class="fas fa-folder-open" style="color:#00b14f;"></i> <span>' +
+                crumbEl.innerHTML = '<i class="fas fa-folder-open" style="color:var(--primary, #2563eb);"></i> <span>' +
                     escapeHtml(data.scopeLabel || 'Thư viện') + ':</span> <code>' +
                     escapeHtml((data.baseUrl || '/uploads') + mediaState.currentFolder) + '</code>';
 

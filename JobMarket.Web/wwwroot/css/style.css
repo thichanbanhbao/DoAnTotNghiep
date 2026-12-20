@@ -3,43 +3,43 @@
    Định nghĩa màu sắc, font, khoảng cách dùng chung
    ============================================= */
 :root {
-  /* --- Màu chính Soft Sage & Mist Pastel --- */
-  --primary: #367260;
-  --primary-dark: #2b5e4e;
-  --primary-light: #e7f2ed;
-  --primary-soft: rgba(54, 114, 96, 0.12);
-  --primary-soft-border: rgba(54, 114, 96, 0.24);
-  --primary-gradient: linear-gradient(135deg, #367260 0%, #458a74 100%);
-  --admin-accent-text: #265c4b;
+  /* --- Màu chính Sky Blue & Cloud Pastel --- */
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-light: #eff6ff;
+  --primary-soft: rgba(37, 99, 235, 0.10);
+  --primary-soft-border: rgba(37, 99, 235, 0.22);
+  --primary-gradient: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  --admin-accent-text: #1d4ed8;
 
-  /* --- Màu nền dịu mắt (Background) --- */
+  /* --- Màu nền sáng trong dịu mắt (Background) --- */
   --bg-white: #ffffff;
-  --bg-light: #f4f7f5;
+  --bg-light: #f8fafc;
   --surface: #ffffff;
-  --surface-2: #edf3f0;
-  --bg-dark: #101b19;
-  --bg-dark-green: #162b26;
+  --surface-2: #f1f5f9;
+  --bg-dark: #131c2e;
+  --bg-dark-green: #18253d;
 
   /* --- Màu chữ đạt chuẩn WCAG AA/AAA (Text) --- */
-  --text-dark: #16241f;
-  --text-strong: #16241f;
-  --text-body: #33443d;
-  --text-light: #52665e;
-  --text-muted: #52665e;
-  --muted: #52665e;
+  --text-dark: #0f172a;
+  --text-strong: #0f172a;
+  --text-body: #334155;
+  --text-light: #64748b;
+  --text-muted: #64748b;
+  --muted: #64748b;
   --text-white: #ffffff;
 
   /* --- Màu viền & bóng (Border & Shadow) --- */
-  --border: rgba(54, 114, 96, 0.15);
-  --shadow-sm: 0 2px 10px rgba(22, 36, 31, 0.06);
-  --shadow-md: 0 8px 24px rgba(22, 36, 31, 0.09);
-  --shadow-lg: 0 14px 40px rgba(22, 36, 31, 0.12);
-  --shadow-green: 0 8px 22px rgba(54, 114, 96, 0.24);
+  --border: rgba(37, 99, 235, 0.13);
+  --shadow-sm: 0 2px 10px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 14px 40px rgba(15, 23, 42, 0.10);
+  --shadow-green: 0 8px 22px rgba(37, 99, 235, 0.22);
 
   /* --- Màu trạng thái (Status - dịu mắt, rõ chữ) --- */
-  --hot: #c24957;
-  --new: #367260;
-  --urgent: #b07d3b;
+  --hot: #e11d48;
+  --new: #2563eb;
+  --urgent: #d97706;
 
   /* --- Font chữ --- */
   --font-main: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -1278,7 +1278,7 @@ button {
    ============================================= */
 .cta-section {
   padding: 70px 0;
-  background: linear-gradient(135deg, #162b26 0%, #2b594e 100%);
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
   color: var(--text-white);
 }
 .cta-wrapper {
@@ -1605,7 +1605,7 @@ button {
    ============================================= */
 .app-download {
   padding: 70px 0;
-  background: linear-gradient(135deg, #1a332d 0%, #367260 100%);
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
   color: #fff;
 }
 .app-wrapper {
