@@ -280,6 +280,7 @@ using (var scope = app.Services.CreateScope())
                     WHERE NOT EXISTS (SELECT 1 FROM Jobs j WHERE j.Title = v.Title);
                 END
             END");
+        JobMarket.Web.Services.DemoSeedHelper.EnsureMultiIndustryDemoData(db);
     }
     catch { }
 
