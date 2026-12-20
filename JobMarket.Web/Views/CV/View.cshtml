@@ -1,5 +1,6 @@
 @model JobMarket.Models.Entities.Resume
 @{
+    bool isEmbed = Context.Request.Query["embed"] == "1";
     ViewData["Title"] = Model.ResumeTitle ?? "Xem CV";
     Layout = "_Layout";
 }
@@ -9,12 +10,13 @@
     <link rel="stylesheet" href="~/css/cv-editor.css" asp-append-version="true" />
     <style>
         .cv-view-container {
-            padding: 36px 0 60px;
+            padding: @(isEmbed ? "18px 12px 32px" : "36px 0 60px");
             background-color: var(--bg-light, #e2e8f0);
-            min-height: calc(100vh - 200px);
+            min-height: @(isEmbed ? "100vh" : "calc(100vh - 200px)");
             display: flex;
             justify-content: center;
         }
+        @(isEmbed ? ".navbar, footer, .back-to-top, .cv-view-header { display: none !important; }" : "")
 
         .cv-a4-page {
             background: #fff !important;

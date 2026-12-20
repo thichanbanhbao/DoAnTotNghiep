@@ -1,0 +1,332 @@
+@{
+    var ctrl = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    string userName = User.Identity?.Name ?? "HR";
+    string initial = !string.IsNullOrWhiteSpace(userName) ? userName.Trim().Substring(0, 1).ToUpperInvariant() : "H";
+
+    bool isOverviewOrJobs = string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && (act == "Posted" || act == "Manage");
+    bool isCreateOrEdit = string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && (act == "Create" || act == "Edit");
+    bool isAts = string.Equals(ctrl, "Ats", StringComparison.OrdinalIgnoreCase) || (string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && act == "Applicants");
+    bool isTalent = string.Equals(ctrl, "Talent", StringComparison.OrdinalIgnoreCase);
+    bool isCompany = string.Equals(ctrl, "Company", StringComparison.OrdinalIgnoreCase);
+    bool isChat = string.Equals(ctrl, "Chat", StringComparison.OrdinalIgnoreCase);
+    bool isPro = string.Equals(ctrl, "Premium", StringComparison.OrdinalIgnoreCase) || string.Equals(ctrl, "Payment", StringComparison.OrdinalIgnoreCase);
+}
+<!doctype html>
+<html lang="vi">
+<head>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('jm_theme') === 'dark') document.documentElement.classList.add('dark');
+                if (localStorage.getItem('hr_collapsed') === '1') document.documentElement.classList.add('hr-collapsed');
+            } catch (e) { }
+        })();
+    </script>
+    <script src="~/js/csrf.js" asp-append-version="true"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Cổng Tuyển Dụng HR | JobMarket</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/hr-shell.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="hr-app-body">
+    <div class="hr-shell" id="hrShell">
+        <aside class="hr-sidebar" aria-label="Menu nhà tuyển dụng">
+            <div class="hr-sidebar-head">
+                <a asp-controller="Job" asp-action="Posted" class="hr-brand-link" title="Tổng quan tuyển dụng HR">
+                    <span class="hr-brand-mark"><i class="fas fa-briefcase"></i></span>
+                    <span class="hr-brand-label">
+                        <b class="hr-brand-name">Job<span>Market</span></b>
+                        <span class="hr-role-pill">HR</span>
+                    </span>
+                </a>
+            </div>
+
+            <nav class="hr-nav">
+                <div class="hr-nav-group">Tuyển dụng</div>
+                <a asp-controller="Job" asp-action="Posted" class="hr-nav-link @(isOverviewOrJobs ? "active" : "")" title="Tổng quan & Tin tuyển dụng">
+                    <i class="fas fa-th-large"></i>
+                    <span class="hr-nav-text">Tổng quan &amp; Tin đăng</span>
+                </a>
+                <a asp-controller="Job" asp-action="Create" class="hr-nav-link @(isCreateOrEdit ? "active" : "")" title="Đăng tin tuyển dụng mới">
+                    <i class="fas fa-plus-square"></i>
+                    <span class="hr-nav-text">Đăng tin mới</span>
+                </a>
+                <a href="/Job/Posted#hrJobsSection" class="hr-nav-link @(isAts ? "active" : "")" title="Bảng Kanban ATS & AI Lọc CV">
+                    <i class="fas fa-columns"></i>
+                    <span class="hr-nav-text">Bảng ATS &amp; AI Lọc CV</span>
+                </a>
+                <a asp-controller="Talent" asp-action="Index" class="hr-nav-link @(isTalent ? "active" : "")" title="Kho hồ sơ ứng viên">
+                    <i class="fas fa-user-astronaut"></i>
+                    <span class="hr-nav-text">Kho hồ sơ ứng viên</span>
+                </a>
+
+                <div class="hr-nav-group">Doanh nghiệp &amp; Tiện ích</div>
+                <a asp-controller="Company" asp-action="Profile" class="hr-nav-link @(isCompany ? "active" : "")" title="Hồ sơ Công ty & Xác thực KYC">
+                    <i class="fas fa-building"></i>
+                    <span class="hr-nav-text">Công ty &amp; KYC</span>
+                </a>
+                <a asp-controller="Chat" asp-action="Index" class="hr-nav-link @(isChat ? "active" : "")" title="Tin nhắn ứng viên">
+                    <i class="far fa-comment-dots"></i>
+                    <span class="hr-nav-text">Tin nhắn ứng viên</span>
+                    <span class="hr-nav-badge" data-chat-badge style="display:none;">0</span>
+                </a>
+                <a asp-controller="Premium" asp-action="Index" asp-route-for="employer" class="hr-nav-link @(isPro ? "active" : "")" title="Gói dịch vụ Business Pro">
+                    <i class="fas fa-crown"></i>
+                    <span class="hr-nav-text">Gói Business Pro</span>
+                </a>
+            </nav>
+
+            <div class="hr-sidebar-foot">
+                <a href="/Profile" class="hr-avatar" style="text-decoration:none;" title="Tài khoản HR">@initial</a>
+                <div class="hr-foot-meta">
+                    <a href="/Profile" class="hr-foot-name" style="text-decoration:none;">@userName</a>
+                    <span class="hr-foot-sub">Nhà tuyển dụng</span>
+                </div>
+                <a href="/Employer" class="hr-icon-btn hr-foot-ext" style="width:30px;height:30px;" title="Trang giới thiệu Doanh nghiệp">
+                    <i class="fas fa-compass" style="font-size:12px;"></i>
+                </a>
+            </div>
+        </aside>
+        <div class="hr-sidebar-backdrop" id="hrSidebarBackdrop"></div>
+
+        <div class="hr-main">
+            <header class="hr-topbar">
+                <div class="hr-topbar-left">
+                    <button type="button" class="hr-icon-btn" id="hrSidebarToggle" title="Thu gọn / mở menu" aria-label="Thu gọn menu">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <span class="hr-portal-chip">
+                        <span style="width:6px;height:6px;border-radius:999px;background:var(--hr-accent);"></span>
+                        Cổng Tuyển dụng &amp; ATS AI Song ngữ
+                    </span>
+                </div>
+
+                <div class="hr-topbar-right">
+                    <a asp-controller="Job" asp-action="Create" class="hr-cta-post">
+                        <i class="fas fa-plus"></i> <span>Đăng tin mới</span>
+                    </a>
+
+                    <div class="nav-icon-wrapper has-dropdown" id="notificationDropdown" style="position:relative;">
+                        <a href="/Notification" class="hr-icon-btn" title="Thông báo" id="btnNotifications">
+                            <i class="far fa-bell"></i>
+                            <span class="nav-icon-badge" id="notificationBadge" style="display:none;">0</span>
+                        </a>
+                        <div class="dropdown notification-menu">
+                            <div class="notification-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px;">
+                                <h4 style="margin:0; white-space:nowrap;">Thông báo</h4>
+                                <div style="display:flex; align-items:center; gap:12px; white-space:nowrap;">
+                                    <a href="javascript:void(0)" id="markAllReadBtn" style="font-size: 12.5px; color: var(--hr-accent-text); font-weight:600;">Đánh dấu đã đọc</a>
+                                    <span style="color:var(--border);">|</span>
+                                    <a href="/Notification" style="font-size: 12.5px; color: var(--hr-accent-text); font-weight:600;">Xem tất cả</a>
+                                </div>
+                            </div>
+                            <div class="notification-list" id="notificationList">
+                                <div class="notification-empty">Đang tải thông báo...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="/Chat" class="hr-icon-btn" title="Tin nhắn">
+                        <i class="far fa-comment-dots"></i>
+                        <span class="nav-icon-badge" data-chat-badge style="display:none;">0</span>
+                    </a>
+
+                    <button type="button" id="siteThemeToggle" class="hr-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    <a href="/" class="hr-icon-btn" title="Xem trang Việc làm công khai">
+                        <i class="fas fa-external-link-alt" style="font-size:12.5px;"></i>
+                    </a>
+
+                    <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm" style="margin:0;">
+                        <button type="submit" class="hr-logout-btn" title="Đăng xuất">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span class="hr-logout-text">Đăng xuất</span>
+                        </button>
+                    </form>
+                </div>
+            </header>
+
+            <main class="hr-content">
+                @RenderBody()
+            </main>
+
+            <footer class="hr-footer">
+                <span>&copy; 2026 JobMarket HR Workspace · Hệ thống ATS &amp; Học máy Sàng lọc CV</span>
+                <span><a href="/Employer">Cổng Doanh nghiệp</a> · <a href="/Support">Trung tâm Hỗ trợ</a></span>
+            </footer>
+        </div>
+    </div>
+
+    <!-- In-Page Slide-over CV Viewer (không mở tab mới, giữ nguyên trang hiện tại) -->
+    <div class="hr-cv-backdrop" id="hrCvBackdrop"></div>
+    <aside class="hr-cv-slide" id="hrCvSlide" aria-label="Xem CV ứng viên">
+        <div class="hr-cv-slide-head">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <button type="button" class="hr-logout-btn" id="hrCvBackBtn" style="padding:6px 12px;">
+                    <i class="fas fa-arrow-left"></i> Quay lại
+                </button>
+                <div class="hr-cv-slide-title">
+                    <span id="hrCvCandName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Hồ sơ CV ứng viên</span>
+                    <span id="hrCvAiBadge" class="hr-pill-delta sage" style="display:none;"></span>
+                </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <a id="hrCvFullLink" href="#" class="hr-logout-btn" style="padding:6px 11px;text-decoration:none;" title="Mở toàn màn hình hoặc in A4">
+                    <i class="fas fa-print"></i> In / Toàn trang
+                </a>
+                <button type="button" class="hr-icon-btn" id="hrCvCloseBtn" aria-label="Đóng ngăn xem CV">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <div class="hr-cv-slide-body">
+            <iframe id="hrCvFrame" class="hr-cv-frame" title="Nội dung CV ứng viên"></iframe>
+        </div>
+    </aside>
+
+    <script src="~/js/security-guard.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        (function () {
+            // Sidebar toggle (desktop collapse + mobile drawer)
+            var shell = document.getElementById('hrShell');
+            var tgl = document.getElementById('hrSidebarToggle');
+            var bd = document.getElementById('hrSidebarBackdrop');
+            if (tgl) {
+                tgl.addEventListener('click', function () {
+                    if (window.innerWidth <= 960) {
+                        shell.classList.toggle('mobile-open');
+                    } else {
+                        var col = document.documentElement.classList.toggle('hr-collapsed');
+                        try { localStorage.setItem('hr_collapsed', col ? '1' : '0'); } catch (e) { }
+                    }
+                });
+            }
+            if (bd) bd.addEventListener('click', function () { shell.classList.remove('mobile-open'); });
+
+            // Dark / Light mode toggle synced with jm_theme
+            var themeBtn = document.getElementById('siteThemeToggle');
+            function syncThemeIcon() {
+                if (!themeBtn) return;
+                var isDark = document.documentElement.classList.contains('dark');
+                themeBtn.innerHTML = isDark ? '<i class="fas fa-sun" style="color:#f59e0b;"></i>' : '<i class="fas fa-moon"></i>';
+            }
+            syncThemeIcon();
+            if (themeBtn) {
+                themeBtn.addEventListener('click', function () {
+                    var isDark = document.documentElement.classList.toggle('dark');
+                    try { localStorage.setItem('jm_theme', isDark ? 'dark' : 'light'); } catch (e) { }
+                    syncThemeIcon();
+                    document.dispatchEvent(new CustomEvent('jm-theme-changed', { detail: { dark: isDark } }));
+                });
+            }
+
+            // Fallback broken images
+            document.addEventListener('error', function (e) {
+                var img = e.target;
+                if (!img || img.tagName !== 'IMG' || img.dataset.fb) return;
+                img.dataset.fb = '1';
+                var s = ((img.getAttribute('src') || '') + ' ' + (img.alt || '')).toLowerCase();
+                img.src = s.indexOf('avatar') !== -1 ? '/images/default-avatar.png' : '/images/default-company.png';
+            }, true);
+
+            // In-page Right Slide-over CV Viewer
+            var cvBd = document.getElementById('hrCvBackdrop');
+            var cvSl = document.getElementById('hrCvSlide');
+            var cvFr = document.getElementById('hrCvFrame');
+            var cvNm = document.getElementById('hrCvCandName');
+            var cvAi = document.getElementById('hrCvAiBadge');
+            var cvFl = document.getElementById('hrCvFullLink');
+
+            window.openHrCvSlide = function (rawUrl, candName, aiText) {
+                if (!rawUrl || rawUrl === '#') return false;
+                var embedUrl = rawUrl;
+                if (rawUrl.indexOf('/CV/View/') !== -1 && rawUrl.indexOf('embed=1') === -1) {
+                    embedUrl = rawUrl + (rawUrl.indexOf('?') === -1 ? '?embed=1' : '&embed=1');
+                }
+                cvNm.textContent = candName ? ('CV: ' + candName) : 'Hồ sơ CV ứng viên';
+                if (aiText) {
+                    cvAi.textContent = aiText;
+                    cvAi.style.display = 'inline-flex';
+                } else {
+                    cvAi.style.display = 'none';
+                }
+                cvFl.href = rawUrl;
+                cvFr.src = embedUrl;
+                cvBd.classList.add('open');
+                cvSl.classList.add('open');
+                return true;
+            };
+
+            function closeHrCvSlide() {
+                cvBd.classList.remove('open');
+                cvSl.classList.remove('open');
+                setTimeout(function () { if (!cvSl.classList.contains('open')) cvFr.src = 'about:blank'; }, 240);
+            }
+            document.getElementById('hrCvBackBtn').addEventListener('click', closeHrCvSlide);
+            document.getElementById('hrCvCloseBtn').addEventListener('click', closeHrCvSlide);
+            cvBd.addEventListener('click', closeHrCvSlide);
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && cvSl.classList.contains('open')) closeHrCvSlide();
+            });
+
+            // Intercept any [data-cv-slide] link or button so Xem CV opens slide-over on the same page
+            document.addEventListener('click', function (e) {
+                var trigger = e.target.closest('[data-cv-slide]');
+                if (!trigger) return;
+                var url = trigger.getAttribute('data-cv-url') || trigger.getAttribute('href');
+                if (!url || url === '#') return;
+                e.preventDefault();
+                var name = trigger.getAttribute('data-cv-name') || '';
+                var ai = trigger.getAttribute('data-cv-ai') || '';
+                window.openHrCvSlide(url, name, ai);
+            });
+
+            // Notifications & Chat Unread Badges
+            $(document).ready(function () {
+                function cleanNotifText(raw) {
+                    return String(raw || '').replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(parseInt(n, 10)); });
+                }
+                function loadNotifications() {
+                    $.get('/Notification/GetNotifications', function (res) {
+                        if (!res || !res.success) return;
+                        var $b = $('#notificationBadge'), $l = $('#notificationList');
+                        if (res.unreadCount > 0) $b.text(res.unreadCount).show(); else $b.hide();
+                        $l.empty();
+                        if (!res.notifications || !res.notifications.length) {
+                            $l.append('<div class="notification-empty" style="padding:20px;text-align:center;color:var(--hr-muted);">Bạn chưa có thông báo nào.</div>');
+                            return;
+                        }
+                        $.each(res.notifications, function (_, n) {
+                            var cls = n.isRead ? 'notification-item read' : 'notification-item unread';
+                            $l.append('<div class="' + cls + '"><a href="/Notification" class="notification-link"><div class="notification-icon"><i class="fas fa-bell"></i></div><div class="notification-content"><div class="notification-title">' + cleanNotifText(n.title) + '</div><div class="notification-desc">' + cleanNotifText(n.message) + '</div><div class="notification-time">' + new Date(n.createdAt).toLocaleString('vi-VN') + '</div></div></a></div>');
+                        });
+                    });
+                }
+                loadNotifications();
+                $.get('/Chat/UnreadCount', function (r) {
+                    if (r && r.count > 0) $('[data-chat-badge]').text(r.count).show();
+                });
+                $('#markAllReadBtn').click(function (e) {
+                    e.preventDefault();
+                    $.post('/Notification/MarkAllAsRead', function (res) { if (res && res.success) loadNotifications(); });
+                });
+            });
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/password-toggle.js" asp-append-version="true"></script>
+</body>
+</html>

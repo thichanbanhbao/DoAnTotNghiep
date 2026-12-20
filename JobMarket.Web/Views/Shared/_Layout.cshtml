@@ -30,6 +30,7 @@
     <!-- File CSS riêng -->
     <link rel="stylesheet" href="~/css/style.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/design-system.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/user-saas.css" asp-append-version="true" />
     <script>
       (function () {
         function fb(img) {
@@ -51,272 +52,183 @@
   </head>
 
   <body>
-    <!-- ============================================
-         PHẦN 2: HEADER CHÍNH (NAVBAR)
-         ============================================ -->
-    <header class="navbar" id="navbar">
-      <div class="container navbar-container">
-        <div class="navbar-left">
-          <!-- LOGO -->
-          <a asp-controller="Home" asp-action="Index" class="logo-wrapper">
-            <div class="logo-content">
-              <div class="logo-topcv">
-                Job<span class="logo-cv">Market</span>
-              </div>
-              <div class="logo-slogan">Tương lai - Nằm trong tay chúng ta</div>
-            </div>
-            <!-- Pattern chấm xanh trang trí -->
-            <div class="logo-pattern"></div>
+    @{
+        var navCtrl = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+        var navAct = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+        string navUser = User.Identity?.Name ?? "U";
+        string navInit = !string.IsNullOrWhiteSpace(navUser) ? navUser.Trim().Substring(0, 1).ToUpperInvariant() : "U";
+    }
+    <!-- 62px Sticky Frosted SaaS Topbar -->
+    <header class="jm-u-topbar" id="navbar">
+      <div class="jm-u-topbar-inner">
+        <div class="jm-u-left">
+          <a asp-controller="Home" asp-action="Index" class="jm-u-brand">
+            <span class="jm-u-brand-mark" aria-hidden="true"><i class="fas fa-briefcase"></i></span>
+            <span class="jm-u-brand-text">Job<span>Market</span></span>
           </a>
 
-          <!-- Menu điều hướng chính -->
-          <nav class="main-nav" id="mainNav">
-            <ul>
-              @if (User.IsInRole("Employer"))
-              {
-                <!-- === EMPLOYER NAVBAR === -->
-                <li>
-                  <a asp-controller="Job" asp-action="Posted">
-                    <i class="fas fa-tasks"></i> Quản lý tin
-                  </a>
-                </li>
-                <li>
-                  <a asp-controller="Talent" asp-action="Index">
-                    <i class="fas fa-user-astronaut"></i> Tìm hồ sơ
-                  </a>
-                </li>
-                <li>
-                  <a asp-controller="Company" asp-action="Profile">
-                    <i class="fas fa-building"></i> Công ty
-                  </a>
-                </li>
-                <li>
-                  <a asp-controller="Premium" asp-action="Index" style="display: flex; align-items: center">
-                    JobMarket <span class="pro-badge-orange">Pro</span>
-                  </a>
-                </li>
-                <li class="has-dropdown">
-                  <a href="#ai-tools">
-                    <i class="fas fa-robot"></i> AI Matching <i class="fas fa-chevron-down"></i>
-                  </a>
-                  <ul class="dropdown">
-                    <li>
-                      <a asp-controller="Job" asp-action="Posted">
-                        <i class="fas fa-chart-bar"></i> Chấm điểm ứng viên AI
-                      </a>
-                    </li>
-                    <li>
-                      <a href="/Employer#ho-tro">
-                        <i class="fas fa-lightbulb"></i> Hướng dẫn sử dụng
-                      </a>
-                    </li>
-                  </ul>
-                </li>
-              }
-              else
-              {
-                <!-- === CANDIDATE / GUEST NAVBAR === -->
-                <li class="has-dropdown mega-dropdown-wrapper">
-                <a href="#viec-lam"
-                  >Việc làm <i class="fas fa-chevron-down"></i
-                ></a>
-                <!-- Menu con - dropdown (Mega Menu) -->
-                <div class="dropdown mega-menu">
-                  <div class="mega-menu-left">
-                    <div class="mega-menu-section">
-                      <h4 class="mega-menu-title">VIỆC LÀM</h4>
-                      <ul>
-                        <li><a asp-controller="Job" asp-action="Index"><i class="fas fa-search"></i> Tìm việc làm</a></li>
-                        <li><a asp-controller="Job" asp-action="Saved"><i class="far fa-bookmark"></i> Việc làm đã lưu</a></li>
-                        <li><a asp-controller="Job" asp-action="Applied"><i class="fas fa-clipboard-check"></i> Việc làm đã ứng tuyển</a></li>
-                        <li><a asp-controller="JobAlert" asp-action="Index"><i class="far fa-bell"></i> Thông báo việc làm (Job Alert)</a></li>
-                        <li><a asp-controller="Job" asp-action="Index" asp-route-categoryId="1"><i class="fas fa-search"></i> Việc làm phù hợp</a></li>
-                        <li><a href="/CandidateAI"><i class="fas fa-robot"></i> Chấm điểm CV với JD (AI)</a></li>
-                        <li><a href="/CandidateAI/Top"><i class="fas fa-star"></i> Việc làm phù hợp với CV</a></li>
-                      </ul>
-                    </div>
-                    <div class="mega-menu-section">
-                      <h4 class="mega-menu-title">CÔNG TY</h4>
-                      <ul>
-                        <li><a href="/CompanyDirectory"><i class="far fa-building"></i> Danh sách công ty</a></li>
-                        <li><a asp-controller="Premium" asp-action="Index"><i class="fas fa-city"></i> Công ty <span class="pro-badge-orange">Pro</span></a></li>
-                      </ul>
-                    </div>
-                  </div>
-                  <div class="mega-menu-right">
-                    <h4 class="mega-menu-title">VIỆC LÀM THEO VỊ TRÍ</h4>
-                    <ul class="mega-menu-grid">
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Nhân viên kinh doanh">Việc làm Nhân viên kinh doanh</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Lao động phổ thông">Việc làm Lao động phổ thông</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Kế toán">Việc làm Kế toán</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Senior">Việc làm Senior</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Marketing">Việc làm Marketing</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Kỹ sư xây dựng">Việc làm Kỹ sư xây dựng</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Hành chính nhân sự">Việc làm Hành chính nhân sự</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Thiết kế đồ họa">Việc làm Thiết kế đồ họa</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Chăm sóc khách hàng">Việc làm Chăm sóc khách hàng</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Bất động sản">Việc làm Bất động sản</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Ngân hàng">Việc làm Ngân hàng</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Giáo dục">Việc làm Giáo dục</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-categoryId="1">Việc làm IT</a></li>
-                      <li><a asp-controller="Job" asp-action="Index" asp-route-keyword="Telesales">Việc làm Telesales</a></li>
-                    </ul>
-                  </div>
-                </div>
-              </li>
-              <li class="has-dropdown">
-                <a href="#tao-cv">Tạo CV <i class="fas fa-chevron-down"></i></a>
-                <ul class="dropdown">
-                  <li><a asp-controller="CV" asp-action="Templates"><i class="fas fa-file-invoice"></i> Mẫu CV chuyên nghiệp</a></li>
-                  <li><a asp-controller="CV" asp-action="Create"><i class="fas fa-magic"></i> Tạo mới / Tự thiết kế</a></li>
-                </ul>
-              </li>
-              <li class="has-dropdown">
-                <a href="#cong-cu"
-                  >Công cụ <i class="fas fa-chevron-down"></i
-                ></a>
-                <ul class="dropdown">
-                  <li><a asp-controller="Tool" asp-action="Salary"><i class="fas fa-calculator"></i> Tính lương Gross - Net</a></li>
-                  <li><a asp-controller="Tool" asp-action="Tax"><i class="fas fa-file-invoice-dollar"></i> Tính thuế TNCN</a></li>
-                  <li><a asp-controller="Tool" asp-action="Quiz"><i class="fas fa-clipboard-check"></i> Trắc nghiệm nghề nghiệp</a></li>
-                </ul>
-              </li>
-              <li class="has-dropdown">
-                <a asp-controller="Blog" asp-action="Index"
-                  >Cẩm nang <i class="fas fa-chevron-down"></i
-                ></a>
-                <ul class="dropdown">
-                  <li><a asp-controller="Blog" asp-action="Index"><i class="fas fa-book-open"></i> Tất cả bài viết</a></li>
-                  <li><a asp-controller="Blog" asp-action="Index" asp-route-category="Phỏng vấn"><i class="fas fa-comments"></i> Kỹ năng phỏng vấn</a></li>
-                  <li><a asp-controller="Blog" asp-action="Index" asp-route-category="Góc chuyên gia"><i class="fas fa-user-tie"></i> Góc nhìn chuyên gia</a></li>
-                  <li><a asp-controller="Blog" asp-action="Index" asp-route-category="Kỹ năng"><i class="fas fa-lightbulb"></i> Kỹ năng nghề nghiệp</a></li>
-                  <li><a asp-controller="Blog" asp-action="Index" asp-route-category="Xu hướng"><i class="fas fa-chart-line"></i> Xu hướng thị trường</a></li>
-                  <li><a asp-controller="Blog" asp-action="Index" asp-route-category="Lương thưởng"><i class="fas fa-coins"></i> Lương thưởng &amp; Chế độ</a></li>
-                </ul>
-              </li>
-              <li>
-                <a asp-controller="Premium" asp-action="Index" style="display: flex; align-items: center"
-                  >JobMarket <span class="pro-badge-orange">Pro</span></a
-                >
-              </li>
-              }
-              @if (User.Identity != null && User.Identity.IsAuthenticated)
-              {
-                @if (User.IsInRole("Employer"))
-                {
-                  <li class="mobile-only-nav"><a asp-controller="Job" asp-action="Create"><i class="fas fa-plus-circle"></i> Đăng tin tuyển dụng</a></li>
-                }
-                <li class="mobile-only-nav"><a asp-controller="Notification" asp-action="Index"><i class="far fa-bell"></i> Thông báo</a></li>
-                <li class="mobile-only-nav"><a asp-controller="Chat" asp-action="Index"><i class="far fa-comment-dots"></i> Tin nhắn</a></li>
-                <li class="mobile-only-nav"><a asp-controller="Profile" asp-action="Index"><i class="far fa-user"></i> Tài khoản (@User.Identity.Name)</a></li>
-                <li class="mobile-only-nav"><a href="javascript:document.getElementById('logoutForm').submit()" style="color:#dc2626;"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a></li>
-              }
-            </ul>
-          </nav>
-        </div>
-
-        <div class="navbar-right">
-          <!-- Nhóm nút xác thực -->
-          <div class="auth-buttons">
-            <button type="button" id="siteThemeToggle" class="nav-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối" style="width:36px; height:36px; flex-shrink:0; border:1px solid var(--border); background:transparent;">
-              <i class="fas fa-moon"></i>
-            </button>
-            @if (User.Identity != null && User.Identity.IsAuthenticated)
+          <ul class="jm-u-nav" id="mainNav" aria-label="Điều hướng chính">
+            @if (User.IsInRole("Employer"))
             {
-                <div class="user-nav">
-                    <!-- Icon thông báo và tin nhắn -->
-                    <div class="nav-icons">
-                        <div class="nav-icon-wrapper has-dropdown" id="notificationDropdown">
-                            <a href="/Notification" class="nav-icon-btn" title="Thông báo" id="btnNotifications">
-                                <i class="far fa-bell"></i>
-                                <span class="nav-icon-badge" id="notificationBadge" style="display:none;">0</span>
-                            </a>
-                            <div class="dropdown notification-menu">
-                                <div class="notification-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px;">
-                                    <h4 style="margin:0; white-space:nowrap;">Thông báo</h4>
-                                    <div style="display:flex; align-items:center; gap:12px; white-space:nowrap;">
-                                        <a href="javascript:void(0)" id="markAllReadBtn" style="font-size: 12.5px; color: var(--admin-accent-text, var(--primary)); font-weight:600;">Đánh dấu đã đọc tất cả</a>
-                                        <span style="color:var(--border);">|</span>
-                                        <a href="/Notification" style="font-size: 12.5px; color: var(--admin-accent-text, var(--primary)); font-weight:600;">Xem tất cả</a>
-                                    </div>
-                                </div>
-                                <div class="notification-list" id="notificationList">
-                                    <div class="notification-empty">
-                                        Đang tải thông báo...
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <a href="/Chat" class="nav-icon-btn" title="Tin nhắn">
-                            <i class="far fa-comment-dots"></i>
-                            <span class="nav-icon-badge" data-chat-badge style="display:none;">0</span>
-                        </a>
-                    </div>
-
-                    <!-- Avatar và dropdown menu -->
-                    <div class="user-info has-dropdown">
-                        <div class="user-avatar">
-                            <i class="fas fa-user-circle"></i>
-                        </div>
-                        <span class="user-name">@User.Identity.Name</span>
-                        <i class="fas fa-chevron-down"></i>
-
-                        <ul class="dropdown user-dropdown">
-                            <li><a href="/Profile"><i class="fas fa-user"></i> Trang cá nhân</a></li>
-                            @if (JobMarket.Web.Services.AdminRbac.IsInAdminPortal(User))
-                            {
-                                <li><a asp-controller="Admin" asp-action="Index"><i class="fas fa-shield-alt"></i> Trang Quản trị (Admin)</a></li>
-                            }
-                            <li><a href="/Profile?tab=settings"><i class="fas fa-cog"></i> Cài đặt &amp; đổi mật khẩu</a></li>
-                            <li class="divider"></li>
-                            <li>
-                                <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
-                                    <a href="javascript:document.getElementById('logoutForm').submit()"><i class="fas fa-sign-out-alt"></i> Đăng xuất</a>
-                                </form>
-                            </li>
-                        </ul>
-                    </div>
-
-                    <!-- Nút dành cho nhà tuyển dụng -->
-                    @if (User.IsInRole("Employer"))
-                    {
-                        <a asp-controller="Job" asp-action="Create" class="btn btn-employer-gray" style="white-space:nowrap;">Đăng tin mới</a>
-                    }
-                    else
-                    {
-                        <div class="employer-cta">
-                            <span class="employer-cta-text">Bạn là nhà tuyển dụng?</span>
-                            <a asp-controller="Employer" asp-action="Index" class="employer-cta-link">Đăng tuyển ngay</a>
-                        </div>
-                    }
-                </div>
+              <li><a asp-controller="Job" asp-action="Posted" class="jm-u-nav-link active"><i class="fas fa-th-large"></i> Bảng điều khiển HR</a></li>
+              <li><a asp-controller="Job" asp-action="Create" class="jm-u-nav-link">Đăng tin mới</a></li>
+              <li><a asp-controller="Talent" asp-action="Index" class="jm-u-nav-link">Kho hồ sơ</a></li>
+              <li><a asp-controller="Company" asp-action="Profile" class="jm-u-nav-link">Công ty &amp; KYC</a></li>
+              <li><a asp-controller="Premium" asp-action="Index" asp-route-for="employer" class="jm-u-nav-link">Gói <span class="jm-u-pro-pill">Pro</span></a></li>
             }
             else
             {
-                <a asp-controller="Account" asp-action="Register" class="btn btn-outline-round" id="btnRegister">
-                  Đăng ký
+              <li>
+                <a asp-controller="Job" asp-action="Index" class="jm-u-nav-link @(navCtrl == "Job" && navAct == "Index" ? "active" : "")">Việc làm</a>
+              </li>
+              <li>
+                <a href="/CandidateAI" class="jm-u-nav-link @(navCtrl == "CandidateAI" ? "active" : "")">
+                  <i class="fas fa-wand-magic-sparkles" style="font-size:12px;"></i> AI So khớp CV
                 </a>
-                <a asp-controller="Account" asp-action="Login" class="btn btn-primary-round" id="btnLogin">
-                  Đăng nhập
+              </li>
+              <li>
+                <a asp-controller="CV" asp-action="Templates" class="jm-u-nav-link @(navCtrl == "CV" ? "active" : "")">
+                  Hồ sơ &amp; CV <i class="fas fa-chevron-down"></i>
                 </a>
-                <div class="employer-cta">
-                    <span class="employer-cta-text">Bạn là nhà tuyển dụng?</span>
-                    <a asp-controller="Employer" asp-action="Index" class="employer-cta-link">Đăng tuyển ngay</a>
-                </div>
+                <ul class="jm-u-drop">
+                  <li><a asp-controller="CV" asp-action="Manage"><i class="fas fa-folder-open"></i> Quản lý CV của tôi</a></li>
+                  <li><a asp-controller="CV" asp-action="Templates"><i class="fas fa-file-invoice"></i> Mẫu CV chuẩn bản in A4</a></li>
+                  <li><a asp-controller="CV" asp-action="Create"><i class="fas fa-pen-nib"></i> Tự thiết kế CV mới</a></li>
+                  <li><a href="/Profile"><i class="fas fa-id-card"></i> Hồ sơ &amp; Portfolio cá nhân</a></li>
+                </ul>
+              </li>
+              <li>
+                <a asp-controller="Job" asp-action="Applied" class="jm-u-nav-link @((navCtrl == "Job" && (navAct == "Applied" || navAct == "Saved")) || navCtrl == "JobAlert" ? "active" : "")">
+                  Việc của tôi <i class="fas fa-chevron-down"></i>
+                </a>
+                <ul class="jm-u-drop">
+                  <li><a asp-controller="Job" asp-action="Applied"><i class="fas fa-clipboard-check"></i> Việc làm đã ứng tuyển</a></li>
+                  <li><a asp-controller="Job" asp-action="Saved"><i class="far fa-bookmark"></i> Việc làm đã lưu</a></li>
+                  <li><a href="/CandidateAI/Top"><i class="fas fa-star"></i> Việc làm hợp CV của tôi</a></li>
+                  <li><a asp-controller="JobAlert" asp-action="Index"><i class="far fa-bell"></i> Thông báo việc làm</a></li>
+                </ul>
+              </li>
+              <li>
+                <a href="/CompanyDirectory" class="jm-u-nav-link @(navCtrl == "CompanyDirectory" || navCtrl == "Blog" || navCtrl == "Tool" ? "active" : "")">
+                  Khám phá <i class="fas fa-chevron-down"></i>
+                </a>
+                <ul class="jm-u-drop">
+                  <li><a href="/CompanyDirectory"><i class="far fa-building"></i> Danh sách công ty KYC</a></li>
+                  <li><a asp-controller="Blog" asp-action="Index"><i class="fas fa-book-open"></i> Cẩm nang nghề nghiệp</a></li>
+                  <li class="divider"></li>
+                  <li><a asp-controller="Tool" asp-action="Salary"><i class="fas fa-calculator"></i> Tính lương Gross – Net</a></li>
+                  <li><a asp-controller="Tool" asp-action="Tax"><i class="fas fa-file-invoice-dollar"></i> Tính thuế TNCN</a></li>
+                  <li><a asp-controller="Tool" asp-action="Quiz"><i class="fas fa-compass"></i> Trắc nghiệm nghề nghiệp</a></li>
+                </ul>
+              </li>
+              <li>
+                <a asp-controller="Premium" asp-action="Index" class="jm-u-nav-link @(navCtrl == "Premium" ? "active" : "")">
+                  JobMarket <span class="jm-u-pro-pill">Pro</span>
+                </a>
+              </li>
             }
-          </div>
+          </ul>
+        </div>
 
-          <!-- Nút hamburger cho mobile -->
-          <button
-            class="mobile-menu-btn"
-            id="mobileMenuBtn"
-            aria-label="Mở menu"
-          >
-            <i class="fas fa-bars"></i>
+        <div class="jm-u-right">
+          <button type="button" id="siteThemeToggle" class="jm-u-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+            <i class="fas fa-moon"></i>
           </button>
+
+          @if (User.Identity != null && User.Identity.IsAuthenticated)
+          {
+            <div class="nav-icon-wrapper has-dropdown" id="notificationDropdown" style="position:relative;">
+              <a href="/Notification" class="jm-u-icon-btn" title="Thông báo" id="btnNotifications">
+                <i class="far fa-bell"></i>
+                <span class="nav-icon-badge" id="notificationBadge" style="display:none;">0</span>
+              </a>
+              <div class="dropdown notification-menu">
+                <div class="notification-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px;">
+                  <h4 style="margin:0; white-space:nowrap;">Thông báo</h4>
+                  <div style="display:flex; align-items:center; gap:12px; white-space:nowrap;">
+                    <a href="javascript:void(0)" id="markAllReadBtn" style="font-size: 12.5px; color: var(--admin-accent-text, var(--primary)); font-weight:600;">Đánh dấu đã đọc</a>
+                    <span style="color:var(--border);">|</span>
+                    <a href="/Notification" style="font-size: 12.5px; color: var(--admin-accent-text, var(--primary)); font-weight:600;">Xem tất cả</a>
+                  </div>
+                </div>
+                <div class="notification-list" id="notificationList">
+                  <div class="notification-empty">Đang tải thông báo...</div>
+                </div>
+              </div>
+            </div>
+
+            <a href="/Chat" class="jm-u-icon-btn" title="Tin nhắn">
+              <i class="far fa-comment-dots"></i>
+              <span class="nav-icon-badge" data-chat-badge style="display:none;">0</span>
+            </a>
+
+            <div class="jm-u-user-wrap">
+              <div class="jm-u-user-pill">
+                <span class="jm-u-avatar">@navInit</span>
+                <span class="jm-u-emp-hide" style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">@navUser</span>
+                <i class="fas fa-chevron-down" style="font-size:10px;color:var(--muted);"></i>
+              </div>
+              <ul class="jm-u-drop" style="right:0;left:auto;">
+                @if (User.IsInRole("Employer"))
+                {
+                  <li><a asp-controller="Job" asp-action="Posted"><i class="fas fa-th-large"></i> Bảng điều khiển HR</a></li>
+                  <li><a asp-controller="Company" asp-action="Profile"><i class="fas fa-building"></i> Hồ sơ Công ty</a></li>
+                }
+                <li><a href="/Profile"><i class="fas fa-user"></i> Trang cá nhân</a></li>
+                @if (JobMarket.Web.Services.AdminRbac.IsInAdminPortal(User))
+                {
+                  <li><a asp-controller="Admin" asp-action="Index"><i class="fas fa-shield-alt"></i> Trang Quản trị (Admin)</a></li>
+                }
+                <li><a href="/Profile?tab=settings"><i class="fas fa-cog"></i> Cài đặt &amp; mật khẩu</a></li>
+                <li class="divider"></li>
+                <li>
+                  <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm" style="margin:0;">
+                    <a href="javascript:document.getElementById('logoutForm').submit()" style="color:#dc2626;"><i class="fas fa-sign-out-alt" style="color:#dc2626;"></i> Đăng xuất</a>
+                  </form>
+                </li>
+              </ul>
+            </div>
+
+            @if (User.IsInRole("Employer"))
+            {
+              <a asp-controller="Job" asp-action="Create" class="jm-u-btn jm-u-btn-primary jm-u-emp-hide">+ Đăng tin</a>
+            }
+            else
+            {
+              <a asp-controller="Employer" asp-action="Index" class="jm-u-btn jm-u-btn-soft jm-u-emp-hide">Nhà tuyển dụng</a>
+            }
+          }
+          else
+          {
+            <a asp-controller="Account" asp-action="Login" class="jm-u-btn" id="btnLogin">Đăng nhập</a>
+            <a asp-controller="Account" asp-action="Register" class="jm-u-btn jm-u-btn-primary" id="btnRegister">Đăng ký</a>
+            <a asp-controller="Employer" asp-action="Index" class="jm-u-btn jm-u-btn-soft jm-u-emp-hide">Đăng tuyển</a>
+          }
         </div>
       </div>
     </header>
+
+    <!-- Compact mobile horizontal navigation strip -->
+    <nav class="jm-u-mobile-strip" aria-label="Điều hướng di động">
+      @if (User.IsInRole("Employer"))
+      {
+        <a asp-controller="Job" asp-action="Posted" class="jm-u-nav-link">Bảng HR</a>
+        <a asp-controller="Job" asp-action="Create" class="jm-u-nav-link">Đăng tin</a>
+        <a asp-controller="Talent" asp-action="Index" class="jm-u-nav-link">Kho CV</a>
+        <a asp-controller="Company" asp-action="Profile" class="jm-u-nav-link">Công ty</a>
+      }
+      else
+      {
+        <a asp-controller="Job" asp-action="Index" class="jm-u-nav-link">Việc làm</a>
+        <a href="/CandidateAI" class="jm-u-nav-link">AI So khớp CV</a>
+        <a asp-controller="CV" asp-action="Templates" class="jm-u-nav-link">Mẫu CV</a>
+        <a asp-controller="Job" asp-action="Applied" class="jm-u-nav-link">Việc của tôi</a>
+        <a href="/CompanyDirectory" class="jm-u-nav-link">Công ty</a>
+        <a asp-controller="Tool" asp-action="Salary" class="jm-u-nav-link">Công cụ</a>
+        <a asp-controller="Blog" asp-action="Index" class="jm-u-nav-link">Cẩm nang</a>
+        <a asp-controller="Premium" asp-action="Index" class="jm-u-nav-link">Pro</a>
+      }
+    </nav>
 
     @RenderBody()
 

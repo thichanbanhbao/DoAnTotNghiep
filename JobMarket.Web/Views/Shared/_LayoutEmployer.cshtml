@@ -55,15 +55,10 @@
       <div class="container navbar-container">
         <div class="navbar-left">
           <!-- LOGO: luôn đưa về trang chủ JobMarket -->
-          <a asp-controller="Home" asp-action="Index" class="logo-wrapper" title="Về trang chủ JobMarket">
-            <div class="logo-content" style="flex-direction: row; align-items: center; gap: 8px;">
-               <div class="logo-topcv" style="font-size: 26px; margin: 0;">
-                Job<span class="logo-cv">Market</span>
-              </div>
-              <span class="pro-badge-orange" style="margin-top: 2px;">Pro</span>
-            </div>
-            <!-- Pattern chấm xanh trang trí -->
-            <div class="logo-pattern"></div>
+          <a asp-controller="Home" asp-action="Index" class="logo-wrapper" title="Về trang chủ JobMarket" style="gap:10px;text-decoration:none;">
+            <span style="width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#367260,#458a74);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 4px 12px -2px rgba(54,114,96,0.3);"><i class="fas fa-briefcase"></i></span>
+            <span style="font-size:17.5px;font-weight:800;letter-spacing:-0.025em;color:var(--text-dark);">Job<span style="color:var(--admin-accent-text, var(--primary));">Market</span></span>
+            <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--primary-soft);color:var(--admin-accent-text, var(--primary));border:1px solid var(--primary-soft-border);">Employer</span>
           </a>
 
           <!-- Menu điều hướng chính B2B -->

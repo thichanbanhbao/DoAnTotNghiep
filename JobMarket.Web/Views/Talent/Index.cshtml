@@ -1,69 +1,92 @@
 ﻿@model List<JobMarket.Web.Controllers.TalentItemViewModel>
 @{
-    ViewData["Title"] = "Tìm kiếm Hồ sơ Ứng viên - Job Market";
+    ViewData["Title"] = "Kho Hồ sơ Ứng viên";
     string query = ViewBag.Query as string ?? "";
 }
 
-<div style="background:var(--bg-light,#f8fafc); min-height:calc(100vh - 180px); padding:32px 0 56px;">
+<div>
     <div class="container">
-        <div style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 62%,#047857 100%); color:#fff; border-radius:16px; padding:26px 30px; margin-bottom:22px;">
-            <h1 style="margin:0 0 6px; font-size:24px; font-weight:800; color:#fff;"><i class="fas fa-user-astronaut"></i> Tìm kiếm Hồ sơ Ứng viên (Talent Search)</h1>
-            <p style="margin:0 0 18px; font-size:14px; color:rgba(255,255,255,0.88);">Chủ động tìm kiếm CV ứng viên phù hợp theo kỹ năng, vị trí chuyên môn hoặc tên ứng viên.</p>
-            <form method="get" asp-action="Index" style="display:flex; gap:10px; flex-wrap:wrap; max-width:680px;">
-                <input type="search" name="q" value="@query" placeholder="Nhập kỹ năng (.NET, React, Kế toán, Marketing...) hoặc tên ứng viên..."
-                       style="flex:1; min-width:240px; height:44px; padding:0 16px; border-radius:10px; border:none; font-size:14px; outline:none;" />
-                <button type="submit" class="btn btn-primary-round" style="height:44px; padding:0 22px; background:var(--primary, #367260); color:#fff; border:none; border-radius:10px; font-weight:700; cursor:pointer;">
-                    <i class="fas fa-search"></i> Tìm hồ sơ
-                </button>
-            </form>
-        </div>
+        <section class="jm-aurora-stage" style="margin-bottom:20px;">
+            <div class="jm-aurora-bg" aria-hidden="true">
+                <div class="jm-aurora-orb o1"></div>
+                <div class="jm-aurora-orb o2"></div>
+                <div class="jm-aurora-orb o3"></div>
+                <svg class="jm-aurora-waves" viewBox="0 0 1200 320" preserveAspectRatio="none">
+                    <path d="M0 215 C280 125, 520 285, 820 180 C990 120, 1110 175, 1200 140 L1200 320 L0 320 Z" fill="rgba(134, 197, 169, 0.22)" />
+                    <path d="M0 260 C310 195, 600 300, 900 225 C1040 190, 1130 225, 1200 210 L1200 320 L0 320 Z" fill="rgba(147, 197, 224, 0.18)" />
+                </svg>
+            </div>
+            <div class="jm-aurora-fg">
+                <h1 style="margin:0 0 6px; font-size:21px; font-weight:800; color:var(--text-dark);">Kho Hồ sơ Ứng viên</h1>
+                <p style="margin:0 0 16px; font-size:13.5px; color:var(--muted);">Chủ động tìm kiếm ứng viên theo kỹ năng, vị trí chuyên môn và xem trước CV ngay trên trang.</p>
+                <form method="get" asp-action="Index" style="display:flex; gap:10px; flex-wrap:wrap; max-width:700px;">
+                    <input type="search" name="q" value="@query" placeholder="Nhập kỹ năng (.NET, React, Python, Kế toán, Marketing...) hoặc tên ứng viên..."
+                           style="flex:1; min-width:240px; height:42px; padding:0 15px; border-radius:10px; border:1px solid var(--border); background:var(--surface); color:var(--text-dark); font-size:13.5px; outline:none;" />
+                    <button type="submit" class="hr-cta-post" style="height:42px; padding:0 20px; border:none; cursor:pointer;">
+                        <i class="fas fa-search"></i> Tìm hồ sơ
+                    </button>
+                </form>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+                    @foreach (var sk in new[] { "", ".NET", "React", "Python", "Marketing", "Kế toán" })
+                    {
+                        var lbl = string.IsNullOrEmpty(sk) ? "Tất cả" : sk;
+                        var act = string.Equals(query, sk, StringComparison.OrdinalIgnoreCase);
+                        <a asp-action="Index" asp-route-q="@sk"
+                           style="padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;text-decoration:none;border:1px solid @(act ? "var(--primary)" : "var(--border)");background:@(act ? "var(--primary)" : "var(--surface)");color:@(act ? "#ffffff" : "var(--text-body)");">@lbl</a>
+                    }
+                </div>
+            </div>
+        </section>
 
-        <div style="margin-bottom:14px; font-size:14px; color:var(--text-body,#475569); font-weight:600;">
-            Tìm thấy <strong style="color:var(--primary, #367260);">@Model.Count</strong> hồ sơ ứng viên@(string.IsNullOrEmpty(query) ? "" : $" cho từ khóa \"{query}\"")
+        <div style="margin-bottom:14px; font-size:13.5px; color:var(--text-body); font-weight:600;">
+            Tìm thấy <strong style="color:var(--admin-accent-text, var(--primary));">@Model.Count</strong> hồ sơ ứng viên@(string.IsNullOrEmpty(query) ? "" : $" cho từ khóa \"{query}\"")
         </div>
 
         @if (!Model.Any())
         {
-            <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:42px 20px; text-align:center; color:#64748b;">
+            <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:42px 20px; text-align:center; color:var(--muted);">
                 Không tìm thấy hồ sơ nào phù hợp với từ khóa của bạn.
             </div>
         }
         else
         {
-            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
+            <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(310px, 1fr)); gap:16px;">
                 @foreach (var item in Model)
                 {
-                    <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:18px 20px; display:flex; flex-direction:column; gap:12px; box-shadow:0 2px 8px rgba(15,23,42,0.04);">
+                    <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px 20px; display:flex; flex-direction:column; gap:12px; box-shadow:var(--shadow-sm);">
                         <div style="display:flex; gap:12px; align-items:center;">
                             <img src="@(string.IsNullOrEmpty(item.AvatarUrl) ? "/images/default-avatar.png" : item.AvatarUrl)"
                                  alt="@item.CandidateName"
                                  onerror="this.onerror=null;this.src='/images/default-avatar.png';"
-                                 style="width:52px; height:52px; border-radius:50%; object-fit:cover; border:1px solid var(--border,#e2e8f0); flex-shrink:0;" />
+                                 style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:1px solid var(--border); flex-shrink:0;" />
                             <div style="min-width:0; flex:1;">
                                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-                                    <div style="font-weight:700; font-size:15px; color:var(--text-dark,#0f172a); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@item.CandidateName</div>
+                                    <div style="font-weight:700; font-size:14.5px; color:var(--text-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@item.CandidateName</div>
                                     @if (item.IsBoosted)
                                     {
-                                        <span style="font-size:10.5px; font-weight:700; background:#fef3c7; color:#b45309; padding:2px 7px; border-radius:999px;"><i class="fas fa-crown"></i> Nổi bật</span>
+                                        <span class="hr-pill-delta amber"><i class="fas fa-crown"></i> PRO</span>
                                     }
                                 </div>
-                                <div style="font-size:13px; font-weight:600; color:var(--primary, #367260); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@item.ResumeTitle</div>
+                                <div style="font-size:12.5px; font-weight:600; color:var(--admin-accent-text, var(--primary)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@item.ResumeTitle</div>
                             </div>
                         </div>
 
-                        <p style="margin:0; font-size:13px; color:var(--text-body,#475569); line-height:1.55; min-height:40px;">
+                        <p style="margin:0; font-size:13px; color:var(--text-body); line-height:1.55; min-height:40px;">
                             @(string.IsNullOrWhiteSpace(item.Snippet) ? "Ứng viên đã đính kèm hồ sơ CV chi tiết." : item.Snippet)
                         </p>
 
-                        <div style="margin-top:auto; padding-top:10px; border-top:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <span style="font-size:11.5px; color:#94a3b8;">Cập nhật: @item.UpdatedAt.ToString("dd/MM/yyyy")</span>
+                        <div style="margin-top:auto; padding-top:11px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span style="font-size:11.5px; color:var(--muted);">Cập nhật: @item.UpdatedAt.ToString("dd/MM/yyyy")</span>
                             <div style="display:flex; gap:6px; align-items:center;">
                                 <a href="/Profile/Portfolio/@item.UserId"
-                                   style="padding:7px 11px; border-radius:8px; background:#eff6ff; color:#1d4ed8; font-weight:700; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                                   style="padding:6px 11px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-dark); font-weight:600; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
                                     <i class="fas fa-id-badge"></i> Portfolio
                                 </a>
                                 <a href="/CV/View/@item.ResumeId"
-                                   style="padding:7px 11px; border-radius:8px; background:rgba(54, 114, 96,0.12); color:#10b981; font-weight:700; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
+                                   data-cv-slide="1"
+                                   data-cv-url="/CV/View/@item.ResumeId"
+                                   data-cv-name="@item.CandidateName"
+                                   style="padding:6px 12px; border-radius:8px; background:var(--primary); color:#ffffff; font-weight:600; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:5px;">
                                     <i class="fas fa-eye"></i> Xem CV
                                 </a>
                             </div>
