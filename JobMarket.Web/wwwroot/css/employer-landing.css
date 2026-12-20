@@ -175,24 +175,32 @@
     }
 }
 
-/* --- HERO SECTION --- */
+/* --- HERO SECTION (Soft Sage & Mist Pastel + Dot Grid + Liquid Glass) --- */
 .employer-hero {
-  background: linear-gradient(135deg, #0a1628 0%, #162b26 50%, var(--primary, #367260) 100%);
+  background-color: var(--bg-light);
+  background-image:
+    radial-gradient(rgba(54, 114, 96, 0.14) 1px, transparent 1px),
+    radial-gradient(ellipse 68% 90% at 12% 10%, rgba(142, 207, 181, 0.42), transparent 62%),
+    radial-gradient(ellipse 60% 80% at 88% 18%, rgba(168, 216, 234, 0.36), transparent 62%),
+    linear-gradient(135deg, #edf6f1 0%, #eff5fb 52%, #f7f3ec 100%);
+  background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
+  border-bottom: 1px solid var(--border);
   position: relative;
   overflow: hidden;
-  padding: 80px 0 100px;
-  color: #fff;
+  padding: 68px 0 76px;
+  color: var(--text-dark);
+}
+
+html.dark .employer-hero {
+  background-image:
+    radial-gradient(rgba(154, 219, 194, 0.11) 1px, transparent 1px),
+    radial-gradient(ellipse 68% 90% at 12% 10%, rgba(110, 196, 164, 0.24), transparent 62%),
+    radial-gradient(ellipse 60% 80% at 88% 18%, rgba(125, 192, 224, 0.20), transparent 62%),
+    linear-gradient(135deg, #0f1b19 0%, #122126 52%, #151c1a 100%);
 }
 
 .employer-hero::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 80px;
-  background: linear-gradient(to top, var(--bg-light, #f7f9fa), transparent);
-  z-index: 1;
+  display: none;
 }
 
 .employer-hero-container {
@@ -201,59 +209,64 @@
   justify-content: space-between;
   position: relative;
   z-index: 2;
-  gap: 50px;
+  gap: 44px;
 }
 
 .employer-hero-content {
   flex: 1;
-  max-width: 600px;
+  max-width: 590px;
 }
 
 .employer-hero-badge {
-  display: inline-block;
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(10px);
-  padding: 6px 16px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  margin-bottom: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--primary-soft);
+  color: var(--admin-accent-text, var(--primary));
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 18px;
+  border: 1px solid var(--primary-soft-border);
 }
 
 .employer-hero-title {
-  font-size: 46px;
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
-  line-height: 1.25;
-  margin-bottom: 20px;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin-bottom: 16px;
+  color: var(--text-dark);
 }
 
 .employer-hero-title .highlight {
-  color: #9adbc2;
+  color: var(--admin-accent-text, var(--primary));
 }
 
 .employer-hero-desc {
-  font-size: 18px;
-  opacity: 0.9;
-  line-height: 1.6;
-  margin-bottom: 35px;
+  font-size: 16px;
+  color: var(--muted);
+  line-height: 1.65;
+  margin-bottom: 28px;
 }
 
 .employer-btn-group {
   display: flex;
-  gap: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .btn-employer-primary {
-  background: var(--bg-white, #fff);
-  color: var(--primary, #367260);
-  padding: 14px 32px;
-  border-radius: 8px;
-  font-size: 16px;
+  background: linear-gradient(135deg, #367260 0%, #42826e 100%);
+  color: #ffffff;
+  padding: 12px 26px;
+  border-radius: 10px;
+  font-size: 14.5px;
   font-weight: 700;
   border: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  box-shadow: 0 8px 20px -6px rgba(54, 114, 96, 0.36);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -261,21 +274,19 @@
 }
 
 .btn-employer-primary:hover {
-  background: #f1f2f6;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  color: var(--primary-dark, #2b5e4e);
+  color: #ffffff;
 }
 
 .btn-employer-outline {
-  background: transparent;
-  color: #fff;
-  padding: 14px 32px;
-  border-radius: 8px;
-  font-size: 16px;
+  background: var(--surface);
+  color: var(--text-dark);
+  padding: 12px 26px;
+  border-radius: 10px;
+  font-size: 14.5px;
   font-weight: 600;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  transition: all 0.3s ease;
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -283,8 +294,9 @@
 }
 
 .btn-employer-outline:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #fff;
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--admin-accent-text, var(--primary));
 }
 
 .employer-hero-visual {
@@ -295,20 +307,27 @@
 }
 
 .employer-hero-box {
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.88);
   border-radius: 20px;
-  padding: 30px;
+  padding: 26px;
   width: 100%;
-  max-width: 500px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+  max-width: 480px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.92), 0 16px 40px -16px rgba(22, 36, 31, 0.14);
+}
+
+html.dark .employer-hero-box {
+  background: rgba(19, 31, 29, 0.72);
+  border-color: rgba(154, 219, 194, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 16px 40px -16px rgba(0, 0, 0, 0.55);
 }
 
 .hero-stats-row {
   display: flex;
-  justify-content: space-between;
-  margin-bottom: 30px;
+  justify-content: space-around;
+  margin-bottom: 22px;
 }
 
 .hero-stat {
@@ -316,16 +335,17 @@
 }
 
 .hero-stat-num {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 800;
-  color: #9adbc2;
-  margin-bottom: 5px;
+  color: var(--admin-accent-text, var(--primary));
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
 }
 
 .hero-stat-label {
-  font-size: 13px;
-  opacity: 0.8;
-  font-weight: 500;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 600;
 }
 
 /* --- STATS SECTION --- */
@@ -453,12 +473,18 @@
 
 /* --- CTA SECTION --- */
 .employer-cta-section {
-  padding: 80px 0;
-  background: #0a1628;
-  color: #fff;
+  padding: 68px 0;
+  background: linear-gradient(135deg, #edf6f1 0%, #eff5fb 52%, #f7f3ec 100%);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-dark);
   text-align: center;
   position: relative;
   overflow: hidden;
+}
+
+html.dark .employer-cta-section {
+  background: linear-gradient(135deg, #0f1b19 0%, #122126 52%, #151c1a 100%);
 }
 
 .cta-pattern {
@@ -467,9 +493,9 @@
   left: 0;
   width: 100%;
   height: 100%;
-  background-image: radial-gradient(rgba(255,255,255,0.1) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(54, 114, 96, 0.14) 1px, transparent 1px);
   background-size: 20px 20px;
-  opacity: 0.5;
+  opacity: 0.7;
 }
 
 .employer-cta-content {

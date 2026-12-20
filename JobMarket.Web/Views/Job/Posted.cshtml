@@ -224,31 +224,71 @@
                 <div class="hr-hero-head">
                     <div>
                         <h1>Tổng quan Tuyển dụng</h1>
-                        <p>Theo dõi hiệu suất tin đăng, phễu ứng viên và chuyển đổi nhanh sang bảng Kanban ATS</p>
+                        <p>Theo dõi hiệu suất tin đăng, phễu ứng viên và mở trực tiếp bảng Kanban ATS</p>
                     </div>
-                    <a asp-action="Create" class="btn btn-primary-round" style="font-size: 13.5px; padding: 10px 20px;">+ Đăng tin mới</a>
+                    <a asp-action="Create" class="hr-cta-post" style="padding: 9px 18px;">+ Đăng tin mới</a>
                 </div>
 
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon icon-blue"><i class="fas fa-briefcase"></i></div>
-                        <div class="stat-info"><h4>Tin đang đăng</h4><span>@Model.ActiveJobs</span></div>
+                <div class="hr-kpi-grid">
+                    <div class="hr-kpi-card">
+                        <span class="hr-kpi-lbl">Tin đang mở</span>
+                        <div class="hr-kpi-mid">
+                            <span class="hr-kpi-val">@Model.ActiveJobs</span>
+                            <svg class="hr-kpi-spark" viewBox="0 0 68 26" aria-hidden="true">
+                                <path d="M2 22 L14 18 L26 20 L38 12 L52 8 L66 4 L66 26 L2 26 Z" fill="#458a74" opacity="0.18" />
+                                <path d="M2 22 L14 18 L26 20 L38 12 L52 8 L66 4" fill="none" stroke="#458a74" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="hr-kpi-foot">
+                            <span class="hr-pill-delta sage">Đang tuyển</span>
+                            <span>Tổng <b id="dJobs">@Model.PostedJobs.Count</b> tin đã tạo</span>
+                        </div>
                     </div>
-                    <div class="stat-card">
-                        <div class="stat-icon icon-green"><i class="fas fa-users"></i></div>
-                        <div class="stat-info"><h4>Tổng ứng viên</h4><span>@Model.TotalApplications</span></div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon icon-orange"><i class="fas fa-eye"></i></div>
-                        <div class="stat-info"><h4>Lượt xem</h4><span>@Model.TotalViews</span></div>
-                    </div>
-                </div>
 
-                <div class="stats-grid">
-                    <div class="stat-card"><div class="stat-icon icon-blue"><i class="fas fa-user-plus"></i></div><div class="stat-info"><h4>Ứng viên mới (7 ngày)</h4><span id="dNew">–</span></div></div>
-                    <div class="stat-card"><div class="stat-icon icon-green"><i class="fas fa-calendar-check"></i></div><div class="stat-info"><h4>Lịch PV sắp tới</h4><span id="dItv">–</span></div></div>
-                    <div class="stat-card"><div class="stat-icon icon-orange"><i class="fas fa-percentage"></i></div><div class="stat-info"><h4>Tỉ lệ trúng tuyển</h4><span id="dRate">–</span></div></div>
-                    <div class="stat-card"><div class="stat-icon icon-blue"><i class="fas fa-layer-group"></i></div><div class="stat-info"><h4>Tổng số tin</h4><span id="dJobs">–</span></div></div>
+                    <div class="hr-kpi-card">
+                        <span class="hr-kpi-lbl">Hồ sơ ứng tuyển</span>
+                        <div class="hr-kpi-mid">
+                            <span class="hr-kpi-val">@Model.TotalApplications</span>
+                            <svg class="hr-kpi-spark" viewBox="0 0 68 26" aria-hidden="true">
+                                <path d="M2 21 L15 17 L28 18 L41 11 L54 9 L66 5 L66 26 L2 26 Z" fill="#5b72b5" opacity="0.18" />
+                                <path d="M2 21 L15 17 L28 18 L41 11 L54 9 L66 5" fill="none" stroke="#5b72b5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="hr-kpi-foot">
+                            <span class="hr-pill-delta sage">+<span id="dNew">0</span> tuần này</span>
+                            <span>@Model.TotalViews lượt xem tin</span>
+                        </div>
+                    </div>
+
+                    <div class="hr-kpi-card">
+                        <span class="hr-kpi-lbl">Lịch phỏng vấn</span>
+                        <div class="hr-kpi-mid">
+                            <span class="hr-kpi-val" id="dItv">0</span>
+                            <svg class="hr-kpi-spark" viewBox="0 0 68 26" aria-hidden="true">
+                                <path d="M2 19 L14 15 L26 17 L38 11 L52 13 L66 7 L66 26 L2 26 Z" fill="#c2924e" opacity="0.18" />
+                                <path d="M2 19 L14 15 L26 17 L38 11 L52 13 L66 7" fill="none" stroke="#c2924e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="hr-kpi-foot">
+                            <span class="hr-pill-delta amber">Sắp tới</span>
+                            <span>Đồng bộ email &amp; lịch PV</span>
+                        </div>
+                    </div>
+
+                    <div class="hr-kpi-card">
+                        <span class="hr-kpi-lbl">Tỉ lệ trúng tuyển</span>
+                        <div class="hr-kpi-mid">
+                            <span class="hr-kpi-val" id="dRate">0%</span>
+                            <svg class="hr-kpi-spark" viewBox="0 0 68 26" aria-hidden="true">
+                                <path d="M2 17 L16 15 L30 16 L44 10 L58 9 L66 6 L66 26 L2 26 Z" fill="#4c949c" opacity="0.18" />
+                                <path d="M2 17 L16 15 L30 16 L44 10 L58 9 L66 6" fill="none" stroke="#4c949c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <div class="hr-kpi-foot">
+                            <span class="hr-pill-delta info">AI VI/EN</span>
+                            <span>Chuyển đổi qua phễu ATS</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -259,9 +299,12 @@
             <div class="stat-card chart-panel"><h4>Phân bố trạng thái</h4><canvas id="chStatus" height="200"></canvas></div>
         </div>
 
-        <div class="dashboard-main">
+        <div class="dashboard-main" id="hrJobsSection">
             <div class="dashboard-header">
-                <h2>Danh sách tin tuyển dụng</h2>
+                <div>
+                    <h2>Danh sách tin tuyển dụng</h2>
+                    <div style="font-size:12.5px;color:var(--muted);margin-top:2px;">Nhấn <b>Mở bảng ATS</b> để lọc CV bằng AI và kéo thả trạng thái ứng viên</div>
+                </div>
                 <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                     <input type="search" id="postedSearchInput" class="hr-filter-ctrl" placeholder="Tìm tiêu đề, địa điểm..." style="min-width:210px;" />
                     <select id="postedStatusFilter" class="hr-filter-ctrl">

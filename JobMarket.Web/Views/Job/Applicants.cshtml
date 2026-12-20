@@ -172,20 +172,21 @@
         .ai-suggestion-box {
             margin-top: 8px;
             padding: 8px 12px;
-            background: white;
+            background: var(--surface);
             border-radius: 6px;
-            border: 1px dashed #cbd5e1;
-            color: #334155;
+            border: 1px dashed var(--border);
+            color: var(--text-body);
             font-style: italic;
         }
 
         /* New buttons for status */
-        .btn-interview { background: white; color: #722ed1; border: 1px solid #d3adf7; cursor: pointer; }
-        .btn-interview:hover { background: #f9f0ff; border-color: #722ed1; }
-        .btn-accept { background: white; color: #52c41a; border: 1px solid #b7eb8f; cursor: pointer; }
-        .btn-accept:hover { background: var(--primary-soft, #edf6f1); border-color: #52c41a; }
-        .btn-reject { background: white; color: #f5222d; border: 1px solid #ffa39e; cursor: pointer; }
-        .btn-reject:hover { background: #fff1f0; border-color: #f5222d; }
+        .btn-interview { background: var(--surface-2); color: #7a6ca8; border: 1px solid rgba(122,108,168,0.35); cursor: pointer; }
+        .btn-interview:hover { background: rgba(122,108,168,0.14); border-color: #7a6ca8; }
+        .btn-accept { background: var(--primary-soft); color: var(--admin-accent-text, var(--primary)); border: 1px solid var(--primary-soft-border); cursor: pointer; }
+        .btn-accept:hover { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+        .btn-reject { background: rgba(185,28,28,0.10); color: #b91c1c; border: 1px solid rgba(185,28,28,0.28); cursor: pointer; }
+        .btn-reject:hover { background: #b91c1c; color: #ffffff; border-color: #b91c1c; }
+        html.dark .btn-reject { color: #fca5a5; }
 
         .page-header-actions { display:flex; gap:10px; flex-wrap:wrap; }
         .applicant-card-row { display:flex; justify-content:space-between; width:100%; align-items:flex-start; gap:16px; }
@@ -221,12 +222,13 @@
                 <h1 style="margin-top:6px;">Ứng viên cho: @Model.JobTitle</h1>
             </div>
             <div class="page-header-actions">
-                <a asp-controller="Ats" asp-action="Board" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:6px; font-weight:600; text-decoration:none; background:var(--primary, #367260); color:#fff;">
+                <a asp-controller="Ats" asp-action="Board" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:8px; font-weight:600; text-decoration:none; background:var(--primary); border-color:var(--primary); color:#fff;">
                     <i class="fas fa-columns"></i> Bảng ATS kéo-thả
-                </a>                <a asp-action="Manage" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:6px; font-weight:600; text-decoration:none; background:#fff; color:#1e293b;">
-                    <i class="fas fa-file-alt" style="color:var(--primary, #367260);"></i> Quản lý tin tuyển dụng
                 </a>
-                <a asp-action="Edit" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:6px; font-weight:600; text-decoration:none; background:#fff; color:#1e293b;">
+                <a asp-action="Manage" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:8px; font-weight:600; text-decoration:none; background:var(--surface); border-color:var(--border); color:var(--text-dark);">
+                    <i class="fas fa-file-alt" style="color:var(--primary);"></i> Quản lý tin tuyển dụng
+                </a>
+                <a asp-action="Edit" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:8px; font-weight:600; text-decoration:none; background:var(--surface); border-color:var(--border); color:var(--text-dark);">
                     <i class="fas fa-edit"></i> Chỉnh sửa tin
                 </a>
             </div>
@@ -335,10 +337,10 @@
                                     }
                                     else
                                     {
-                                        <a href="@applicant.ResumeUrl" class="btn-applicant btn-cv"><i class="fas fa-file-download"></i> Xem CV</a>
+                                        <a href="@applicant.ResumeUrl" data-cv-slide="1" data-cv-url="@applicant.ResumeUrl" data-cv-name="@applicant.FullName" class="btn-applicant btn-cv"><i class="fas fa-eye"></i> Xem CV</a>
                                     }
 
-                                    <a href="/Profile/Portfolio/@applicant.UserId" class="btn-applicant btn-outline" target="_blank" rel="noopener" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" title="Xem Portfolio & thành tích ứng viên"><i class="fas fa-id-badge"></i> Xem Portfolio</a>
+                                    <a href="/Profile/Portfolio/@applicant.UserId" class="btn-applicant btn-outline" target="_blank" rel="noopener" title="Xem Portfolio & thành tích ứng viên"><i class="fas fa-id-badge"></i> Xem Portfolio</a>
 
                                     <a href="/Chat/Start?userId=@applicant.UserId" class="btn-applicant btn-outline"><i class="far fa-comment-dots"></i> Nhắn tin</a>
 
@@ -377,43 +379,43 @@
 </div>
 
 <!-- Modal Thông Báo Quyết Định (Chấp nhận / Từ chối) & Gửi Email -->
-<div id="decisionModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:99999; align-items:center; justify-content:center;">
-    <div style="background:#fff; border-radius:12px; max-width:550px; width:90%; padding:24px; box-shadow:0 10px 25px rgba(0,0,0,0.2); animation:modalFadeIn .2s;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #eee; padding-bottom:12px;">
-            <h3 id="decisionModalTitle" style="margin:0; font-size:18px; color:#1e293b; display:flex; align-items:center; gap:8px;">
-                <i id="decisionModalIcon" class="fas fa-paper-plane" style="color:var(--primary, #367260);"></i>
+<div id="decisionModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(10,17,16,0.58); backdrop-filter:blur(4px); z-index:99999; align-items:center; justify-content:center;">
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:16px; max-width:550px; width:90%; padding:24px; box-shadow:0 14px 36px rgba(0,0,0,0.28); color:var(--text-dark);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+            <h3 id="decisionModalTitle" style="margin:0; font-size:18px; color:var(--text-dark); display:flex; align-items:center; gap:8px;">
+                <i id="decisionModalIcon" class="fas fa-paper-plane" style="color:var(--primary);"></i>
                 <span id="decisionModalHeading">Xác nhận quyết định tuyển dụng</span>
             </h3>
-            <button type="button" onclick="closeDecisionModal()" style="background:none; border:none; font-size:20px; color:#94a3b8; cursor:pointer;">&times;</button>
+            <button type="button" onclick="closeDecisionModal()" style="background:none; border:none; font-size:20px; color:var(--muted); cursor:pointer;">&times;</button>
         </div>
 
         <input type="hidden" id="decisionAppId" />
         <input type="hidden" id="decisionStatus" />
 
         <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Ứng viên nhận thông báo:</label>
-            <div id="decisionCandidateDisplay" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:8px 12px; font-size:14px; color:#334155;">
+            <label style="display:block; font-size:13px; font-weight:600; color:var(--text-body); margin-bottom:4px;">Ứng viên nhận thông báo:</label>
+            <div id="decisionCandidateDisplay" style="background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:8px 12px; font-size:14px; color:var(--text-dark);">
                 --
             </div>
         </div>
 
         <div style="margin-bottom:14px;">
-            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Tiêu đề Email gửi ứng viên <span style="color:#ef4444;">*</span></label>
-            <input type="text" id="decisionSubject" placeholder="Tiêu đề thư..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; box-sizing:border-box;" />
+            <label style="display:block; font-size:13px; font-weight:600; color:var(--text-body); margin-bottom:4px;">Tiêu đề Email gửi ứng viên <span style="color:#ef4444;">*</span></label>
+            <input type="text" id="decisionSubject" placeholder="Tiêu đề thư..." style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-dark); border-radius:8px; font-size:14px; box-sizing:border-box;" />
         </div>
 
         <div style="margin-bottom:18px;">
-            <label style="display:block; font-size:13px; font-weight:600; color:#475569; margin-bottom:4px;">Nội dung thư thông báo <span style="color:#ef4444;">*</span></label>
-            <textarea id="decisionMessage" rows="7" placeholder="Nội dung thư gửi tới ứng viên..." style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:6px; font-size:14px; box-sizing:border-box; resize:vertical;"></textarea>
-            <span style="display:block; font-size:12px; color:#64748b; margin-top:4px;">
+            <label style="display:block; font-size:13px; font-weight:600; color:var(--text-body); margin-bottom:4px;">Nội dung thư thông báo <span style="color:#ef4444;">*</span></label>
+            <textarea id="decisionMessage" rows="7" placeholder="Nội dung thư gửi tới ứng viên..." style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-dark); border-radius:8px; font-size:14px; box-sizing:border-box; resize:vertical;"></textarea>
+            <span style="display:block; font-size:12px; color:var(--muted); margin-top:4px;">
                 <i class="fas fa-info-circle"></i> Hệ thống sẽ đồng thời cập nhật trạng thái hồ sơ trên web, gửi thông báo nội bộ và gửi email này tới ứng viên.
             </span>
         </div>
 
-        <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #eee; padding-top:14px;">
-            <button type="button" onclick="closeDecisionModal()" style="padding:9px 18px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; cursor:pointer; font-weight:500;">Hủy</button>
-            <button type="button" id="btnSubmitDecision" onclick="submitDecision()" style="padding:9px 22px; background:var(--primary, #367260); border:1px solid var(--primary, #367260); color:#fff; border-radius:6px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px;">
-                <i class="fas fa-paper-plane"></i> <span id="btnSubmitDecisionText">Xác nhận & Gửi</span>
+        <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid var(--border); padding-top:14px;">
+            <button type="button" onclick="closeDecisionModal()" style="padding:9px 18px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-dark); border-radius:8px; cursor:pointer; font-weight:600;">Hủy</button>
+            <button type="button" id="btnSubmitDecision" onclick="submitDecision()" style="padding:9px 22px; background:var(--primary); border:1px solid var(--primary); color:#fff; border-radius:8px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px;">
+                <i class="fas fa-paper-plane"></i> <span id="btnSubmitDecisionText">Xác nhận &amp; Gửi</span>
             </button>
         </div>
     </div>

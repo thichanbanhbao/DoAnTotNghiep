@@ -1,3 +1,18 @@
 @{
-    Layout = "_Layout";
+    var ctrl = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
+    bool useHrShell = User?.Identity?.IsAuthenticated == true
+        && User.IsInRole("Employer")
+        && (
+            string.Equals(ctrl, "Ats", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(ctrl, "Talent", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(ctrl, "Chat", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(ctrl, "Notification", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(ctrl, "Premium", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(ctrl, "Payment", StringComparison.OrdinalIgnoreCase)
+            || (string.Equals(ctrl, "Profile", StringComparison.OrdinalIgnoreCase) && !string.Equals(act, "Portfolio", StringComparison.OrdinalIgnoreCase))
+            || (string.Equals(ctrl, "Job", StringComparison.OrdinalIgnoreCase) && (act == "Posted" || act == "Create" || act == "Edit" || act == "Manage" || act == "Applicants"))
+            || (string.Equals(ctrl, "Company", StringComparison.OrdinalIgnoreCase) && (act == "Profile" || act == "Setup"))
+        );
+    Layout = useHrShell ? "_HrLayout" : "_Layout";
 }

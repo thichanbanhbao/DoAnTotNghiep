@@ -32,38 +32,50 @@
             </div>
         </div>
 
-        <div class="rev-kpi-4">
-            <div class="rev-kpi-card" style="--accent:#367260;">
-                <div>
-                    <div class="rev-kpi-lbl">Tổng Doanh thu</div>
-                    <div class="rev-kpi-val is-accent">@totalRev.ToString("N0") đ</div>
-                    <div class="rev-kpi-sub"><i class="fas fa-arrow-up admin-accent-text"></i> Doanh thu tích lũy</div>
+        <div class="kpi-grid">
+            <div class="kpi" style="--kpi-color:#458a74;">
+                <div class="kpi-label">Tổng Doanh thu</div>
+                <div class="kpi-spark-row">
+                    <div class="kpi-value">@totalRev.ToString("N0") đ</div>
+                    <svg class="kpi-sparkline" viewBox="0 0 72 28" aria-hidden="true">
+                        <path d="M2 23 L15 19 L29 20 L43 12 L57 8 L70 4 L70 28 L2 28 Z" fill="#458a74" opacity="0.18" />
+                        <path d="M2 23 L15 19 L29 20 L43 12 L57 8 L70 4" fill="none" stroke="#458a74" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </div>
-                <div class="admin-icon-chip sage"><i class="fas fa-wallet"></i></div>
+                <div class="kpi-sub"><span class="delta up">VNPAY</span> <span>Doanh thu tích lũy</span></div>
             </div>
-            <div class="rev-kpi-card" style="--accent:#427ab8;">
-                <div>
-                    <div class="rev-kpi-lbl">Số lượt Giao dịch</div>
-                    <div class="rev-kpi-val">@totalTx</div>
-                    <div class="rev-kpi-sub"><i class="fas fa-check-circle admin-accent-blue"></i> Thanh toán thành công</div>
+            <div class="kpi" style="--kpi-color:#5b72b5;">
+                <div class="kpi-label">Số lượt Giao dịch</div>
+                <div class="kpi-spark-row">
+                    <div class="kpi-value">@totalTx</div>
+                    <svg class="kpi-sparkline" viewBox="0 0 72 28" aria-hidden="true">
+                        <path d="M2 21 L16 18 L30 15 L44 13 L58 10 L70 6 L70 28 L2 28 Z" fill="#5b72b5" opacity="0.18" />
+                        <path d="M2 21 L16 18 L30 15 L44 13 L58 10 L70 6" fill="none" stroke="#5b72b5" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </div>
-                <div class="admin-icon-chip blue"><i class="fas fa-receipt"></i></div>
+                <div class="kpi-sub"><span class="delta up">100% IPN</span> <span>Thanh toán thành công</span></div>
             </div>
-            <div class="rev-kpi-card" style="--accent:#6e5aa8;">
-                <div>
-                    <div class="rev-kpi-lbl">Hội viên Premium</div>
-                    <div class="rev-kpi-val">@premUsers</div>
-                    <div class="rev-kpi-sub"><i class="fas fa-crown" style="color:var(--admin-violet);"></i> Tài khoản trả phí</div>
+            <div class="kpi" style="--kpi-color:#7a6ca8;">
+                <div class="kpi-label">Hội viên Premium</div>
+                <div class="kpi-spark-row">
+                    <div class="kpi-value">@premUsers</div>
+                    <svg class="kpi-sparkline" viewBox="0 0 72 28" aria-hidden="true">
+                        <path d="M2 22 L16 20 L30 16 L44 14 L58 9 L70 5 L70 28 L2 28 Z" fill="#7a6ca8" opacity="0.18" />
+                        <path d="M2 22 L16 20 L30 16 L44 14 L58 9 L70 5" fill="none" stroke="#7a6ca8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </div>
-                <div class="admin-icon-chip violet"><i class="fas fa-user-shield"></i></div>
+                <div class="kpi-sub"><span class="delta flat">Đang mở</span> <span>Tài khoản trả phí</span></div>
             </div>
-            <div class="rev-kpi-card" style="--accent:#b07d3b;">
-                <div>
-                    <div class="rev-kpi-lbl">Trung bình / Đơn</div>
-                    <div class="rev-kpi-val">@avgOrder.ToString("N0") đ</div>
-                    <div class="rev-kpi-sub"><i class="fas fa-calculator admin-accent-warn"></i> Giá trị đơn trung bình</div>
+            <div class="kpi" style="--kpi-color:#c2924e;">
+                <div class="kpi-label">Trung bình / Đơn</div>
+                <div class="kpi-spark-row">
+                    <div class="kpi-value">@avgOrder.ToString("N0") đ</div>
+                    <svg class="kpi-sparkline" viewBox="0 0 72 28" aria-hidden="true">
+                        <path d="M2 18 L16 16 L30 17 L44 12 L58 13 L70 8 L70 28 L2 28 Z" fill="#c2924e" opacity="0.18" />
+                        <path d="M2 18 L16 16 L30 17 L44 12 L58 13 L70 8" fill="none" stroke="#c2924e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </div>
-                <div class="admin-icon-chip amber"><i class="fas fa-coins"></i></div>
+                <div class="kpi-sub"><span class="delta flat">AOV</span> <span>Giá trị đơn trung bình</span></div>
             </div>
         </div>
     </div>
