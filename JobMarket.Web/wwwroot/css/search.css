@@ -7,7 +7,7 @@
 
 /* Header & Search Bar */
 .search-header {
-    background: linear-gradient(135deg, #00b14f 0%, #008f3f 100%);
+    background: linear-gradient(135deg, var(--primary, #367260) 0%, var(--primary-dark, #2b5e4e) 100%);
     padding: 60px 0;
     color: #fff;
     margin-bottom: 40px;
@@ -213,11 +213,11 @@
     border-radius: 6px;
 }
 .job-list::-webkit-scrollbar-thumb {
-    background: #00b14f;
+    background: var(--primary, #367260);
     border-radius: 6px;
 }
 .job-list::-webkit-scrollbar-thumb:hover {
-    background: #008f3f;
+    background: var(--primary-dark, #2b5e4e);
 }
 
 .job-card {
@@ -233,7 +233,7 @@
 
 .job-card:hover {
     border-color: var(--primary);
-    box-shadow: 0 8px 25px rgba(0,177,79,0.1);
+    box-shadow: 0 8px 25px rgba(54, 114, 96,0.1);
     transform: translateY(-3px);
 }
 
@@ -420,10 +420,10 @@
 }
 
 .badge-pill.active {
-    background: #00b14f;
+    background: var(--primary, #367260);
     color: #fff;
-    border-color: #00b14f;
-    box-shadow: 0 2px 6px rgba(0, 177, 79, 0.25);
+    border-color: var(--primary, #367260);
+    box-shadow: 0 2px 6px rgba(54, 114, 96, 0.25);
 }
 
 .badge-pill-hot.active {
@@ -439,8 +439,8 @@
 }
 
 .badge-pill-new.active {
-    background: #2ed573;
-    border-color: #2ed573;
+    background: #9adbc2;
+    border-color: #9adbc2;
     box-shadow: 0 2px 6px rgba(46, 213, 115, 0.25);
 }
 
@@ -456,7 +456,7 @@
 }
 
 .badge-tag-new {
-    color: #00b14f;
+    color: var(--primary, #367260);
     font-weight: 600;
 }
 
@@ -502,7 +502,7 @@
 
 .badge-flag.badge-new {
     background: #e8f8f0;
-    color: #00b14f;
+    color: var(--primary, #367260);
     border: 1px solid #b8e994;
 }
 
@@ -541,7 +541,7 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: #00b14f;
+    background: var(--primary, #367260);
     color: #fff;
     padding: 10px 22px;
     border-radius: 8px;
@@ -552,9 +552,9 @@
 }
 
 .btn-reset-filters:hover {
-    background: #008f3f;
+    background: var(--primary-dark, #2b5e4e);
     color: #fff;
     transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(0, 177, 79, 0.2);
+    box-shadow: 0 4px 10px rgba(54, 114, 96, 0.2);
 }
 

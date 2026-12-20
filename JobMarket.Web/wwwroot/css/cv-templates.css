@@ -110,7 +110,7 @@
     transition: all 0.3s ease;
     display: flex;
     flex-direction: column;
-    --card-accent: #00b14f;
+    --card-accent: var(--primary, #367260);
 }
 
 .cv-card:hover {
@@ -674,12 +674,12 @@
 
 .source-item:hover {
     border-color: var(--primary);
-    background: #f0fdf4;
+    background: var(--primary-soft, #edf6f1);
 }
 
 .source-item.active {
     border-color: var(--primary);
-    background: #f0fdf4;
+    background: var(--primary-soft, #edf6f1);
     color: var(--primary);
     font-weight: 600;
 }

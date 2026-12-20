@@ -219,7 +219,7 @@
     }
 
     .tool-hero-header {
-        background: linear-gradient(135deg, #00b14f 0%, #008f3f 100%);
+        background: linear-gradient(135deg, var(--primary, #367260) 0%, var(--primary-dark, #2b5e4e) 100%);
         color: #fff;
         padding: 50px 0 70px 0;
         text-align: center;
@@ -289,7 +289,7 @@
 
     .mode-btn.active {
         background: var(--bg-white, #fff);
-        color: #00b14f;
+        color: var(--primary, #367260);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
     }
 
@@ -330,8 +330,8 @@
     }
 
     .form-input:focus {
-        border-color: #00b14f;
-        box-shadow: 0 0 0 3px rgba(0, 177, 79, 0.15);
+        border-color: var(--primary, #367260);
+        box-shadow: 0 0 0 3px rgba(54, 114, 96, 0.15);
     }
 
     .input-with-suffix .suffix {
@@ -395,13 +395,13 @@
     }
 
     .btn-step:hover {
-        border-color: #00b14f;
+        border-color: var(--primary, #367260);
     }
 
     .btn-calculate {
         width: 100%;
         height: 50px;
-        background: #00b14f;
+        background: var(--primary, #367260);
         color: #fff;
         border: none;
         border-radius: 12px;
@@ -412,12 +412,12 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        box-shadow: 0 4px 15px rgba(0, 177, 79, 0.3);
+        box-shadow: 0 4px 15px rgba(54, 114, 96, 0.3);
         transition: all 0.2s;
     }
 
     .btn-calculate:hover {
-        background: #009643;
+        background: var(--primary-dark, #2b5e4e);
         transform: translateY(-1px);
     }
 
@@ -460,8 +460,8 @@
     }
 
     .result-header-card {
-        background: rgba(0, 177, 79, 0.1);
-        border: 1.5px solid rgba(0, 177, 79, 0.35);
+        background: rgba(54, 114, 96, 0.1);
+        border: 1.5px solid rgba(54, 114, 96, 0.35);
         border-radius: 14px;
         padding: 24px;
         text-align: center;
@@ -479,7 +479,7 @@
     .result-main-value {
         font-size: 38px;
         font-weight: 900;
-        color: #00b14f;
+        color: var(--primary, #367260);
     }
 
     .result-main-value small {
@@ -567,7 +567,7 @@
         transition: width 0.3s;
     }
 
-    .seg-net { background: #00b14f; }
+    .seg-net { background: var(--primary, #367260); }
     .seg-ins { background: #ef4444; }
     .seg-tax { background: #f59e0b; }
 
@@ -592,7 +592,7 @@
         display: inline-block;
     }
 
-    .dot-net { background: #00b14f; }
+    .dot-net { background: var(--primary, #367260); }
     .dot-ins { background: #ef4444; }
     .dot-tax { background: #f59e0b; }
 
@@ -633,14 +633,14 @@
     }
 
     .detail-table tr.total-row td {
-        background: rgba(0, 177, 79, 0.1);
-        border-top: 2px solid #00b14f;
+        background: rgba(54, 114, 96, 0.1);
+        border-top: 2px solid var(--primary, #367260);
         padding: 14px 12px;
     }
 
     .text-right { text-align: right; }
     .text-bold { font-weight: 700; }
-    .text-success { color: #00b14f; }
+    .text-success { color: var(--primary, #367260); }
     .text-danger { color: #e53e3e; }
     .text-large { font-size: 18px; font-weight: 800; }
 

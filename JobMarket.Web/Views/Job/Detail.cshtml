@@ -161,8 +161,8 @@
                 {
                     <div class="detail-content-card" style="border: 1px solid var(--border, #86efac); background: var(--bg-white, #fff);">
                         <h2 class="detail-section-title" style="color: var(--text-dark, #166534); display:flex; align-items:center; justify-content:space-between;">
-                            <span><i class="fas fa-magic" style="color:#00b14f;"></i> Việc làm tương tự cùng nhóm ngành @(!string.IsNullOrEmpty(Model.CategoryName) ? $"({Model.CategoryName})" : "")</span>
-                            <span style="font-size:12px; font-weight:600; color:#10b981; background:rgba(0,177,79,0.14); padding:2px 8px; border-radius:10px;">Ưu tiên lương cao</span>
+                            <span><i class="fas fa-magic" style="color:var(--primary, #367260);"></i> Việc làm tương tự cùng nhóm ngành @(!string.IsNullOrEmpty(Model.CategoryName) ? $"({Model.CategoryName})" : "")</span>
+                            <span style="font-size:12px; font-weight:600; color:#10b981; background:rgba(54, 114, 96,0.14); padding:2px 8px; border-radius:10px;">Ưu tiên lương cao</span>
                         </h2>
                         <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:12px; margin-top:14px;">
                             @foreach (var rec in Model.RecommendedJobs)
@@ -177,12 +177,12 @@
                                                 @rec.Title
                                             </a>
                                             <div style="font-size: 11px; color: var(--text-muted, #64748b); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">@rec.CompanyName</div>
-                                            <div style="font-size: 12px; font-weight: 700; color: #00b14f; margin-top: 4px;">@rec.Salary</div>
+                                            <div style="font-size: 12px; font-weight: 700; color: var(--primary, #367260); margin-top: 4px;">@rec.Salary</div>
                                         </div>
                                     </div>
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border, #f1f5f9); font-size: 11px; color: var(--text-muted, #94a3b8);">
                                         <span><i class="fas fa-map-marker-alt"></i> @rec.Location</span>
-                                        <a asp-controller="Job" asp-action="Detail" asp-route-id="@rec.Id" style="color: #00b14f; font-weight: 600; text-decoration: none;">Xem chi tiết &rarr;</a>
+                                        <a asp-controller="Job" asp-action="Detail" asp-route-id="@rec.Id" style="color: var(--primary, #367260); font-weight: 600; text-decoration: none;">Xem chi tiết &rarr;</a>
                                     </div>
                                 </div>
                             }
@@ -390,7 +390,7 @@
         function showToast(msg) {
             var toast = document.createElement('div');
             toast.textContent = msg;
-            toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#00b14f;color:white;padding:12px 24px;border-radius:8px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:fadeIn .3s;';
+            toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:var(--primary, #367260);color:white;padding:12px 24px;border-radius:8px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:fadeIn .3s;';
             document.body.appendChild(toast);
             setTimeout(function () { toast.remove(); }, 3000);
         }

@@ -29,11 +29,11 @@
 }
 
 .b2b-nav a:hover {
-    color: #00b14f !important;
+    color: var(--primary, #367260) !important;
 }
 
 .btn-employer-contact:hover {
-    background: #c8e6c9 !important;
+    background: var(--primary-soft-border, #cbe2d7) !important;
 }
 
 /* --- ROLE MODAL STYLES --- */
@@ -149,7 +149,7 @@
 .btn-role-select {
     display: inline-block;
     padding: 12px 24px;
-    background-color: #00b14f;
+    background-color: var(--primary, #367260);
     color: #fff;
     border-radius: 25px;
     font-weight: 600;
@@ -159,7 +159,7 @@
     text-align: center;
 }
 .btn-role-select:hover {
-    background-color: #009944;
+    background-color: var(--primary-dark, #2b5e4e);
     color: #fff;
 }
 
@@ -177,7 +177,7 @@
 
 /* --- HERO SECTION --- */
 .employer-hero {
-  background: linear-gradient(135deg, #0a1628 0%, #054a29 50%, #00b14f 100%);
+  background: linear-gradient(135deg, #0a1628 0%, #162b26 50%, var(--primary, #367260) 100%);
   position: relative;
   overflow: hidden;
   padding: 80px 0 100px;
@@ -229,7 +229,7 @@
 }
 
 .employer-hero-title .highlight {
-  color: #2ed573;
+  color: #9adbc2;
 }
 
 .employer-hero-desc {
@@ -246,7 +246,7 @@
 
 .btn-employer-primary {
   background: var(--bg-white, #fff);
-  color: #00b14f;
+  color: var(--primary, #367260);
   padding: 14px 32px;
   border-radius: 8px;
   font-size: 16px;
@@ -264,7 +264,7 @@
   background: #f1f2f6;
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  color: #00873a;
+  color: var(--primary-dark, #2b5e4e);
 }
 
 .btn-employer-outline {
@@ -318,7 +318,7 @@
 .hero-stat-num {
   font-size: 32px;
   font-weight: 800;
-  color: #2ed573;
+  color: #9adbc2;
   margin-bottom: 5px;
 }
 
@@ -354,13 +354,13 @@
 .stat-icon {
   width: 60px;
   height: 60px;
-  background: #e8f5e9;
+  background: var(--primary-soft, #edf6f1);
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 0 auto 15px;
-  color: #00b14f;
+  color: var(--primary, #367260);
   font-size: 24px;
 }
 
@@ -422,20 +422,20 @@
 .feature-card:hover {
   transform: translateY(-10px);
   box-shadow: 0 20px 40px rgba(0,0,0,0.08);
-  border-color: #00b14f;
+  border-color: var(--primary, #367260);
 }
 
 .feature-icon {
   width: 80px;
   height: 80px;
   margin: 0 auto 25px;
-  background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+  background: linear-gradient(135deg, var(--primary-soft, #edf6f1), var(--primary-soft-border, #cbe2d7));
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
-  color: #00b14f;
+  color: var(--primary, #367260);
 }
 
 .feature-card h3 {
@@ -510,7 +510,7 @@
 
 .contact-info {
   flex: 1;
-  background: linear-gradient(135deg, #00b14f 0%, #00873a 100%);
+  background: linear-gradient(135deg, var(--primary, #367260) 0%, var(--primary-dark, #2b5e4e) 100%);
   color: #fff;
   padding: 50px;
 }
@@ -595,13 +595,13 @@
 
 .form-control-b2b:focus {
   outline: none;
-  border-color: #00b14f;
-  box-shadow: 0 0 0 3px rgba(0, 177, 79, 0.1);
+  border-color: var(--primary, #367260);
+  box-shadow: 0 0 0 3px rgba(54, 114, 96, 0.1);
 }
 
 .form-btn {
   width: 100%;
-  background: #00b14f;
+  background: var(--primary, #367260);
   color: #fff;
   padding: 14px;
   border: none;
@@ -614,5 +614,5 @@
 }
 
 .form-btn:hover {
-  background: #00873a;
+  background: var(--primary-dark, #2b5e4e);
 }

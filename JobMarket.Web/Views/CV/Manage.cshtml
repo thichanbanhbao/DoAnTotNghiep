@@ -83,12 +83,12 @@
                             <div class="cv-health" data-cv-health="@cv.ResumeID" style="margin:8px 0;font-size:13px;color:#667085">Đang chấm điểm CV…</div>
                             <div style="display:flex; gap:6px; flex-wrap:wrap; margin:8px 0 10px;">
                                 <button type="button" onclick="togglePublicCV(@cv.ResumeID, this)"
-                                        style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid @(cv.IsPublic ? "#a7f3d0" : "#cbd5e1"); background:@(cv.IsPublic ? "#ecfdf5" : "#f8fafc"); color:@(cv.IsPublic ? "#047857" : "#64748b"); cursor:pointer;">
+                                        style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid @(cv.IsPublic ? "var(--primary-soft-border)" : "var(--border)"); background:@(cv.IsPublic ? "var(--primary-soft)" : "var(--surface-2)"); color:@(cv.IsPublic ? "var(--admin-accent-text, var(--primary))" : "var(--muted)"); cursor:pointer;">
                                     <i class="fas @(cv.IsPublic ? "fa-globe" : "fa-lock")"></i> @(cv.IsPublic ? "Đang rải CV công khai" : "Đang ẩn với NTD")
                                 </button>
                                 @{ bool isBoosted = cv.BoostedUntil.HasValue && cv.BoostedUntil.Value > DateTime.Now; }
                                 <button type="button" onclick="boostCV(@cv.ResumeID)"
-                                        style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid #fde68a; background:@(isBoosted ? "#fef3c7" : "#fffbeb"); color:#b45309; cursor:pointer;">
+                                        style="padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid rgba(180,118,40,0.32); background:@(isBoosted ? "rgba(180,118,40,0.18)" : "rgba(180,118,40,0.10)"); color:#9a5b13; cursor:pointer;">
                                     <i class="fas fa-rocket"></i> @(isBoosted ? $"Đang Top đến {cv.BoostedUntil:HH:mm dd/MM}" : "Đẩy Top 24h (Pro)")
                                 </button>
                             </div>
@@ -185,7 +185,7 @@
             <div id="aaResultBox" style="display:none; padding:10px 12px; border-radius:9px; font-size:13px;"></div>
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
                 <button type="button" onclick="closeAutoApplyModal()" style="padding:9px 16px; border-radius:9px; border:1px solid var(--border, #cbd5e1); background:var(--surface-2, #fff); color:var(--text-dark, #334155); cursor:pointer; font-weight:600;">Đóng</button>
-                <button type="submit" id="aaSubmitBtn" style="padding:9px 20px; border-radius:9px; border:none; background:#00b14f; color:#fff; cursor:pointer; font-weight:700;">
+                <button type="submit" id="aaSubmitBtn" style="padding:9px 20px; border-radius:9px; border:none; background:var(--primary, #367260); color:#fff; cursor:pointer; font-weight:700;">
                     <i class="fas fa-paper-plane"></i> Gửi rải CV ngay
                 </button>
             </div>
@@ -207,7 +207,7 @@
                     var h = map[b.getAttribute('data-cv-health')];
                     if (!h) { b.textContent = ''; return; }
                     if (!h.supported) { b.innerHTML = '<span title="' + esc(h.note) + '">Điểm CV: chưa chấm được</span>'; return; }
-                    var color = h.score >= 80 ? '#00b14f' : (h.score >= 60 ? '#f5a623' : '#e5484d');
+                    var color = h.score >= 80 ? '#458a74' : (h.score >= 60 ? '#c2924e' : '#c24957');
                     var tips = h.criteria.filter(function (c) { return c.tip; }).map(function (c) { return '• ' + c.tip; }).join('\n');
                     b.innerHTML = '<div title="' + esc(tips || 'CV rất tốt!') + '"><b style="color:' + color + '">Sức khỏe CV: ' + h.score + '/100 · ' + esc(h.grade) + '</b>' +
                         '<div style="height:6px;background:#e5e7eb;border-radius:99px;margin-top:4px"><div style="height:6px;border-radius:99px;width:' + h.score + '%;background:' + color + '"></div></div></div>';

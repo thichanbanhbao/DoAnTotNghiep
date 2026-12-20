@@ -14,7 +14,7 @@
     var exp = D("Exp Ratio", "Exp Score");
     var edu = D("Edu Ratio", "Edu Score");
     var sem = D("Semantic Cosine", "Semantic Score");
-    var color = m.Score >= 75 ? "#00b14f" : (m.Score >= 45 ? "#f5a623" : "#e5484d");
+    var color = m.Score >= 75 ? "#458a74" : (m.Score >= 45 ? "#f5a623" : "#e5484d");
     var tierText = m.Tier == "High" ? "Rất phù hợp" : (m.Tier == "Medium" ? "Khá phù hợp" : "Cần cải thiện");
     var radarJson = JsonSerializer.Serialize(new[] { skill, exp, edu, sem });
     var cvOnly = m.CvSkills.Except(m.JdSkills).ToList();
@@ -141,7 +141,7 @@
                 data: {
                     labels: ['Kỹ năng', 'Kinh nghiệm', 'Học vấn', 'Ngữ nghĩa'],
                     datasets: [{ label: 'Mức phù hợp (%)', data: @Html.Raw(radarJson),
-                        backgroundColor: 'rgba(0,177,79,.25)', borderColor: '#00b14f', pointBackgroundColor: '#00b14f' }]
+                        backgroundColor: 'rgba(54, 114, 96,.25)', borderColor: '#458a74', pointBackgroundColor: '#458a74' }]
                 },
                 options: { scales: { r: { min: 0, max: 100, ticks: { stepSize: 25 } } }, plugins: { legend: { display: false } } }
             });

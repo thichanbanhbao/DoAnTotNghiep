@@ -97,8 +97,8 @@
     text-decoration: none;
 }
 
-.applied-page .job-title-card:hover { color: #00b14f; }
-.applied-page .job-salary { color: #00b14f; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.applied-page .job-title-card:hover { color: var(--primary, #367260); }
+.applied-page .job-salary { color: var(--primary, #367260); font-weight: 700; font-size: 14px; white-space: nowrap; }
 .applied-page .job-company { font-size: 14px; color: var(--text-body, #475569); }
 .applied-page .job-meta { display: flex; flex-wrap: wrap; gap: 12px; font-size: 13px; color: #64748b; }
 .applied-page .job-tags { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -136,7 +136,7 @@
 
 .empty-illustration img {
     width: 140px;
-    filter: drop-shadow(0 10px 15px rgba(0,177,79,0.1));
+    filter: drop-shadow(0 10px 15px rgba(54, 114, 96,0.1));
 }
 
 .applied-empty-container h2 {
@@ -154,7 +154,7 @@
 }
 
 .btn-search-now {
-    background: #00b14f;
+    background: var(--primary, #367260);
     color: #fff;
     border: none;
     padding: 12px 30px;
@@ -166,9 +166,9 @@
 }
 
 .btn-search-now:hover {
-    background: #008f3f;
+    background: var(--primary-dark, #2b5e4e);
     transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0,177,79,0.2);
+    box-shadow: 0 5px 15px rgba(54, 114, 96,0.2);
 }
 
 /* Sidebar Profile Management (Matches User Image) */
@@ -239,7 +239,7 @@
 }
 
 input:checked + .slider {
-    background-color: #00b14f;
+    background-color: var(--primary, #367260);
 }
 
 input:checked + .slider:before {
@@ -253,7 +253,7 @@ input:checked + .slider:before {
     background: #f9f9f9;
     padding: 12px;
     border-radius: 8px;
-    border-left: 3px solid #00b14f;
+    border-left: 3px solid var(--primary, #367260);
 }
 
 /* Premium Upgrade Card */

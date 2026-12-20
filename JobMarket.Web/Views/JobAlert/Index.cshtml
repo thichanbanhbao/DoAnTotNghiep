@@ -13,7 +13,7 @@
                 <h1 style="margin:0 0 6px; font-size:23px; font-weight:800; color:#fff;"><i class="fas fa-bell"></i> Thông báo việc làm theo tiêu chí (Job Alert)</h1>
                 <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.86);">Lưu các tiêu chí tìm kiếm yêu thích để theo dõi ngay những công việc mới phù hợp nhất.</p>
             </div>
-            <a asp-controller="Job" asp-action="Index" class="btn btn-primary-round" style="background:#00b14f; color:#fff; text-decoration:none;"><i class="fas fa-search"></i> Tìm việc làm</a>
+            <a asp-controller="Job" asp-action="Index" class="btn btn-primary-round" style="background:var(--primary, #367260); color:#fff; text-decoration:none;"><i class="fas fa-search"></i> Tìm việc làm</a>
         </div>
 
         @if (TempData["SuccessMessage"] != null)
@@ -24,7 +24,7 @@
         }
 
         <div style="background:var(--bg-white,#fff); border:1px solid var(--border,#e2e8f0); border-radius:14px; padding:20px 22px; margin-bottom:22px;">
-            <h3 style="margin:0 0 14px; font-size:16px; font-weight:700;"><i class="fas fa-plus-circle" style="color:#00b14f;"></i> Tạo Job Alert mới</h3>
+            <h3 style="margin:0 0 14px; font-size:16px; font-weight:700;"><i class="fas fa-plus-circle" style="color:var(--primary, #367260);"></i> Tạo Job Alert mới</h3>
             <form asp-action="Create" method="post" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:12px; align-items:end;">
                 @Html.AntiForgeryToken()
                 <div>
@@ -75,7 +75,7 @@
                             <div>
                                 <div style="font-weight:700; font-size:16px; color:var(--text-dark,#0f172a);">
                                     @(string.IsNullOrWhiteSpace(a.Keyword) ? "Tất cả vị trí" : a.Keyword)
-                                    @if (!string.IsNullOrWhiteSpace(a.Location)) { <span style="color:#00b14f;"> • @a.Location</span> }
+                                    @if (!string.IsNullOrWhiteSpace(a.Location)) { <span style="color:var(--primary, #367260);"> • @a.Location</span> }
                                     @if (a.Category != null) { <span style="color:#2563eb;"> • @a.Category.CategoryName</span> }
                                 </div>
                                 <div style="font-size:12px; color:#64748b; margin-top:3px;">
@@ -113,7 +113,7 @@
                                     {
                                         <a href="/Job/Detail/@j.JobID" style="display:block; padding:10px 12px; border:1px solid var(--border,#e2e8f0); border-radius:10px; text-decoration:none; color:var(--text-dark,#0f172a); background:var(--bg-light,#f8fafc);">
                                             <div style="font-weight:700; font-size:13.5px; margin-bottom:3px;">@j.Title</div>
-                                            <div style="font-size:12px; color:#64748b;">@(j.Company?.CompanyName ?? "") • <span style="color:#00b14f;font-weight:700;">@(j.SalaryText ?? "Thỏa thuận")</span></div>
+                                            <div style="font-size:12px; color:#64748b;">@(j.Company?.CompanyName ?? "") • <span style="color:var(--primary, #367260);font-weight:700;">@(j.SalaryText ?? "Thỏa thuận")</span></div>
                                         </a>
                                     }
                                 </div>

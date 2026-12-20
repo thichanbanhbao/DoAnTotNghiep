@@ -3,35 +3,43 @@
    Định nghĩa màu sắc, font, khoảng cách dùng chung
    ============================================= */
 :root {
-  /* --- Màu chính (Primary) --- */
-  --primary: #00b14f; /* Màu xanh lá chủ đạo */
-  --primary-dark: #009643; /* Xanh đậm hơn - hover */
-  --primary-light: #e6f7ed; /* Xanh nhạt - nền badge */
-  --primary-gradient: linear-gradient(135deg, #00b14f 0%, #00d463 100%);
+  /* --- Màu chính Soft Sage & Mist Pastel --- */
+  --primary: #367260;
+  --primary-dark: #2b5e4e;
+  --primary-light: #e7f2ed;
+  --primary-soft: rgba(54, 114, 96, 0.12);
+  --primary-soft-border: rgba(54, 114, 96, 0.24);
+  --primary-gradient: linear-gradient(135deg, #367260 0%, #458a74 100%);
+  --admin-accent-text: #265c4b;
 
-  /* --- Màu nền (Background) --- */
+  /* --- Màu nền dịu mắt (Background) --- */
   --bg-white: #ffffff;
-  --bg-light: #f5f7fa; /* Nền xám nhạt */
-  --bg-dark: #0a1628; /* Nền tối cho footer */
-  --bg-dark-green: #054a29; /* Nền xanh đậm */
+  --bg-light: #f4f7f5;
+  --surface: #ffffff;
+  --surface-2: #edf3f0;
+  --bg-dark: #101b19;
+  --bg-dark-green: #162b26;
 
-  /* --- Màu chữ (Text) --- */
-  --text-dark: #1a1a2e; /* Chữ đen chính */
-  --text-body: #4a4a68; /* Chữ nội dung */
-  --text-light: #8c8ca1; /* Chữ phụ, mờ */
+  /* --- Màu chữ đạt chuẩn WCAG AA/AAA (Text) --- */
+  --text-dark: #16241f;
+  --text-strong: #16241f;
+  --text-body: #33443d;
+  --text-light: #52665e;
+  --text-muted: #52665e;
+  --muted: #52665e;
   --text-white: #ffffff;
 
   /* --- Màu viền & bóng (Border & Shadow) --- */
-  --border: #e8e8ef;
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
-  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.12);
-  --shadow-green: 0 4px 15px rgba(0, 177, 79, 0.3);
+  --border: rgba(54, 114, 96, 0.15);
+  --shadow-sm: 0 2px 10px rgba(22, 36, 31, 0.06);
+  --shadow-md: 0 8px 24px rgba(22, 36, 31, 0.09);
+  --shadow-lg: 0 14px 40px rgba(22, 36, 31, 0.12);
+  --shadow-green: 0 8px 22px rgba(54, 114, 96, 0.24);
 
-  /* --- Màu trạng thái (Status) --- */
-  --hot: #ff4757; /* Đỏ - việc Hot */
-  --new: #2ed573; /* Xanh - việc Mới */
-  --urgent: #ff6348; /* Cam - việc Gấp */
+  /* --- Màu trạng thái (Status - dịu mắt, rõ chữ) --- */
+  --hot: #c24957;
+  --new: #367260;
+  --urgent: #b07d3b;
 
   /* --- Font chữ --- */
   --font-main: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -879,7 +887,7 @@ button {
   height: 100%;
   opacity: 0;
   transition: opacity 0.8s ease;
-  background: linear-gradient(135deg, #0a1628 0%, #054a29 50%, #00b14f 100%);
+  background: linear-gradient(135deg, #132620 0%, #1d3c34 52%, #2b594e 100%);
 }
 .hero-slide.active {
   opacity: 1;
@@ -1270,7 +1278,7 @@ button {
    ============================================= */
 .cta-section {
   padding: 70px 0;
-  background: linear-gradient(135deg, #054a29 0%, #00b14f 100%);
+  background: linear-gradient(135deg, #162b26 0%, #2b594e 100%);
   color: var(--text-white);
 }
 .cta-wrapper {
@@ -1469,7 +1477,7 @@ button {
    ============================================= */
 .stats-section {
   padding: 70px 0;
-  background: linear-gradient(135deg, #0a1628 0%, #054a29 60%, #00b14f 100%);
+  background: linear-gradient(135deg, #132620 0%, #1e3b35 58%, #2e5e52 100%);
   color: #fff;
 }
 .stats-grid {
@@ -1597,7 +1605,7 @@ button {
    ============================================= */
 .app-download {
   padding: 70px 0;
-  background: linear-gradient(135deg, #054a29, #00b14f);
+  background: linear-gradient(135deg, #1a332d 0%, #367260 100%);
   color: #fff;
 }
 .app-wrapper {

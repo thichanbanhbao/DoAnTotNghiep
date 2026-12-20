@@ -42,14 +42,14 @@
   .pf-card.pf-border-glow{border:2px solid #10b981 !important;box-shadow:0 0 20px rgba(16,185,129,0.20)}
   .pf-card.pf-border-glass{border:1px solid rgba(99,102,241,0.35) !important;box-shadow:0 8px 22px rgba(99,102,241,0.12)}
   .pf-card.dragging{opacity:0.55;transform:scale(0.98)}
-  .pf-card.drag-over{outline:2px dashed #00b14f;outline-offset:4px}
-  .pf-card h2{font-size:15.5px;margin:0 0 12px;border-left:4px solid #00b14f;padding-left:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .pf-card.drag-over{outline:2px dashed var(--primary, #367260);outline-offset:4px}
+  .pf-card h2{font-size:15.5px;margin:0 0 12px;border-left:4px solid var(--primary, #367260);padding-left:10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .pf-drag-handle{cursor:grab;color:#94a3b8;font-size:13px;padding:2px 8px;border-radius:6px;border:1px dashed #cbd5e1;user-select:none}
-  .pf-drag-handle:hover{color:#00b14f;border-color:#00b14f}
+  .pf-drag-handle:hover{color:var(--primary, #367260);border-color:var(--primary, #367260)}
   .pf-sections.pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
   .pf-sections.pf-grid .pf-card{margin-bottom:0;display:flex;flex-direction:column}
   .pf-sections.pf-grid .pf-card[data-sec="achievements"]{grid-column:1 / -1}
-  .pf-av{width:96px;height:96px;border-radius:50%;background:#00b14f;color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;overflow:hidden}
+  .pf-av{width:96px;height:96px;border-radius:50%;background:var(--primary, #367260);color:#fff;font-size:36px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;overflow:hidden}
   .pf-av.pf-frame-gold{border:4px solid #f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,0.25)}
   .pf-av.pf-frame-emerald{border:4px solid #10b981;box-shadow:0 0 0 4px rgba(16,185,129,0.25)}
   .pf-av.pf-frame-royal{border:4px solid #8b5cf6;box-shadow:0 0 0 4px rgba(139,92,246,0.28)}
@@ -61,17 +61,17 @@
   .pf-card label{display:block;font-size:12.5px;font-weight:600;margin:8px 0 4px}
   .pf-card input[type=text],.pf-card input[type=password],.pf-card input[type=email],.pf-card textarea,.pf-card select{width:100%;padding:8px 11px;border:1px solid #d1d5db;border-radius:9px;font:inherit;font-size:13.5px}
   .pf-card input[type=file]{width:100%;max-width:100%;padding:8px;border:1.5px dashed #cbd5e1;border-radius:9px;background:#f9fafb;font:inherit;font-size:12.5px;color:#374151;cursor:pointer}
-  .pf-card input[type=file]::file-selector-button{background:#00b14f;color:#fff;border:0;border-radius:7px;padding:6px 12px;margin-right:10px;font-weight:600;cursor:pointer}
-  .pf-btn{background:#00b14f;color:#fff;border:0;border-radius:9px;padding:9px 18px;font-weight:600;font-size:13.5px;cursor:pointer;margin-top:12px}
+  .pf-card input[type=file]::file-selector-button{background:var(--primary, #367260);color:#fff;border:0;border-radius:7px;padding:6px 12px;margin-right:10px;font-weight:600;cursor:pointer}
+  .pf-btn{background:var(--primary, #367260);color:#fff;border:0;border-radius:9px;padding:9px 18px;font-weight:600;font-size:13.5px;cursor:pointer;margin-top:12px}
   .pf-btn.danger{background:#ef4444}
   .pf-ok{background:#ecfdf5;color:#047857;padding:9px 12px;border-radius:8px;margin-bottom:10px;font-size:13.5px;font-weight:600}
   .pf-err{background:#fef2f2;color:#b91c1c;padding:9px 12px;border-radius:8px;margin-bottom:10px;font-size:13.5px;font-weight:600}
   .pf-links{display:grid;gap:2px}
   .pf-links a{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:#374151;text-decoration:none;font-size:13.5px;font-weight:500}
-  .pf-links a:hover{color:#00b14f;background:#f0fdf4}
+  .pf-links a:hover{color:var(--primary, #367260);background:var(--primary-soft, #edf6f1)}
   .pf-edit-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;border-bottom:1px solid var(--border,#e5e7eb);padding-bottom:10px}
   .pf-edit-tab{padding:6px 12px;border-radius:8px;border:1px solid #cbd5e1;background:var(--bg-white,#fff);font-size:12.5px;font-weight:600;cursor:pointer;color:var(--text-body,#475569)}
-  .pf-edit-tab.active{background:#00b14f;color:#fff;border-color:#00b14f}
+  .pf-edit-tab.active{background:var(--primary, #367260);color:#fff;border-color:var(--primary, #367260)}
   @@media(max-width:900px){
     .pf-wrap{grid-template-columns:1fr;margin:16px auto;padding:0 12px}
     .pf-wrap aside{position:static}
@@ -96,11 +96,11 @@
       <div class="pf-side-meta">
         @if (!string.IsNullOrWhiteSpace(Model.ContactEmail))
         {
-          <div><i class="fas fa-envelope" style="color:#00b14f;width:16px;"></i> @Model.ContactEmail</div>
+          <div><i class="fas fa-envelope" style="color:var(--primary, #367260);width:16px;"></i> @Model.ContactEmail</div>
         }
         @if (!string.IsNullOrWhiteSpace(Model.ContactPhone))
         {
-          <div><i class="fas fa-phone-alt" style="color:#00b14f;width:16px;"></i> @Model.ContactPhone</div>
+          <div><i class="fas fa-phone-alt" style="color:var(--primary, #367260);width:16px;"></i> @Model.ContactPhone</div>
         }
         @if (!string.IsNullOrWhiteSpace(Model.Bio))
         {
@@ -256,9 +256,9 @@
       <div id="pfSectionsContainer" class="pf-sections @(layoutMode == "single" ? "" : "pf-grid")">
         <div class="pf-card pf-border-@cardBorder" data-sec="info" draggable="@(isProUser ? "true" : "false")">
           <h2>
-            <span><i class="fas fa-address-card" style="color:#00b14f;"></i> Giới thiệu &amp; Liên hệ</span>
+            <span><i class="fas fa-address-card" style="color:var(--primary, #367260);"></i> Giới thiệu &amp; Liên hệ</span>
             <span style="display:flex;align-items:center;gap:8px;">
-              <button type="button" onclick="toggleInlineInfo()" style="background:rgba(0,177,79,0.12);border:1px solid #00b14f;color:#059669;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">
+              <button type="button" onclick="toggleInlineInfo()" style="background:rgba(54, 114, 96,0.12);border:1px solid var(--primary, #367260);color:#059669;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">
                 <i class="fas fa-pen"></i> Chỉnh sửa
               </button>
               @if (isProUser) { <span class="pf-drag-handle" title="Kéo thả để đổi vị trí">⋮⋮</span> }
@@ -290,35 +290,35 @@
         </div>
 
         <div class="pf-card pf-border-@cardBorder" data-sec="avatar" draggable="@(isProUser && Model.Role == "Candidate" ? "true" : "false")">
-          <h2><span><i class="fas fa-briefcase" style="color:#00b14f;"></i> @(Model.Role == "Employer" ? "Nghiệp vụ Tuyển dụng" : "Hồ sơ & Hoạt động")</span> @if (isProUser && Model.Role == "Candidate") { <span class="pf-drag-handle" title="Kéo thả để đổi vị trí">⋮⋮</span> }</h2>
+          <h2><span><i class="fas fa-briefcase" style="color:var(--primary, #367260);"></i> @(Model.Role == "Employer" ? "Nghiệp vụ Tuyển dụng" : "Hồ sơ & Hoạt động")</span> @if (isProUser && Model.Role == "Candidate") { <span class="pf-drag-handle" title="Kéo thả để đổi vị trí">⋮⋮</span> }</h2>
           <div style="display:grid;gap:8px;font-size:13px;">
             @if (Model.Role == "Employer")
             {
               <a href="/Company/Profile" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:var(--bg-light,#f8fafc);border:1px solid var(--border,#e2e8f0);text-decoration:none;color:var(--text-dark,#0f172a);font-weight:600;">
-                <span><i class="fas fa-building" style="color:#00b14f;"></i> Hồ sơ Công ty</span>
+                <span><i class="fas fa-building" style="color:var(--primary, #367260);"></i> Hồ sơ Công ty</span>
                 <i class="fas fa-chevron-right" style="font-size:11px;color:#94a3b8;"></i>
               </a>
               <a href="/Job/Posted" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:var(--bg-light,#f8fafc);border:1px solid var(--border,#e2e8f0);text-decoration:none;color:var(--text-dark,#0f172a);font-weight:600;">
-                <span><i class="fas fa-clipboard-list" style="color:#00b14f;"></i> Quản lý tin tuyển dụng</span>
+                <span><i class="fas fa-clipboard-list" style="color:var(--primary, #367260);"></i> Quản lý tin tuyển dụng</span>
                 <i class="fas fa-chevron-right" style="font-size:11px;color:#94a3b8;"></i>
               </a>
               <a href="/Talent" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:var(--bg-light,#f8fafc);border:1px solid var(--border,#e2e8f0);text-decoration:none;color:var(--text-dark,#0f172a);font-weight:600;">
-                <span><i class="fas fa-users" style="color:#00b14f;"></i> Tìm hồ sơ ứng viên</span>
+                <span><i class="fas fa-users" style="color:var(--primary, #367260);"></i> Tìm hồ sơ ứng viên</span>
                 <i class="fas fa-chevron-right" style="font-size:11px;color:#94a3b8;"></i>
               </a>
             }
             else
             {
               <a href="/CV/Manage" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:var(--bg-light,#f8fafc);border:1px solid var(--border,#e2e8f0);text-decoration:none;color:var(--text-dark,#0f172a);font-weight:600;">
-                <span><i class="fas fa-file-alt" style="color:#00b14f;"></i> Quản lý &amp; Rải CV</span>
+                <span><i class="fas fa-file-alt" style="color:var(--primary, #367260);"></i> Quản lý &amp; Rải CV</span>
                 <i class="fas fa-chevron-right" style="font-size:11px;color:#94a3b8;"></i>
               </a>
               <a href="/Job/Applied" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:var(--bg-light,#f8fafc);border:1px solid var(--border,#e2e8f0);text-decoration:none;color:var(--text-dark,#0f172a);font-weight:600;">
-                <span><i class="fas fa-clipboard-check" style="color:#00b14f;"></i> Việc làm đã ứng tuyển</span>
+                <span><i class="fas fa-clipboard-check" style="color:var(--primary, #367260);"></i> Việc làm đã ứng tuyển</span>
                 <i class="fas fa-chevron-right" style="font-size:11px;color:#94a3b8;"></i>
               </a>
               <a href="/JobAlert" style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:9px;background:var(--bg-light,#f8fafc);border:1px solid var(--border,#e2e8f0);text-decoration:none;color:var(--text-dark,#0f172a);font-weight:600;">
-                <span><i class="far fa-bell" style="color:#00b14f;"></i> Thông báo việc làm</span>
+                <span><i class="far fa-bell" style="color:var(--primary, #367260);"></i> Thông báo việc làm</span>
                 <i class="fas fa-chevron-right" style="font-size:11px;color:#94a3b8;"></i>
               </a>
             }

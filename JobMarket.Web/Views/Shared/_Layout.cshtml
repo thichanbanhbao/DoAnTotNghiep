@@ -218,7 +218,7 @@
         <div class="navbar-right">
           <!-- Nhóm nút xác thực -->
           <div class="auth-buttons">
-            <button type="button" id="siteThemeToggle" class="nav-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối" style="width:34px; height:34px; flex-shrink:0; border:1px solid #e2e8f0; background:transparent;">
+            <button type="button" id="siteThemeToggle" class="nav-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối" style="width:36px; height:36px; flex-shrink:0; border:1px solid var(--border); background:transparent;">
               <i class="fas fa-moon"></i>
             </button>
             @if (User.Identity != null && User.Identity.IsAuthenticated)
@@ -235,9 +235,9 @@
                                 <div class="notification-header" style="display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px;">
                                     <h4 style="margin:0; white-space:nowrap;">Thông báo</h4>
                                     <div style="display:flex; align-items:center; gap:12px; white-space:nowrap;">
-                                        <a href="javascript:void(0)" id="markAllReadBtn" style="font-size: 12.5px; color: var(--primary); font-weight:600;">Đánh dấu đã đọc tất cả</a>
-                                        <span style="color:#cbd5e1;">|</span>
-                                        <a href="/Notification" style="font-size: 12.5px; color: var(--primary); font-weight:600;">Xem tất cả</a>
+                                        <a href="javascript:void(0)" id="markAllReadBtn" style="font-size: 12.5px; color: var(--admin-accent-text, var(--primary)); font-weight:600;">Đánh dấu đã đọc tất cả</a>
+                                        <span style="color:var(--border);">|</span>
+                                        <a href="/Notification" style="font-size: 12.5px; color: var(--admin-accent-text, var(--primary)); font-weight:600;">Xem tất cả</a>
                                     </div>
                                 </div>
                                 <div class="notification-list" id="notificationList">
@@ -452,7 +452,7 @@
                     $list.empty();
 
                     if (data.notifications.length === 0) {
-                        $list.append('<div class="notification-empty" style="padding: 20px; text-align: center; color: #888;">Bạn chưa có thông báo nào.</div>');
+                        $list.append('<div class="notification-empty" style="padding: 20px; text-align: center; color: var(--muted);">Bạn chưa có thông báo nào.</div>');
                         return;
                     }
 
@@ -548,6 +548,7 @@
           var isDark = document.documentElement.classList.toggle('dark');
           try { localStorage.setItem('jm_theme', isDark ? 'dark' : 'light'); } catch (e) { }
           syncIcon();
+          document.dispatchEvent(new CustomEvent('jm-theme-changed', { detail: { dark: isDark } }));
         });
       })();
     </script>

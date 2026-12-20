@@ -22,7 +22,7 @@
                 _ => "Tất cả bài viết"
             };
             <a asp-controller="Blog" asp-action="Index" asp-route-category="@(cat == "Tất cả" ? "" : cat)"
-               style="padding: 9px 18px; border-radius: 24px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; @(isActive ? "background: #00b14f; color: #fff; box-shadow: 0 4px 12px rgba(0,177,79,0.25);" : "background: var(--surface-2, #f1f5f9); color: var(--text-body, #334155); border: 1px solid var(--border, transparent);")">
+               style="padding: 9px 18px; border-radius: 24px; font-size: 14px; font-weight: 600; text-decoration: none; transition: all 0.2s; @(isActive ? "background: var(--primary, #367260); color: #fff; box-shadow: 0 4px 12px rgba(54, 114, 96,0.25);" : "background: var(--surface-2, #f1f5f9); color: var(--text-body, #334155); border: 1px solid var(--border, transparent);")">
                 @displayLabel
             </a>
         }

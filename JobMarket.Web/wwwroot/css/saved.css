@@ -167,7 +167,7 @@
 }
 
 .btn-apply-now:hover {
-    background: #008f3f;
+    background: var(--primary-dark, #2b5e4e);
 }
 
 .btn-un-save {
