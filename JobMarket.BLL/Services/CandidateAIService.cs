@@ -181,7 +181,7 @@ namespace JobMarket.BLL.Services
             };
             var jobInfo = ToJobItem(job);
 
-            var key = $"cai:an:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{job.JobID}";
+            var key = $"cai:v2:an:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{job.JobID}";
             if (!_cache.TryGetValue(key, out CandidateMatchItem? match) || match == null)
             {
                 var res = await RunPythonAsync("analyze", resume, new[] { job });
@@ -201,6 +201,13 @@ namespace JobMarket.BLL.Services
                 : await q.OrderByDescending(r => r.IsDefault).ThenByDescending(r => r.UpdatedAt).FirstOrDefaultAsync();
             var response = new TopJobsResponse();
             if (resume == null) return response;
+
+            // Nếu CV chưa có file PDF đính kèm và nội dung HTML chỉ là khung mẫu trắng chưa điền → không gắn điểm AI ảo lên thẻ việc làm
+            if (string.IsNullOrWhiteSpace(resume.FileUrl) && CvHealthAnalyzer.IsEmptyOrPlaceholderCv(StripHtml(resume.HtmlContent)))
+            {
+                return response;
+            }
+
             response.Cv = new CandidateCvItem
             {
                 ResumeId = resume.ResumeID, Title = resume.ResumeTitle ?? "CV", IsDefault = resume.IsDefault, UpdatedAt = resume.UpdatedAt
@@ -212,7 +219,7 @@ namespace JobMarket.BLL.Services
             if (jobs.Count == 0) return response;
 
             var sig = jobs.Max(j => j.CreatedAt).Ticks + jobs.Count;
-            var key = $"cai:top:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{sig}";
+            var key = $"cai:v2:top:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{sig}";
             if (!_cache.TryGetValue(key, out List<TopJobResult>? all) || all == null)
             {
                 var res = await RunPythonAsync("rank", resume, jobs);

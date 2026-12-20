@@ -97,14 +97,22 @@ _ACTION_VERBS = ("phát triển", "xây dựng", "triển khai", "tối ưu", "q
 
 
 def build_cv_tips(cv_text, missing, jd_text):
+    if cm.is_placeholder_or_empty_cv(cv_text):
+        return [{
+            "type": "empty_template",
+            "severity": "high",
+            "title": "CV chưa được điền nội dung thực tế (0%)",
+            "detail": "CV hiện chỉ chứa khung mẫu giữ chỗ mặc định (Tên trường học, Tên công ty, Tên kỹ năng...) nên hệ thống loại bỏ toàn bộ chữ mẫu và chấm 0%. Hãy bấm 'Sửa CV' để điền kỹ năng, kinh nghiệm và học vấn thật trước khi phân tích."
+        }]
+    cv_clean = cm.clean_cv_boilerplate(cv_text)
     tips = []
-    t = (cv_text or "").lower()
+    t = (cv_clean or "").lower()
     if missing:
         tips.append({"type": "keyword", "severity": "high",
                      "title": "Thiếu từ khóa quan trọng của tin tuyển dụng",
                      "detail": "Bổ sung (nếu bạn thực sự có) các kỹ năng: " + ", ".join(missing[:8]) +
                                ". Đặt trong mục Kỹ năng và gắn với dự án cụ thể."})
-    nums = len(_NUM_RE.findall(cv_text or ""))
+    nums = len(_NUM_RE.findall(cv_clean or ""))
     if nums < 3:
         tips.append({"type": "metrics", "severity": "high",
                      "title": "Thiếu số liệu định lượng",
@@ -119,16 +127,16 @@ def build_cv_tips(cv_text, missing, jd_text):
         tips.append({"type": "style", "severity": "medium",
                      "title": "Thiếu động từ hành động",
                      "detail": "Bắt đầu mô tả bằng động từ mạnh: 'Phát triển', 'Xây dựng', 'Tối ưu', 'Triển khai'..."})
-    words = len(re.findall(r'\w+', cv_text or ""))
+    words = len(re.findall(r'\w+', cv_clean or ""))
     if words < 150:
         tips.append({"type": "length", "severity": "medium", "title": "CV khá ngắn",
                      "detail": f"CV chỉ khoảng {words} từ. Mô tả rõ hơn vai trò, công nghệ và kết quả của từng dự án."})
     elif words > 1200:
         tips.append({"type": "length", "severity": "low", "title": "CV khá dài",
                      "detail": "Nên gói gọn trong 1-2 trang, ưu tiên nội dung liên quan đến vị trí ứng tuyển."})
-    jd_exp = cm.extract_years_of_experience(jd_text)
-    cv_exp = cm.extract_years_of_experience(cv_text)
-    if jd_exp > cv_exp + 0.4 and jd_exp > 1:
+    jd_exp = cm.extract_years_of_experience(jd_text, default_years=0.0)
+    cv_exp = cm.extract_years_of_experience(cv_clean, default_years=0.0)
+    if jd_exp > cv_exp + 0.4 and jd_exp >= 0.5:
         tips.append({"type": "experience", "severity": "medium",
                      "title": "Kinh nghiệm thể hiện chưa đủ so với yêu cầu",
                      "detail": f"JD yêu cầu khoảng {jd_exp:g} năm, CV thể hiện ~{cv_exp:g} năm. Nêu rõ thời gian từng vị trí, dự án cá nhân/thực tập liên quan."})
@@ -161,13 +169,15 @@ def run(data):
     if not cv_text.strip():
         return {"error": "empty_cv"}
 
-    cv_skills = sorted(cm.extract_skills_from_text(cv_text))
+    is_empty_tpl = cm.is_placeholder_or_empty_cv(cv_text)
+    cv_clean = "" if is_empty_tpl else cm.clean_cv_boilerplate(cv_text)
+    cv_skills = [] if is_empty_tpl else sorted(cm.extract_skills_from_text(cv_clean))
     results = []
     for j in jobs:
         job_text = j.get("text") or ""
         jd_skills = cm.extract_skills_from_text(job_text)
         m = _score(job_text, cv_text, jd_skills)
-        coverage = round(len(m["matched_skills"]) / len(jd_skills) * 100, 1) if jd_skills else None
+        coverage = 0.0 if is_empty_tpl else (round(len(m["matched_skills"]) / len(jd_skills) * 100, 1) if jd_skills else None)
         item = {
             "id": j.get("id"),
             "title": j.get("title", ""),
@@ -183,8 +193,8 @@ def run(data):
             item["jd_skills"] = sorted(jd_skills)
             item["roadmap"] = build_roadmap(m["missing_skills"])
             item["cv_tips"] = build_cv_tips(cv_text, m["missing_skills"], job_text)
-            item["cv_exp_years"] = cm.extract_years_of_experience(cv_text)
-            item["jd_exp_years"] = cm.extract_years_of_experience(job_text)
+            item["cv_exp_years"] = 0.0 if is_empty_tpl else cm.extract_years_of_experience(cv_clean, default_years=0.0)
+            item["jd_exp_years"] = cm.extract_years_of_experience(job_text, default_years=0.0)
         results.append(item)
     results.sort(key=lambda x: x["score"], reverse=True)
     return {"results": results, "cv_skills": cv_skills}
