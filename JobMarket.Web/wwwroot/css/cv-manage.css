@@ -1,7 +1,7 @@
 ﻿/* --- CV Management Styles --- */
 
 :root {
-    --primary-color: #00b14f;
+    --primary-color: var(--primary, #367260);
     --primary-hover: #009241;
     --bg-light: #f4f7f6;
     --text-main: #333;
@@ -129,7 +129,7 @@
 
 .cv-thumb-placeholder i {
     font-size: 24px;
-    color: rgba(0, 177, 79, 0.2);
+    color: rgba(54, 114, 96, 0.2);
     z-index: 1;
 }
 
@@ -221,9 +221,9 @@
 }
 
 .action-btn.edit {
-    background: rgba(0, 177, 79, 0.05);
+    background: rgba(54, 114, 96, 0.05);
     color: var(--primary-color);
-    border-color: rgba(0, 177, 79, 0.2);
+    border-color: rgba(54, 114, 96, 0.2);
 }
 
 .action-btn.edit:hover {

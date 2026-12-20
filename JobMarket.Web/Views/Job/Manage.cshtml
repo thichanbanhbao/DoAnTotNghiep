@@ -28,7 +28,7 @@
             margin-bottom: 12px;
         }
         .manage-breadcrumb a {
-            color: #00b14f;
+            color: var(--primary, #367260);
             text-decoration: none;
             font-weight: 500;
         }
@@ -126,7 +126,7 @@
             gap: 8px;
         }
         .content-card h3 i {
-            color: #00b14f;
+            color: var(--primary, #367260);
         }
         .job-detail-text {
             color: #334155;
@@ -176,7 +176,7 @@
             color: #fff;
         }
         .btn-status-active {
-            background: #f0fdf4;
+            background: var(--primary-soft, #edf6f1);
             color: #16a34a;
             border: 1px solid #bbf7d0;
         }
@@ -212,7 +212,7 @@
         <!-- Thông báo flash -->
         @if (TempData["SuccessMessage"] != null)
         {
-            <div style="padding: 14px 20px; background-color: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; color: #15803d; font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+            <div style="padding: 14px 20px; background-color: var(--primary-soft, #edf6f1); border: 1px solid #86efac; border-radius: 10px; color: #15803d; font-weight: 500; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
                 <i class="fas fa-check-circle" style="font-size: 16px;"></i> @TempData["SuccessMessage"]
             </div>
         }
@@ -262,7 +262,7 @@
 
                 <!-- Các nút hành động chính của HR -->
                 <div class="status-actions-group">
-                    <a asp-action="Applicants" asp-route-id="@Model.JobId" class="btn btn-primary" style="background:#00b14f; border-color:#00b14f; font-weight:600; padding:8px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; color:#fff; text-decoration:none;">
+                    <a asp-action="Applicants" asp-route-id="@Model.JobId" class="btn btn-primary" style="background:var(--primary, #367260); border-color:var(--primary, #367260); font-weight:600; padding:8px 16px; border-radius:8px; display:inline-flex; align-items:center; gap:6px; color:#fff; text-decoration:none;">
                         <i class="fas fa-users"></i> Xem ứng viên (@Model.TotalApplicants)
                     </a>
 
@@ -332,7 +332,7 @@
             </div>
 
             <div class="stat-mini-card">
-                <div class="stat-mini-icon" style="background:#f0fdf4; color:#16a34a;">
+                <div class="stat-mini-icon" style="background:var(--primary-soft, #edf6f1); color:#16a34a;">
                     <i class="fas fa-user-check"></i>
                 </div>
                 <div>
@@ -396,7 +396,7 @@
                     <div class="info-list">
                         <div class="info-list-item">
                             <span class="label">Mức lương</span>
-                            <span class="value" style="color: #00b14f;">@Model.Salary</span>
+                            <span class="value" style="color: var(--primary, #367260);">@Model.Salary</span>
                         </div>
                         <div class="info-list-item">
                             <span class="label">Hình thức</span>
@@ -444,7 +444,7 @@
                             <form asp-action="ChangeStatus" asp-route-id="@Model.JobId" method="post">
                                 @Html.AntiForgeryToken()
                                 <input type="hidden" name="status" value="Active" />
-                                <button type="submit" class="btn btn-block" style="width:100%; background:#f0fdf4; color:#16a34a; border:1px solid #bbf7d0; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;">
+                                <button type="submit" class="btn btn-block" style="width:100%; background:var(--primary-soft, #edf6f1); color:#16a34a; border:1px solid #bbf7d0; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;">
                                     <i class="fas fa-check"></i> Mở lại nhận hồ sơ
                                 </button>
                             </form>

@@ -53,7 +53,7 @@
     var body = document.getElementById('topBox');
     var rid = document.getElementById('resumeId').value;
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-    function color(s) { return s >= 75 ? '#00b14f' : (s >= 45 ? '#f5a623' : '#e5484d'); }
+    function color(s) { return s >= 75 ? '#458a74' : (s >= 45 ? '#f5a623' : '#e5484d'); }
     fetch('@Url.Action("TopJson", "CandidateAI")?take=20&resumeId=' + encodeURIComponent(rid), { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (d) {

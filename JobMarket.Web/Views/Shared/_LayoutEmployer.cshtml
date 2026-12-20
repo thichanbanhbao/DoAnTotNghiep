@@ -69,23 +69,23 @@
           <!-- Menu điều hướng chính B2B -->
           <nav class="main-nav b2b-nav" id="mainNav">
             <ul style="gap: 14px;">
-              <li><a href="/Employer#gioi-thieu" style="font-weight: 600; color: #00b14f;">Giới thiệu</a></li>
-              <li><a href="/Employer#dich-vu" style="font-weight: 600; color: #333;">Dịch vụ</a></li>
-              <li><a asp-controller="Premium" asp-action="Index" asp-route-for="employer" style="font-weight: 600; color: #333;">Báo giá</a></li>
-              <li><a asp-controller="Support" asp-action="Index" style="font-weight: 600; color: #333;">Hỗ trợ</a></li>
-              <li><a asp-controller="Blog" asp-action="Index" style="font-weight: 600; color: #333;">Blog tuyển dụng</a></li>
-              <li><a asp-controller="Home" asp-action="Index" style="font-weight: 600; color: #333;"><i class="fas fa-arrow-left" style="font-size:11px;"></i> Dành cho ứng viên</a></li>
+              <li><a href="/Employer#gioi-thieu" style="font-weight: 600; color: var(--admin-accent-text, var(--primary));">Giới thiệu</a></li>
+              <li><a href="/Employer#dich-vu" style="font-weight: 600; color: var(--text-dark);">Dịch vụ</a></li>
+              <li><a asp-controller="Premium" asp-action="Index" asp-route-for="employer" style="font-weight: 600; color: var(--text-dark);">Báo giá</a></li>
+              <li><a asp-controller="Support" asp-action="Index" style="font-weight: 600; color: var(--text-dark);">Hỗ trợ</a></li>
+              <li><a asp-controller="Blog" asp-action="Index" style="font-weight: 600; color: var(--text-dark);">Blog tuyển dụng</a></li>
+              <li><a asp-controller="Home" asp-action="Index" style="font-weight: 600; color: var(--text-dark);"><i class="fas fa-arrow-left" style="font-size:11px;"></i> Dành cho ứng viên</a></li>
             </ul>
           </nav>
         </div>
 
         <div class="navbar-right">
           <div class="auth-buttons">
-            <button type="button" id="siteThemeToggle" class="nav-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối" style="border:1px solid #e2e8f0; background:transparent;">
+            <button type="button" id="siteThemeToggle" class="nav-icon-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối" style="border:1px solid var(--border); background:transparent;">
               <i class="fas fa-moon"></i>
             </button>
             <!-- Nút liên hệ tư vấn -->
-            <a href="#contact" class="btn-employer-contact" style="display: flex; align-items: center; gap: 8px; color: #00b14f; font-weight: 600; background: #e8f5e9; padding: 10px 16px; border-radius: 20px; transition: 0.3s; text-decoration: none; white-space: nowrap;">
+            <a href="#contact" class="btn-employer-contact" style="display: flex; align-items: center; gap: 8px; color: var(--admin-accent-text, var(--primary)); font-weight: 600; background: var(--primary-soft); border: 1px solid var(--primary-soft-border); padding: 9px 16px; border-radius: 999px; transition: 0.25s; text-decoration: none; white-space: nowrap;">
                 <i class="fas fa-phone-alt"></i> Tư vấn tuyển dụng
             </a>
 
@@ -97,7 +97,7 @@
                             <i class="fas fa-user-circle"></i>
                         </div>
                         <span class="user-name" style="font-weight: 600;">@User.Identity.Name</span>
-                        <i class="fas fa-chevron-down" style="font-size: 10px; color: #666;"></i>
+                        <i class="fas fa-chevron-down" style="font-size: 10px; color: var(--muted);"></i>
 
                         <ul class="dropdown user-dropdown">
                             @if (User.IsInRole("Employer"))
@@ -115,7 +115,7 @@
                         </ul>
                     </div>
                     
-                    <a asp-controller="Job" asp-action="Create" class="btn btn-primary" style="background: #00b14f; border-color: #00b14f; font-weight: 600; padding: 10px 24px; border-radius: 6px; white-space: nowrap;">
+                    <a asp-controller="Job" asp-action="Create" class="btn btn-primary" style="font-weight: 600; padding: 10px 22px; border-radius: 999px; white-space: nowrap;">
                         Đăng tin ngay
                     </a>
                 </div>
@@ -123,11 +123,11 @@
             else
             {
                 <!-- Nút Đăng nhập -->
-                <a asp-controller="Account" asp-action="EmployerLogin" style="color: #00b14f; font-weight: 600; text-decoration: none; white-space: nowrap;">
+                <a asp-controller="Account" asp-action="EmployerLogin" style="color: var(--admin-accent-text, var(--primary)); font-weight: 600; text-decoration: none; white-space: nowrap;">
                   Đăng nhập
                 </a>
                 <!-- Nút Đăng tin ngay -->
-                <a href="javascript:void(0)" id="btnTriggerRoleModal" class="btn btn-primary" style="background: #00b14f; border-color: #00b14f; font-weight: 600; padding: 10px 24px; border-radius: 6px; white-space: nowrap;">
+                <a href="javascript:void(0)" id="btnTriggerRoleModal" class="btn btn-primary" style="font-weight: 600; padding: 10px 22px; border-radius: 999px; white-space: nowrap;">
                   Đăng tin ngay
                 </a>
             }
@@ -160,18 +160,18 @@
                 <div class="role-cards">
                     <!-- Card Nhà Tuyển Dụng -->
                     <div class="role-card">
-                        <div class="role-img-wrapper" style="background-color: #e8f5e9; display:flex; align-items:center; justify-content:center;">
-                            <i class="fas fa-building" style="font-size: 56px; color: #00b14f;"></i>
+                        <div class="role-img-wrapper" style="background-color: var(--primary-soft); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-building" style="font-size: 56px; color: var(--admin-accent-text, var(--primary));"></i>
                         </div>
                         <a asp-controller="Account" asp-action="EmployerRegister" class="btn-role-select">Tôi là nhà tuyển dụng</a>
                     </div>
                     
                     <!-- Card Ứng viên -->
                     <div class="role-card">
-                        <div class="role-img-wrapper" style="background-color: #e3f2fd; display:flex; align-items:center; justify-content:center;">
-                            <i class="fas fa-user-tie" style="font-size: 56px; color: #0284c7;"></i>
+                        <div class="role-img-wrapper" style="background-color: rgba(91, 114, 181, 0.14); display:flex; align-items:center; justify-content:center;">
+                            <i class="fas fa-user-tie" style="font-size: 56px; color: #5b72b5;"></i>
                         </div>
-                        <a asp-controller="Account" asp-action="Register" class="btn-role-select" style="background-color: #00b14f;">Tôi là ứng viên tìm việc</a>
+                        <a asp-controller="Account" asp-action="Register" class="btn-role-select">Tôi là ứng viên tìm việc</a>
                     </div>
                 </div>
             </div>
@@ -263,6 +263,7 @@
           var isDark = document.documentElement.classList.toggle('dark');
           try { localStorage.setItem('jm_theme', isDark ? 'dark' : 'light'); } catch (e) { }
           syncIcon();
+          document.dispatchEvent(new CustomEvent('jm-theme-changed', { detail: { dark: isDark } }));
         });
       })();
     </script>

@@ -69,7 +69,7 @@
                 <div class="filter-card">
                     <div class="filter-title" style="justify-content:space-between;">
                         <span><i class="fas fa-filter"></i> Bộ lọc tìm kiếm</span>
-                        <a href="/Job" style="padding:4px 10px;border-radius:8px;background:rgba(0,177,79,0.12);color:#10b981;font-size:12px;font-weight:600;text-decoration:none;"><i class="fas fa-undo"></i> Xóa bộ lọc</a>
+                        <a href="/Job" style="padding:4px 10px;border-radius:8px;background:rgba(54, 114, 96,0.12);color:#10b981;font-size:12px;font-weight:600;text-decoration:none;"><i class="fas fa-undo"></i> Xóa bộ lọc</a>
                     </div>
 
                     <!-- Badges filter in sidebar -->
@@ -161,13 +161,13 @@
 
                 @if (Model.RecommendedJobs != null && Model.RecommendedJobs.Any())
                 {
-                    <div class="recommended-jobs-section" style="background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%); border: 1.5px solid #86efac; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(0, 177, 79, 0.08);">
+                    <div class="recommended-jobs-section" style="background: linear-gradient(135deg, var(--primary-soft, #edf6f1) 0%, #ffffff 100%); border: 1.5px solid #86efac; border-radius: 12px; padding: 18px 20px; margin-bottom: 24px; box-shadow: 0 4px 15px rgba(54, 114, 96, 0.08);">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
                             <div>
                                 <h3 style="margin:0; font-size:16px; font-weight:700; color:#166534; display:flex; align-items:center; gap:8px;">
-                                    <i class="fas fa-magic" style="color:#00b14f;"></i>
+                                    <i class="fas fa-magic" style="color:var(--primary, #367260);"></i>
                                     Gợi ý việc làm phù hợp với bạn
-                                    <span style="font-size:11px; background:rgba(0,177,79,0.14); color:#10b981; padding:2px 8px; border-radius:12px; font-weight:600;">Sắp xếp theo lương cao</span>
+                                    <span style="font-size:11px; background:rgba(54, 114, 96,0.14); color:#10b981; padding:2px 8px; border-radius:12px; font-weight:600;">Sắp xếp theo lương cao</span>
                                 </h3>
                                 <p style="margin:4px 0 0 0; font-size:13px; color:#4b5563;">
                                     <i class="fas fa-info-circle" style="font-size:12px; color:#10b981;"></i> @(Model.RecommendationReason ?? "Được cá nhân hóa theo lịch sử tìm kiếm & ngành nghề bạn quan tâm")
@@ -188,14 +188,14 @@
                                                 @recJob.Title
                                             </a>
                                             <div style="font-size:12px; color:#64748b; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">@recJob.CompanyName</div>
-                                            <div style="font-size:13px; font-weight:700; color:#00b14f; margin-top:4px;">
+                                            <div style="font-size:13px; font-weight:700; color:var(--primary, #367260); margin-top:4px;">
                                                 <i class="fas fa-coins" style="font-size:12px;"></i> @recJob.Salary
                                             </div>
                                         </div>
                                     </div>
                                     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; padding-top:8px; border-top:1px dashed #e2e8f0; font-size:12px; color:#64748b;">
                                         <span><i class="fas fa-map-marker-alt"></i> @recJob.Location</span>
-                                        <a asp-action="Detail" asp-route-id="@recJob.Id" style="color:#00b14f; font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
+                                        <a asp-action="Detail" asp-route-id="@recJob.Id" style="color:var(--primary, #367260); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; gap:4px;">
                                             Xem ngay <i class="fas fa-chevron-right" style="font-size:10px;"></i>
                                         </a>
                                     </div>
@@ -218,7 +218,7 @@
                                 <input type="hidden" name="keyword" value="@Model.Keyword" />
                                 <input type="hidden" name="location" value="@Model.Location" />
                                 <input type="hidden" name="categoryId" value="@Model.CategoryId" />
-                                <button type="submit" style="background:rgba(0,177,79,0.14); color:#10b981; border:1px solid rgba(0,177,79,0.35); padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
+                                <button type="submit" style="background:rgba(54, 114, 96,0.14); color:#10b981; border:1px solid rgba(54, 114, 96,0.35); padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:5px;">
                                     <i class="fas fa-bell"></i> Lưu Job Alert
                                 </button>
                             </form>
@@ -414,7 +414,7 @@
         function showToast(msg) {
             var toast = document.createElement('div');
             toast.textContent = msg;
-            toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#00b14f;color:white;padding:12px 24px;border-radius:8px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:fadeIn .3s;';
+            toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:var(--primary, #367260);color:white;padding:12px 24px;border-radius:8px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:fadeIn .3s;';
             document.body.appendChild(toast);
             setTimeout(function() { toast.remove(); }, 3000);
         }

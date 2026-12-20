@@ -22,7 +22,7 @@
         border-radius: 50%; display: flex; align-items: center; justify-content: center;
         cursor: pointer; color: var(--text-muted, #666); transition: background 0.3s;
     }
-    .btn-close-modal:hover { border-color: #00b14f; color: var(--text-dark, #333); }
+    .btn-close-modal:hover { border-color: var(--primary, #367260); color: var(--text-dark, #333); }
     .modal-body {
         padding: 25px; overflow-y: auto; flex: 1;
     }
@@ -43,9 +43,9 @@
         display: flex; align-items: center; justify-content: center; gap: 6px;
     }
     .cv-tab.active {
-        background: #00b14f; color: white; font-weight: 600;
+        background: var(--primary, #367260); color: white; font-weight: 600;
     }
-    .cv-tab:not(.active):hover { background: var(--ds-primary-50, #e8f5e9); color: #10b981; }
+    .cv-tab:not(.active):hover { background: var(--ds-primary-50, var(--primary-soft, #edf6f1)); color: #10b981; }
     .cv-tab i { font-size: 13px; }
 
     /* === Panel chứa nội dung tab === */
@@ -62,7 +62,7 @@
     }
     .cv-list-empty i { font-size: 36px; color: var(--text-muted, #ddd); margin-bottom: 10px; display: block; }
     .cv-list-empty p { margin: 0; font-size: 14px; }
-    .cv-list-empty a { color: #00b14f; text-decoration: underline; font-weight: 500; }
+    .cv-list-empty a { color: var(--primary, #367260); text-decoration: underline; font-weight: 500; }
 
     .cv-item {
         display: flex; align-items: center; gap: 12px;
@@ -71,16 +71,16 @@
         background: var(--surface-2, white); margin-bottom: 4px;
     }
     .cv-item:last-child { margin-bottom: 0; }
-    .cv-item:hover { background: var(--ds-primary-50, #f0faf4); border-color: rgba(0,177,79,0.35); }
-    .cv-item.selected { border-color: #00b14f; background: var(--ds-primary-50, #e8f5e9); }
+    .cv-item:hover { background: var(--ds-primary-50, #f0faf4); border-color: rgba(54, 114, 96,0.35); }
+    .cv-item.selected { border-color: var(--primary, #367260); background: var(--ds-primary-50, var(--primary-soft, #edf6f1)); }
 
     .cv-item-radio {
-        width: 18px; height: 18px; accent-color: #00b14f;
+        width: 18px; height: 18px; accent-color: var(--primary, #367260);
         cursor: pointer; flex-shrink: 0;
     }
     .cv-item-icon {
         width: 36px; height: 36px; border-radius: 6px;
-        background: linear-gradient(135deg, #00b14f, #00c853);
+        background: linear-gradient(135deg, var(--primary, #367260), #458a74);
         display: flex; align-items: center; justify-content: center;
         color: white; font-size: 16px; flex-shrink: 0;
     }
@@ -102,18 +102,18 @@
 
     /* === Upload panel === */
     .cv-upload-box {
-        border: 2px dashed #00b14f; border-radius: 8px; padding: 24px;
+        border: 2px dashed var(--primary, #367260); border-radius: 8px; padding: 24px;
         background: var(--surface-2, #f9fffb); text-align: center; cursor: pointer;
         transition: all 0.3s; position: relative;
     }
-    .cv-upload-box:hover { background: var(--ds-primary-50, #e8f5e9); border-color: #009845; }
-    .cv-upload-box.dragging { background: rgba(0,177,79,0.2); border-color: #00b14f; }
+    .cv-upload-box:hover { background: var(--ds-primary-50, var(--primary-soft, #edf6f1)); border-color: #009845; }
+    .cv-upload-box.dragging { background: rgba(54, 114, 96,0.2); border-color: var(--primary, #367260); }
     .upload-content { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-    .upload-icon { font-size: 32px; color: #00b14f; }
+    .upload-icon { font-size: 32px; color: var(--primary, #367260); }
     .upload-text { text-align: center; color: var(--text-dark, #333); }
     .upload-text p { color: var(--text-muted, #888); font-size: 13px; margin: 4px 0 0; }
     .btn-upload {
-        background: #00b14f; border: none; padding: 8px 20px; border-radius: 6px;
+        background: var(--primary, #367260); border: none; padding: 8px 20px; border-radius: 6px;
         font-weight: 600; cursor: pointer; color: white; margin-top: 6px;
         transition: background 0.3s; font-size: 14px;
     }
@@ -125,7 +125,7 @@
         height: 4px; background: #e0e0e0; border-radius: 2px; overflow: hidden;
     }
     .upload-progress-fill {
-        height: 100%; background: #00b14f; border-radius: 2px;
+        height: 100%; background: var(--primary, #367260); border-radius: 2px;
         width: 0%; transition: width 0.5s;
     }
     .upload-progress-text { font-size: 12px; color: #666; margin-top: 6px; }
@@ -141,7 +141,7 @@
         background: var(--surface-2, #fff); color: var(--text-dark, #1e293b);
         font-size: 14px; transition: border-color 0.3s; box-sizing: border-box;
     }
-    .form-input:focus { outline: none; border-color: #00b14f; }
+    .form-input:focus { outline: none; border-color: var(--primary, #367260); }
     .form-textarea { resize: vertical; min-height: 100px; }
     .warning-box {
         background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); border-radius: 8px;
@@ -150,10 +150,10 @@
     .warning-title { color: #ef4444; font-weight: 600; margin-bottom: 5px; font-size: 14px; display: flex; align-items: center; gap: 6px; }
     .warning-box p { color: var(--text-body, #666); font-size: 13px; margin: 0; line-height: 1.5; }
     .agreement-box { margin-top: 20px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: var(--text-body, #333); }
-    .agreement-box input[type="checkbox"] { margin-top: 3px; accent-color: #00b14f; width: 16px; height: 16px; min-width: 16px; }
+    .agreement-box input[type="checkbox"] { margin-top: 3px; accent-color: var(--primary, #367260); width: 16px; height: 16px; min-width: 16px; }
     .modal-footer { padding: 15px 25px; border-top: 1px solid var(--border, #eee); display: flex; justify-content: space-between; }
     .btn-cancel { padding: 10px 24px; border: 1px solid var(--border, #ddd); background: var(--surface-2, #f1f2f6); border-radius: 6px; font-weight: 600; cursor: pointer; color: var(--text-dark, #333); }
-    .btn-submit { padding: 10px 24px; border: none; background: #00b14f; border-radius: 6px; font-weight: 600; cursor: pointer; color: white; transition: background 0.3s; }
+    .btn-submit { padding: 10px 24px; border: none; background: var(--primary, #367260); border-radius: 6px; font-weight: 600; cursor: pointer; color: white; transition: background 0.3s; }
     .btn-submit:hover { background: #009845; }
     .btn-submit:disabled { background: #ccc; cursor: not-allowed; }
 </style>
@@ -162,7 +162,7 @@
 <div id="applyModal" class="custom-modal-backdrop" style="display:none;">
     <div class="custom-apply-modal">
         <div class="modal-header">
-            <h3>Ứng tuyển <span id="displayJobTitle" style="color: #00b14f;"></span></h3>
+            <h3>Ứng tuyển <span id="displayJobTitle" style="color: var(--primary, #367260);"></span></h3>
             <button onclick="closeApplyModal()" class="btn-close-modal"><i class="fas fa-times"></i></button>
         </div>
         <div class="modal-body">
@@ -171,7 +171,7 @@
 
             <!-- CV Section -->
             <div class="modal-section-title">
-                <i class="fas fa-id-badge" style="color: #00b14f;"></i> Chọn CV để ứng tuyển <span class="required">*</span>
+                <i class="fas fa-id-badge" style="color: var(--primary, #367260);"></i> Chọn CV để ứng tuyển <span class="required">*</span>
             </div>
 
             <!-- Tab chuyển đổi -->
@@ -224,7 +224,7 @@
 
             <!-- User Info Section -->
             <div class="info-header">
-                <span style="color: #00b14f; font-weight: 500;">Vui lòng nhập đầy đủ thông tin chi tiết:</span>
+                <span style="color: var(--primary, #367260); font-weight: 500;">Vui lòng nhập đầy đủ thông tin chi tiết:</span>
                 <span style="color: #ff4d4f; font-size: 13px;">(*) Thông tin bắt buộc.</span>
             </div>
             <div class="form-grid">
@@ -253,7 +253,7 @@
 
             <!-- Cover Letter Section -->
             <div class="modal-section-title" style="margin-top: 20px;">
-                <i class="fas fa-leaf" style="color: #00b14f;"></i> Thư giới thiệu:
+                <i class="fas fa-leaf" style="color: var(--primary, #367260);"></i> Thư giới thiệu:
             </div>
             <p style="color: #666; font-size: 14px; margin-bottom: 15px;">Một thư giới thiệu ngắn gọn, chỉn chu sẽ giúp bạn trở nên chuyên nghiệp và gây ấn tượng hơn với nhà tuyển dụng.</p>
             <div class="modal-form-group">
@@ -269,7 +269,7 @@
             <!-- Agreement -->
             <div class="agreement-box">
                 <input type="checkbox" id="agreeTerms" />
-                <label for="agreeTerms">Tôi đã đọc và đồng ý với <a href="#" style="color:#00b14f;">"Thỏa thuận sử dụng dữ liệu cá nhân"</a> của Nhà tuyển dụng</label>
+                <label for="agreeTerms">Tôi đã đọc và đồng ý với <a href="#" style="color:var(--primary, #367260);">"Thỏa thuận sử dụng dữ liệu cá nhân"</a> của Nhà tuyển dụng</label>
             </div>
         </div>
 
@@ -570,7 +570,7 @@
         function showToast(msg) {
             var toast = document.createElement('div');
             toast.textContent = msg;
-            toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:#00b14f;color:white;padding:12px 24px;border-radius:8px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:fadeIn .3s;';
+            toast.style.cssText = 'position:fixed;bottom:30px;right:30px;background:var(--primary, #367260);color:white;padding:12px 24px;border-radius:8px;font-size:14px;z-index:99999;box-shadow:0 4px 12px rgba(0,0,0,0.15);animation:fadeIn .3s;';
             document.body.appendChild(toast);
             setTimeout(function() { toast.remove(); }, 3000);
         }

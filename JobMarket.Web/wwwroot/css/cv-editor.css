@@ -143,7 +143,7 @@
 }
 
 .btn-save {
-    background: #00b14f;
+    background: #367260;
     color: #fff;
     border: none;
     padding: 8px 16px;
@@ -220,7 +220,7 @@
 .sidebar-item.active {
     color: #4ade80;
     background: rgba(74, 222, 128, 0.1);
-    border-left-color: #00b14f;
+    border-left-color: #367260;
 }
 
 /* --- Floating Panels --- */
@@ -301,7 +301,7 @@
 
 .range-wrapper input {
     flex: 1;
-    accent-color: #00b14f;
+    accent-color: #367260;
     cursor: pointer;
 }
 
@@ -324,7 +324,7 @@
 .color-preset:hover,
 .color-preset.active {
     transform: scale(1.15);
-    box-shadow: 0 0 0 2.5px #00b14f;
+    box-shadow: 0 0 0 2.5px #367260;
 }
 
 .btn-chip-group {
@@ -347,13 +347,13 @@
 }
 
 .btn-chip:hover {
-    border-color: #00b14f;
-    color: #00b14f;
+    border-color: #367260;
+    color: #367260;
 }
 
 .btn-chip.active {
     background: #dcfce7;
-    border-color: #00b14f;
+    border-color: #367260;
     color: #15803d;
 }
 
@@ -377,12 +377,12 @@
 }
 
 .tpl-switch-item:hover {
-    border-color: #00b14f;
-    background: #f0fdf4;
+    border-color: #367260;
+    background: var(--primary-soft, #edf6f1);
 }
 
 .tpl-switch-item.active {
-    border-color: #00b14f;
+    border-color: #367260;
     background: #dcfce7;
 }
 
@@ -401,7 +401,7 @@
 }
 
 .tpl-switch-item.active .tpl-badge-num {
-    background: #00b14f;
+    background: #367260;
 }
 
 .tpl-switch-item strong {
@@ -440,13 +440,13 @@
 .sec-toggle-row input[type="checkbox"] {
     width: 17px;
     height: 17px;
-    accent-color: #00b14f;
+    accent-color: #367260;
     cursor: pointer;
 }
 
 .btn-add-custom-sec {
     width: 100%;
-    background: #00b14f;
+    background: #367260;
     color: #fff;
     border: none;
     padding: 10px;
@@ -483,8 +483,8 @@
 }
 
 .suggestions-list-box li:hover {
-    border-color: #00b14f;
-    background: #f0fdf4;
+    border-color: #367260;
+    background: var(--primary-soft, #edf6f1);
     color: #0f172a;
 }
 
@@ -507,13 +507,13 @@
 }
 
 .library-card:hover {
-    border-color: #00b14f;
-    background: #f0fdf4;
+    border-color: #367260;
+    background: var(--primary-soft, #edf6f1);
 }
 
 .library-card i {
     font-size: 20px;
-    color: #00b14f;
+    color: #367260;
     width: 28px;
     text-align: center;
 }
@@ -546,7 +546,7 @@
 .cv-tip-bar {
     background: #fff;
     color: #1e293b;
-    border-left: 4px solid #00b14f;
+    border-left: 4px solid #367260;
     padding: 10px 16px;
     border-radius: 8px;
     margin-bottom: 18px;
@@ -558,7 +558,7 @@
 }
 
 .cv-tip-bar i {
-    color: #00b14f;
+    color: #367260;
     margin-right: 6px;
 }
 
@@ -620,7 +620,7 @@
 .cv-avatar-box.shape-hidden { display: none !important; }
 
 .cv-avatar-box:hover {
-    box-shadow: 0 0 0 4px rgba(0, 177, 79, 0.15);
+    box-shadow: 0 0 0 4px rgba(54, 114, 96, 0.15);
 }
 
 .avatar-placeholder {
@@ -1308,15 +1308,15 @@ html.dark .btn-chip:hover,
 html.dark .tpl-switch-item:hover,
 html.dark .suggestions-list-box li:hover,
 html.dark .library-card:hover {
-    border-color: #00b14f;
-    background: rgba(0, 177, 79, 0.12);
+    border-color: #367260;
+    background: rgba(54, 114, 96, 0.12);
     color: var(--text-dark);
 }
 
 html.dark .btn-chip.active,
 html.dark .tpl-switch-item.active {
-    background: rgba(0, 177, 79, 0.2);
-    border-color: #00b14f;
+    background: rgba(54, 114, 96, 0.2);
+    border-color: #367260;
     color: #4ade80;
 }
 
@@ -1334,7 +1334,7 @@ html.dark .cv-tip-bar {
     background: var(--bg-white);
     color: var(--text-body);
     border: 1px solid var(--border);
-    border-left: 4px solid #00b14f;
+    border-left: 4px solid #367260;
 }
 
 /* Keep A4 CV paper in print/light mode regardless of UI theme */

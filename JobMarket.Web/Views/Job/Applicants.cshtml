@@ -25,7 +25,7 @@
             font-size: 14px;
             color: var(--text-muted, #666);
         }
-        .breadcrumb a { color: #00b14f; text-decoration: none; }
+        .breadcrumb a { color: var(--primary, #367260); text-decoration: none; }
 
         .applicants-list {
             background: var(--bg-white, white);
@@ -59,7 +59,7 @@
         }
         .applicant-details h3 { margin: 0 0 5px 0; font-size: 18px; color: var(--text-dark, #333); }
         .applicant-meta { font-size: 14px; color: var(--text-body, #666); display: flex; flex-direction: column; gap: 5px; }
-        .applicant-meta span i { width: 20px; color: #00b14f; }
+        .applicant-meta span i { width: 20px; color: var(--primary, #367260); }
 
         .applicant-status {
             display: flex;
@@ -76,7 +76,7 @@
         .status-Pending { background: #fff7e6; color: #fa8c16; }
         .status-Reviewed { background: #e6f7ff; color: #1890ff; }
         .status-Interviewing { background: #f9f0ff; color: #722ed1; }
-        .status-Accepted { background: #f6ffed; color: #52c41a; }
+        .status-Accepted { background: var(--primary-soft, #edf6f1); color: #52c41a; }
         .status-Rejected { background: #fff1f0; color: #f5222d; }
         
         .action-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
@@ -87,10 +87,10 @@
             text-decoration: none;
             font-weight: 500;
         }
-        .btn-cv { background: #00b14f; color: white; border: 1px solid #00b14f; }
-        .btn-cv:hover { background: #008f3f; color: white; }
+        .btn-cv { background: var(--primary, #367260); color: white; border: 1px solid var(--primary, #367260); }
+        .btn-cv:hover { background: var(--primary-dark, #2b5e4e); color: white; }
         .btn-outline { border: 1px solid var(--border, #ddd); color: var(--text-dark, #666); background: var(--surface-2, white); }
-        .btn-outline:hover { border-color: #00b14f; color: #00b14f; }
+        .btn-outline:hover { border-color: var(--primary, #367260); color: var(--primary, #367260); }
         
         /* Premium Badges */
         .premium-candidate-badge {
@@ -183,7 +183,7 @@
         .btn-interview { background: white; color: #722ed1; border: 1px solid #d3adf7; cursor: pointer; }
         .btn-interview:hover { background: #f9f0ff; border-color: #722ed1; }
         .btn-accept { background: white; color: #52c41a; border: 1px solid #b7eb8f; cursor: pointer; }
-        .btn-accept:hover { background: #f6ffed; border-color: #52c41a; }
+        .btn-accept:hover { background: var(--primary-soft, #edf6f1); border-color: #52c41a; }
         .btn-reject { background: white; color: #f5222d; border: 1px solid #ffa39e; cursor: pointer; }
         .btn-reject:hover { background: #fff1f0; border-color: #f5222d; }
 
@@ -221,10 +221,10 @@
                 <h1 style="margin-top:6px;">Ứng viên cho: @Model.JobTitle</h1>
             </div>
             <div class="page-header-actions">
-                <a asp-controller="Ats" asp-action="Board" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:6px; font-weight:600; text-decoration:none; background:#00b14f; color:#fff;">
+                <a asp-controller="Ats" asp-action="Board" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:6px; font-weight:600; text-decoration:none; background:var(--primary, #367260); color:#fff;">
                     <i class="fas fa-columns"></i> Bảng ATS kéo-thả
                 </a>                <a asp-action="Manage" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:6px; font-weight:600; text-decoration:none; background:#fff; color:#1e293b;">
-                    <i class="fas fa-file-alt" style="color:#00b14f;"></i> Quản lý tin tuyển dụng
+                    <i class="fas fa-file-alt" style="color:var(--primary, #367260);"></i> Quản lý tin tuyển dụng
                 </a>
                 <a asp-action="Edit" asp-route-id="@Model.JobId" class="btn btn-outline" style="display:inline-flex; align-items:center; gap:6px; padding:8px 16px; border-radius:6px; font-weight:600; text-decoration:none; background:#fff; color:#1e293b;">
                     <i class="fas fa-edit"></i> Chỉnh sửa tin
@@ -381,7 +381,7 @@
     <div style="background:#fff; border-radius:12px; max-width:550px; width:90%; padding:24px; box-shadow:0 10px 25px rgba(0,0,0,0.2); animation:modalFadeIn .2s;">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid #eee; padding-bottom:12px;">
             <h3 id="decisionModalTitle" style="margin:0; font-size:18px; color:#1e293b; display:flex; align-items:center; gap:8px;">
-                <i id="decisionModalIcon" class="fas fa-paper-plane" style="color:#00b14f;"></i>
+                <i id="decisionModalIcon" class="fas fa-paper-plane" style="color:var(--primary, #367260);"></i>
                 <span id="decisionModalHeading">Xác nhận quyết định tuyển dụng</span>
             </h3>
             <button type="button" onclick="closeDecisionModal()" style="background:none; border:none; font-size:20px; color:#94a3b8; cursor:pointer;">&times;</button>
@@ -412,7 +412,7 @@
 
         <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px solid #eee; padding-top:14px;">
             <button type="button" onclick="closeDecisionModal()" style="padding:9px 18px; border:1px solid #cbd5e1; background:#f8fafc; border-radius:6px; cursor:pointer; font-weight:500;">Hủy</button>
-            <button type="button" id="btnSubmitDecision" onclick="submitDecision()" style="padding:9px 22px; background:#00b14f; border:1px solid #00b14f; color:#fff; border-radius:6px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px;">
+            <button type="button" id="btnSubmitDecision" onclick="submitDecision()" style="padding:9px 22px; background:var(--primary, #367260); border:1px solid var(--primary, #367260); color:#fff; border-radius:6px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:6px;">
                 <i class="fas fa-paper-plane"></i> <span id="btnSubmitDecisionText">Xác nhận & Gửi</span>
             </button>
         </div>
