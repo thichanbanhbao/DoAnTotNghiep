@@ -49,6 +49,35 @@ namespace JobMarket.BLL.Services
         private static readonly Regex Email = new(@"[\w.+-]+@[\w-]+\.[\w.-]+", RegexOptions.Compiled);
         private static readonly Regex Phone = new(@"(?<!\d)(?:\+?84|0)[\s.\-]?\d{2,3}[\s.\-]?\d{3}[\s.\-]?\d{3,4}(?!\d)", RegexOptions.Compiled);
 
+        private static readonly Regex TemplatePlaceholders = new(
+            @"vị trí ứng tuyển|dd/mm/yy(?:yy)?|0123\s*456\s*789|email@student\.tdmu\.edu\.vn|quận a,\s*thành phố hà nội|facebook\.com/cvprofile|nam\s*/\s*nữ|mục tiêu nghề nghiệp của bạn,?\s*bao gồm mục tiêu ngắn hạn và dài hạn|bắt đầu\s*-\s*kết thúc|tên trường học|ngành học\s*/\s*môn học|mô tả quá trình học tập hoặc thành tích của bạn|tên tổ chức|vị trí của bạn|mô tả hoạt động|tên công ty|vị trí công việc|mô tả kinh nghiệm làm việc của bạn|tên kỹ năng|kỹ năng mới|nhập nội dung tại đây",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        private static readonly Regex SectionHeaderOnly = new(
+            @"\b(mục tiêu nghề nghiệp|kinh nghiệm làm việc|học vấn|hoạt động|kỹ năng|dự án nổi bật|chứng chỉ|giải thưởng|thông tin thêm)\b",
+            RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        public static string CleanTemplatePlaceholders(string? rawText)
+        {
+            if (string.IsNullOrWhiteSpace(rawText)) return "";
+            var cleaned = TemplatePlaceholders.Replace(rawText, " ");
+            if (TemplatePlaceholders.Matches(rawText).Count >= 3)
+            {
+                cleaned = SectionHeaderOnly.Replace(cleaned, " ");
+            }
+            return Regex.Replace(cleaned, @"\s+", " ").Trim();
+        }
+
+        public static bool IsEmptyOrPlaceholderCv(string? rawText)
+        {
+            if (string.IsNullOrWhiteSpace(rawText)) return true;
+            var cleaned = SectionHeaderOnly.Replace(CleanTemplatePlaceholders(rawText), " ");
+            var meaningfulWords = Regex.Matches(cleaned.ToLowerInvariant(), @"\w+")
+                .Select(m => m.Value)
+                .Count(w => w.Length > 1 && w is not ("test" or "cv" or "demo" or "mẫu" or "untitled"));
+            return meaningfulWords < 6;
+        }
+
         public static CvHealthResult Analyze(string? html, string? fileUrl = null)
         {
             if (string.IsNullOrWhiteSpace(html))
@@ -64,7 +93,19 @@ namespace JobMarket.BLL.Services
                 };
             }
 
-            var text = StripHtml(html);
+            var rawStripped = StripHtml(html);
+            if (IsEmptyOrPlaceholderCv(rawStripped))
+            {
+                return new CvHealthResult
+                {
+                    Score = 0,
+                    WordCount = 0,
+                    Grade = "Chưa điền nội dung",
+                    Note = "CV hiện chỉ chứa khung mẫu giữ chỗ mặc định (Tên trường học, Tên công ty, Tên kỹ năng...). Hãy điền thông tin thực tế để chấm điểm."
+                };
+            }
+
+            var text = CleanTemplatePlaceholders(rawStripped);
             var lower = text.ToLowerInvariant();
             var words = Regex.Matches(text, @"\w+").Count;
             var res = new CvHealthResult { WordCount = words };

@@ -159,6 +159,68 @@ def preprocess_text(text):
         ' ', text)
     return word_tokenize(text, format="text")
 
+
+# Các cụm văn bản giữ chỗ (placeholder) mặc định trong khung mẫu CV chưa điền
+_CV_PLACEHOLDER_PATTERNS = [
+    r'vị trí ứng tuyển',
+    r'dd/mm/yy(?:yy)?',
+    r'0123\s*456\s*789',
+    r'email@student\.tdmu\.edu\.vn',
+    r'quận a,\s*thành phố hà nội',
+    r'facebook\.com/cvprofile',
+    r'nam\s*/\s*nữ',
+    r'mục tiêu nghề nghiệp của bạn,?\s*bao gồm mục tiêu ngắn hạn và dài hạn',
+    r'bắt đầu\s*-\s*kết thúc',
+    r'tên trường học',
+    r'ngành học\s*/\s*môn học',
+    r'mô tả quá trình học tập hoặc thành tích của bạn',
+    r'tên tổ chức',
+    r'vị trí của bạn',
+    r'mô tả hoạt động',
+    r'tên công ty',
+    r'vị trí công việc',
+    r'mô tả kinh nghiệm làm việc của bạn',
+    r'tên kỹ năng',
+    r'kỹ năng mới',
+    r'nhập nội dung tại đây',
+]
+_CV_SECTION_HEADERS = [
+    r'\bmục tiêu nghề nghiệp\b',
+    r'\bkinh nghiệm làm việc\b',
+    r'\bhọc vấn\b',
+    r'\bhoạt động\b',
+    r'\bkỹ năng\b',
+    r'\bdự án nổi bật\b',
+    r'\bchứng chỉ\b',
+    r'\bgiải thưởng\b',
+    r'\bthông tin thêm\b',
+]
+_PLACEHOLDER_RE = re.compile('|'.join(_CV_PLACEHOLDER_PATTERNS), re.IGNORECASE)
+_HEADERS_RE = re.compile('|'.join(_CV_SECTION_HEADERS), re.IGNORECASE)
+
+
+def clean_cv_boilerplate(text):
+    """Loại bỏ toàn bộ chữ giữ chỗ (placeholder) của mẫu CV trắng chưa điền nội dung."""
+    if not text:
+        return ""
+    cleaned = _PLACEHOLDER_RE.sub(' ', text)
+    # Nếu CV có chứa nhiều cụm placeholder (>= 3 cụm), loại bỏ luôn các tiêu đề mục trống
+    if len(_PLACEHOLDER_RE.findall(text)) >= 3:
+        cleaned = _HEADERS_RE.sub(' ', cleaned)
+    return re.sub(r'\s+', ' ', cleaned).strip()
+
+
+def is_placeholder_or_empty_cv(text):
+    """Kiểm tra xem CV có phải là CV trống hoặc chỉ toàn chữ giữ chỗ mẫu hay không."""
+    if not text or not text.strip():
+        return True
+    cleaned = clean_cv_boilerplate(text)
+    # Loại bỏ các tiêu đề mục mặc định và từ 'test'/'cv' đơn lẻ để đếm số từ thực chất
+    probe = _HEADERS_RE.sub(' ', cleaned)
+    words = [w for w in re.findall(r'\w+', probe.lower()) if len(w) > 1 and w not in ('test', 'cv', 'demo', 'mẫu', 'untitled')]
+    skills = extract_skills_from_text(cleaned)
+    return len(words) < 6 and len(skills) == 0
+
 # ==============================================================================
 # 3. THUẬT TOÁN TRÍCH XUẤT THỰC THỂ TỰ XÂY DỰNG (CUSTOM NER / IE)
 # ==============================================================================
@@ -184,21 +246,28 @@ def extract_skills_from_text(text):
             found.add(std_skill)
     return found
 
-def extract_years_of_experience(text):
+def extract_years_of_experience(text, default_years=0.0):
     """
     Bóc tách số năm kinh nghiệm — 3 lớp Regex:
       Lớp 1: Cụm từ trực tiếp   "3 năm kinh nghiệm", "2+ years"
       Lớp 2: Khoảng năm         "2020 - 2024", "2019 - present"
       Lớp 3: Khoảng tháng/năm  "03/2021 - 08/2024"
+    Trả về default_years (mặc định 0.0) nếu văn bản không thể hiện năm kinh nghiệm nào.
     """
     if not text:
-        return 1.0
-    t = text.lower()
+        return default_years
+    t = clean_cv_boilerplate(text).lower()
+    if not t:
+        return default_years
+
+    if any(k in t for k in ["không yêu cầu kinh nghiệm", "chưa có kinh nghiệm", "no experience required"]):
+        return 0.0
 
     # Lớp 1 — cụm từ trực tiếp
     for pat in [
-        r'(\d+(?:\.\d+)?)\s*(?:\+|\s*-\s*\d+)?\s*(?:năm|nam|year|years)\s*(?:kinh nghiệm|exp|experience)?',
-        r'(?:kinh nghiệm|experience|tối thiểu|hơn|khoảng|từ)\s*(\d+(?:\.\d+)?)\s*(?:năm|year)',
+        r'(\d+(?:\.\d+)?)\s*(?:\+|\s*-\s*\d+)?\s*(?:năm|nam|year|years)\s*(?:kinh nghiệm|exp|experience)',
+        r'(?:kinh nghiệm|experience|tối thiểu|ít nhất|hơn|khoảng|từ)\s*(\d+(?:\.\d+)?)\s*(?:\+|\s*-\s*\d+)?\s*(?:năm|year|years)',
+        r'(\d+(?:\.\d+)?)\s*\+\s*(?:năm|year|years)',
     ]:
         m = re.search(pat, t)
         if m:
@@ -213,17 +282,17 @@ def extract_years_of_experience(text):
 
     # Lớp 2 — khoảng năm "YYYY - YYYY"
     year_ranges = re.findall(
-        r'(20[0-2]\d)\s*(?:-|đến|to)\s*(20[0-2]\d|hiện tại|present|now)', t)
+        r'(20[0-2]\d)\s*(?:-|–|đến|to)\s*(20[0-2]\d|hiện tại|present|now)', t)
     total = sum(
         max(0, (current_year if e in ("hiện tại", "present", "now") else int(e)) - int(s))
         for s, e in year_ranges
     )
     if total > 0:
-        return min(25.0, total)
+        return min(25.0, float(total))
 
     # Lớp 3 — khoảng tháng/năm "MM/YYYY - MM/YYYY"
     month_ranges = re.findall(
-        r'(\d{1,2})[\/\-](20[0-2]\d)\s*(?:-|đến|to)\s*(?:(\d{1,2})[\/\-](20[0-2]\d)|(hiện tại|present|now))',
+        r'(\d{1,2})[\/\-](20[0-2]\d)\s*(?:-|–|đến|to)\s*(?:(\d{1,2})[\/\-](20[0-2]\d)|(hiện tại|present|now))',
         t)
     total_months = 0
     for g in month_ranges:
@@ -236,24 +305,26 @@ def extract_years_of_experience(text):
     if total_months > 0:
         return min(25.0, round(total_months / 12, 1))
 
-    return 1.0
+    return default_years
 
-def extract_education_level(text):
-    """Bóc tách trình độ học vấn"""
+def extract_education_level(text, default_level="Chưa rõ"):
+    """Bóc tách trình độ học vấn thực tế (trả về default_level='Chưa rõ' nếu không đề cập)."""
     if not text:
-        return "Khác"
-    t = text.lower()
+        return default_level
+    t = clean_cv_boilerplate(text).lower()
+    if not t:
+        return default_level
     if any(k in t for k in ["tiến sĩ", "phd", "doctorate"]):
         return "Tiến sĩ"
-    if any(k in t for k in ["thạc sĩ", "master", "mba"]):
+    if any(k in t for k in ["thạc sĩ", "master", "mba", "m.sc", "m.s"]):
         return "Thạc sĩ"
-    if any(k in t for k in ["đại học", "cử nhân", "kỹ sư", "bachelor", "university", "b.s", "b.e"]):
+    if any(k in t for k in ["đại học", "cử nhân", "kỹ sư", "học viện", "bachelor", "university", "b.s", "b.e", "b.sc", "tốt nghiệp đh"]):
         return "Đại học"
     if any(k in t for k in ["cao đẳng", "college", "associate"]):
         return "Cao đẳng"
-    if any(k in t for k in ["chứng chỉ", "certificate", "bootcamp"]):
+    if any(k in t for k in ["trung cấp", "chứng chỉ", "certificate", "bootcamp"]):
         return "Chứng chỉ"
-    return "Đại học"
+    return default_level
 
 # ==============================================================================
 # 4. LOAD MÔ HÌNH HỌC MÁY TỪ FILE .PKL
@@ -283,9 +354,26 @@ def _load_ml_model():
 def calculate_ml_score(job_text, cv_text, jd_skills):
     """
     Dùng Random Forest Regressor đã huấn luyện để dự đoán điểm so khớp.
-    Trả về dict gồm: final_score, tier, matched_skills, missing_skills, feature_vector.
+    Nếu CV trống hoặc chỉ chứa chữ giữ chỗ mặc định của mẫu CV → trả thẳng 0.0%.
     """
-    cv_skills = extract_skills_from_text(cv_text)
+    if is_placeholder_or_empty_cv(cv_text):
+        return {
+            "final_score":    0.0,
+            "tier":           "Low",
+            "matched_skills": [],
+            "missing_skills": sorted(jd_skills),
+            "feature_vector": {
+                "Skill Ratio":     0.0,
+                "Matched Count":   0.0,
+                "Missing Count":   float(len(jd_skills)),
+                "Exp Ratio":       0.0,
+                "Edu Ratio":       0.0,
+                "Semantic Cosine": 0.0,
+            },
+        }
+
+    cv_clean  = clean_cv_boilerplate(cv_text)
+    cv_skills = extract_skills_from_text(cv_clean)
     matched   = sorted(cv_skills & jd_skills)
     missing   = sorted(jd_skills - cv_skills)
 
@@ -296,9 +384,18 @@ def calculate_ml_score(job_text, cv_text, jd_skills):
         regressor  = model["regressor_model"]
         classifier = model["classifier_model"]
 
-        feat = extractor.transform([(job_text, cv_text)])
+        feat = extractor.transform([(job_text, cv_clean)])
         raw_score = float(regressor.predict(feat)[0])
-        final_score = round(min(99.0, max(5.0, raw_score)), 1)
+
+        # Kiểm soát bằng chứng thực tế: nếu khớp 0 kỹ năng, 0 năm KN và không nêu học vấn,
+        # không để giá trị trung bình lá cây Random Forest đẩy điểm ảo lên 20-25%.
+        exp_ratio_val = float(feat[0][3])
+        edu_ratio_val = float(feat[0][4])
+        sem_cos_val   = float(feat[0][5])
+        if len(matched) == 0 and exp_ratio_val == 0.0 and edu_ratio_val == 0.0:
+            raw_score = min(raw_score, round(sem_cos_val * 25.0, 1))
+
+        final_score = round(min(99.0, max(0.0, raw_score)), 1)
 
         cls_tier = classifier.predict(feat)[0]
         if final_score >= 75:
@@ -313,27 +410,33 @@ def calculate_ml_score(job_text, cv_text, jd_skills):
             for name, val in zip(model["feature_names"], feat[0])
         }
     else:
-        cv_exp = extract_years_of_experience(cv_text)
-        jd_exp = extract_years_of_experience(job_text)
+        cv_exp = extract_years_of_experience(cv_clean, default_years=0.0)
+        jd_exp = extract_years_of_experience(job_text, default_years=0.0)
 
         skill_score = (len(matched) / len(jd_skills) * 100) if jd_skills else min(100, len(cv_skills) * 15)
 
-        ratio = cv_exp / jd_exp if jd_exp > 0 else 1.0
-        exp_score = 100 if ratio >= 1.0 else (80 if ratio >= 0.7 else (60 if ratio >= 0.5 else 40))
+        if jd_exp > 0:
+            ratio = cv_exp / jd_exp
+            exp_score = 100 if ratio >= 1.0 else round(ratio * 100, 1)
+        else:
+            exp_score = 100 if (cv_exp > 0 or len(cv_skills) > 0) else 0.0
 
-        edu_rank = {"Tiến sĩ": 5, "Thạc sĩ": 4, "Đại học": 3, "Cao đẳng": 2, "Chứng chỉ": 1, "Khác": 1}
-        cv_edu_r = edu_rank.get(extract_education_level(cv_text), 3)
-        jd_edu_r = edu_rank.get(extract_education_level(job_text), 3)
-        edu_score = 100 if cv_edu_r >= jd_edu_r else 75
+        edu_rank = {"Tiến sĩ": 5, "Thạc sĩ": 4, "Đại học": 3, "Cao đẳng": 2, "Chứng chỉ": 1, "Khác": 1, "Chưa rõ": 0}
+        cv_edu_r = edu_rank.get(extract_education_level(cv_clean, default_level="Chưa rõ"), 0)
+        jd_edu_r = edu_rank.get(extract_education_level(job_text, default_level="Chưa rõ"), 0)
+        if jd_edu_r > 0:
+            edu_score = 100 if cv_edu_r >= jd_edu_r else round(cv_edu_r / jd_edu_r * 100, 1)
+        else:
+            edu_score = 100 if cv_edu_r > 0 else 0.0
 
         try:
             vec = TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True)
-            mat = vec.fit_transform([preprocess_text(job_text), preprocess_text(cv_text)])
+            mat = vec.fit_transform([preprocess_text(job_text), preprocess_text(cv_clean)])
             sem = float(cosine_similarity(mat[0:1], mat[1:2])[0][0]) * 100
         except Exception:
-            sem = 50.0
+            sem = 0.0
 
-        final_score = round(min(99.0, max(5.0,
+        final_score = round(min(99.0, max(0.0,
             0.45 * skill_score + 0.25 * exp_score + 0.10 * edu_score + 0.20 * sem)), 1)
 
         tier = "High" if final_score >= 75 else ("Medium" if final_score >= 45 else "Low")

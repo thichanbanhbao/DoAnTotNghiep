@@ -127,12 +127,28 @@ namespace JobMarket.BLL.Services
             var results = new List<MatchingResult>();
             foreach (var cv in cvs)
             {
-                string cvText = System.Text.RegularExpressions.Regex.Replace(
-                    $"{cv.FullName} {cv.ResumeHtmlContent} {cv.Message}", "<[^>]+>", " ").ToLowerInvariant();
+                string rawBody = System.Text.RegularExpressions.Regex.Replace(
+                    $"{cv.ResumeHtmlContent} {cv.Message}", "<[^>]+>", " ");
+                if (CvHealthAnalyzer.IsEmptyOrPlaceholderCv(rawBody))
+                {
+                    results.Add(new MatchingResult
+                    {
+                        id = cv.Id,
+                        title = cv.FullName,
+                        score = 0,
+                        tier = "CV chưa điền nội dung",
+                        matched_skills = new List<string>(),
+                        missing_skills = tokens.Take(4).ToList(),
+                        suggestions = "CV ứng viên chỉ chứa khung mẫu giữ chỗ mặc định, chưa có dữ liệu thực tế để chấm điểm."
+                    });
+                    continue;
+                }
+
+                string cvText = CvHealthAnalyzer.CleanTemplatePlaceholders(rawBody).ToLowerInvariant();
                 var matched = tokens.Where(t => cvText.Contains(t)).Take(6).ToList();
                 var missing = tokens.Where(t => !cvText.Contains(t)).Take(4).ToList();
-                double ratio = tokens.Count == 0 ? 0.5 : (double)matched.Count / Math.Min(tokens.Count, 12);
-                double score = Math.Round(Math.Clamp(35 + ratio * 60, 20, 95));
+                double ratio = tokens.Count == 0 ? 0.0 : (double)matched.Count / Math.Min(tokens.Count, 12);
+                double score = matched.Count == 0 ? 0 : Math.Round(Math.Clamp(15 + ratio * 80, 5, 95));
                 results.Add(new MatchingResult
                 {
                     id = cv.Id,
