@@ -5,10 +5,7 @@
 }
 
 <div class="admin-toolbar">
-    <div class="admin-toolbar-group">
-        <a asp-action="Index" class="btn-outline-round btn-sm-pad"><i class="fas fa-arrow-left"></i> Quay lại Doanh thu</a>
-        <a asp-action="Transactions" class="btn-outline-round btn-sm-pad"><i class="fas fa-file-invoice-dollar"></i> Lịch sử Giao dịch</a>
-    </div>
+    <div class="admin-hint">Cấu hình giá, thời hạn và mô tả quyền lợi cho các gói Ứng viên &amp; Doanh nghiệp</div>
     <a asp-action="CreatePlan" class="btn-primary-round"><i class="fas fa-plus"></i> Tạo Gói dịch vụ mới</a>
 </div>
 
@@ -25,19 +22,19 @@
             </div>
 
             <div class="plan-card-body">
-                <div style="font-size: 36px; color: @(isEmployerPlan ? "#10b981" : "#f59e0b"); margin-bottom: 12px;">
+                <div class="plan-card-icon @(isEmployerPlan ? "admin-accent-text" : "admin-accent-warn")">
                     <i class="fas @(isEmployerPlan ? "fa-gem" : "fa-crown")"></i>
                 </div>
-                <h3 style="font-weight:800; font-size:20px; margin:0 0 8px;">@plan.Name</h3>
-                <div style="font-size: 24px; font-weight:800; color: #16a34a; margin-bottom:10px;">
+                <h3 style="font-weight:800; font-size:20px; margin:0 0 8px; color:var(--text-strong);">@plan.Name</h3>
+                <div class="plan-card-price">
                     @String.Format("{0:N0}", plan.Price) <span class="admin-hint" style="font-weight:500;">VNĐ</span>
                 </div>
                 <p style="color: var(--muted); font-size:13.5px; margin:0 0 18px; line-height:1.5; min-height: 42px;">
                     @plan.Description
                 </p>
 
-                <div style="background:var(--th-bg); border-radius:10px; padding:10px 12px; margin-bottom:18px; font-size:13.5px; font-weight:600;">
-                    <i class="far fa-clock" style="color:var(--primary); margin-right:6px;"></i> Thời hạn: @plan.DurationDays ngày
+                <div class="plan-card-duration">
+                    <i class="far fa-clock admin-accent-text" style="margin-right:6px;"></i> Thời hạn: @plan.DurationDays ngày
                 </div>
 
                 <div class="plan-card-actions">

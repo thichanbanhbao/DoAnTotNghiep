@@ -4,12 +4,15 @@
     Layout = "_AdminLayout";
 }
 
-<div class="admin-table-container" style="margin-bottom: 24px;">
+<div class="admin-card admin-drawer is-collapsed" id="drawerCreateBanner">
     <div class="panel-head">
         <div>
-            <h3><i class="fas fa-plus-circle" style="color:var(--primary); margin-right:6px;"></i> Thêm Banner Quảng cáo / Slider mới</h3>
+            <h3><i class="fas fa-plus-circle admin-accent-text"></i> Thêm Banner Quảng cáo / Slider mới</h3>
             <p>Tùy biến hình ảnh hiển thị trên trang chủ và các trang chiến dịch</p>
         </div>
+        <button type="button" class="btn-outline-round btn-sm-pad" data-drawer-close="drawerCreateBanner">
+            <i class="fas fa-times"></i> Đóng
+        </button>
     </div>
 
     <form asp-action="Create" method="post" enctype="multipart/form-data">
@@ -69,7 +72,12 @@
             <h3>Danh sách Banner hiện có</h3>
             <p>Quản trị bật/tắt hoặc điều chỉnh vị trí hiển thị</p>
         </div>
-        <span class="badge-soft blue">Tổng: @Model.Count() banner</span>
+        <div class="admin-toolbar-group">
+            <span class="badge-soft blue">Tổng: @Model.Count() banner</span>
+            <button type="button" class="btn-primary-round btn-sm-pad" data-drawer-toggle="drawerCreateBanner" aria-expanded="false" aria-controls="drawerCreateBanner">
+                <i class="fas fa-plus"></i> Thêm Banner mới
+            </button>
+        </div>
     </div>
     <table class="admin-table">
         <thead>
@@ -84,7 +92,7 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="5" style="text-align:center; padding: 30px; color:var(--muted);">Chưa có banner nào được đăng tải</td></tr>
+                <tr><td colspan="5" class="admin-empty-cell">Chưa có banner nào được đăng tải</td></tr>
             }
             @foreach (var b in Model)
             {
@@ -97,7 +105,7 @@
                     <td style="min-width:200px;">
                         <div style="font-weight:700; color:var(--text-strong);">@b.Title</div>
                         <div class="admin-hint cell-wrap" style="margin-top:2px;">@b.Subtitle</div>
-                        <div class="admin-hint cell-wrap" style="color:#3b82f6; margin-top:4px;"><i class="fas fa-link"></i> @b.LinkUrl</div>
+                        <div class="admin-hint cell-wrap admin-link" style="margin-top:4px;"><i class="fas fa-link"></i> @b.LinkUrl</div>
                     </td>
                     <td><span class="badge-soft blue">@b.SortOrder</span></td>
                     <td style="white-space:nowrap;">
@@ -133,6 +141,5 @@
 </div>
 
 @section Scripts {
-    
     <script src="~/js/ck-integration.js" asp-append-version="true"></script>
 }

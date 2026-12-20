@@ -4,12 +4,15 @@
     Layout = "_AdminLayout";
 }
 
-<div class="admin-table-container" style="margin-bottom: 24px;">
+<div class="admin-card admin-drawer is-collapsed" id="drawerCreatePartner">
     <div class="panel-head">
         <div>
-            <h3><i class="fas fa-handshake" style="color:var(--primary); margin-right:6px;"></i> Thêm Đối tác Doanh nghiệp Mới</h3>
+            <h3><i class="fas fa-handshake admin-accent-text"></i> Thêm Đối tác Doanh nghiệp Mới</h3>
             <p>Quản lý logo đối tác và các thương hiệu đồng hành xuất hiện trên website</p>
         </div>
+        <button type="button" class="btn-outline-round btn-sm-pad" data-drawer-close="drawerCreatePartner">
+            <i class="fas fa-times"></i> Đóng
+        </button>
     </div>
 
     <form asp-action="Create" method="post" enctype="multipart/form-data">
@@ -33,7 +36,7 @@
 
             <div>
                 <div class="admin-form-group">
-                    <label class="admin-label">Tên đối tác <span style="color:#ef4444;">*</span></label>
+                    <label class="admin-label">Tên đối tác <span class="admin-accent-danger">*</span></label>
                     <input type="text" name="Name" class="admin-input" placeholder="VD: FPT Software, Viettel, VNG..." required />
                 </div>
                 <div class="admin-form-group">
@@ -63,7 +66,12 @@
             <h3>Danh sách Đối tác liên kết</h3>
             <p>Các đối tác chiến lược được vinh danh trên trang chủ</p>
         </div>
-        <span class="badge-soft blue">Tổng: @Model.Count() đối tác</span>
+        <div class="admin-toolbar-group">
+            <span class="badge-soft blue">Tổng: @Model.Count() đối tác</span>
+            <button type="button" class="btn-primary-round btn-sm-pad" data-drawer-toggle="drawerCreatePartner" aria-expanded="false" aria-controls="drawerCreatePartner">
+                <i class="fas fa-plus"></i> Thêm Đối tác mới
+            </button>
+        </div>
     </div>
     <table class="admin-table">
         <thead>
@@ -77,7 +85,7 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="4" style="text-align:center; padding: 30px; color:var(--muted);">Chưa có đối tác nào được thiết lập</td></tr>
+                <tr><td colspan="4" class="admin-empty-cell">Chưa có đối tác nào được thiết lập</td></tr>
             }
             @foreach (var p in Model)
             {
@@ -92,7 +100,7 @@
                         @if (!string.IsNullOrEmpty(p.WebsiteUrl))
                         {
                             <div class="admin-hint cell-wrap" style="margin-top:3px;">
-                                <a href="@p.WebsiteUrl" target="_blank" rel="noopener noreferrer" style="color:#3b82f6; text-decoration:none;">
+                                <a href="@p.WebsiteUrl" target="_blank" rel="noopener noreferrer" class="admin-link">
                                     <i class="fas fa-external-link-alt"></i> @p.WebsiteUrl
                                 </a>
                             </div>
@@ -114,6 +122,5 @@
 </div>
 
 @section Scripts {
-    
     <script src="~/js/ck-integration.js" asp-append-version="true"></script>
 }

@@ -5,23 +5,15 @@
     Layout = "_AdminLayout";
 }
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert-admin success" style="margin-bottom:16px; padding:12px 16px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:600;">
-        <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
-    </div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert-admin danger" style="margin-bottom:16px; padding:12px 16px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-weight:600;">
-        <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
-    </div>
-}
-
-<div class="admin-card" style="margin-bottom:20px;">
-    <div class="panel-head" style="margin-bottom:14px;">
-        <h3><i class="fas fa-user-plus" style="color:var(--primary);"></i> Cấp tài khoản Nội bộ</h3>
-        <p>Chỉ tài khoản <strong>Super Admin</strong> duy nhất mới có quyền tạo và kiểm soát các tài khoản Kế toán, Content, Kiểm duyệt viên.</p>
+<div class="admin-card admin-drawer is-collapsed" id="drawerCreateStaff">
+    <div class="panel-head">
+        <div>
+            <h3><i class="fas fa-user-plus admin-accent-text"></i> Cấp tài khoản Nội bộ</h3>
+            <p>Chỉ tài khoản <strong>Super Admin</strong> mới có quyền tạo và kiểm soát các tài khoản Kế toán, Content, Kiểm duyệt viên, CSKH.</p>
+        </div>
+        <button type="button" class="btn-outline-round btn-sm-pad" data-drawer-close="drawerCreateStaff">
+            <i class="fas fa-times"></i> Đóng
+        </button>
     </div>
     <form asp-action="Create" method="post" class="admin-form-grid-3" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); align-items:end; gap:12px;">
         <div class="admin-field" style="margin-bottom:0;">
@@ -59,6 +51,9 @@
             <h3>Danh sách Nhân sự Quản trị</h3>
             <p>Quản lý chức vụ, khóa/mở khóa và đặt lại mật khẩu cho nhân sự nội bộ</p>
         </div>
+        <button type="button" class="btn-primary-round btn-sm-pad" data-drawer-toggle="drawerCreateStaff" aria-expanded="false" aria-controls="drawerCreateStaff">
+            <i class="fas fa-user-plus"></i> Cấp tài khoản nội bộ
+        </button>
     </div>
     <table class="admin-table">
         <thead>
@@ -111,11 +106,11 @@
                     <td>
                         @if (isSuper)
                         {
-                            <span class="admin-hint"><i class="fas fa-shield-alt" style="color:#d97706;"></i> Quản trị tối cao</span>
+                            <span class="admin-hint"><i class="fas fa-shield-alt admin-accent-warn"></i> Quản trị tối cao</span>
                         }
                         else
                         {
-                            <div style="display:flex; flex-direction:column; gap:6px;">
+                            <div style="display:flex; flex-direction:column; gap:7px;">
                                 <form asp-action="ChangeRole" method="post" style="display:flex; gap:6px; align-items:center;">
                                     <input type="hidden" name="userId" value="@u.UserID" />
                                     <select name="role" class="admin-select" style="height:32px; padding:0 8px; font-size:12px; width:auto;">
@@ -129,15 +124,18 @@
                                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                     <form asp-action="ToggleLock" method="post" style="display:inline;" data-confirm="Bạn chắc chắn muốn @(u.IsLocked ? "mở khóa" : "khóa") tài khoản @u.Email?">
                                         <input type="hidden" name="userId" value="@u.UserID" />
-                                        <button type="submit" class="btn btn-outline-round btn-sm-pad" style="color:@(u.IsLocked ? "#059669" : "#dc2626");">
-                                            @(u.IsLocked ? "Mở khóa" : "Khóa")
+                                        <button type="submit" class="btn-outline-round btn-sm-pad @(u.IsLocked ? "btn-success-outline" : "btn-danger-outline")">
+                                            <i class="fas @(u.IsLocked ? "fa-unlock" : "fa-lock")"></i> @(u.IsLocked ? "Mở khóa" : "Khóa")
                                         </button>
                                     </form>
-                                    <form asp-action="ResetPassword" method="post" style="display:inline-flex; gap:4px; align-items:center;">
-                                        <input type="hidden" name="userId" value="@u.UserID" />
-                                        <input type="password" name="newPassword" placeholder="MK mới..." minlength="6" required class="admin-input" style="height:30px; width:100px; padding:0 8px; font-size:12px;" />
-                                        <button type="submit" class="btn btn-outline-round btn-sm-pad">Đặt MK</button>
-                                    </form>
+                                    <button type="button"
+                                            class="btn-outline-round btn-sm-pad"
+                                            data-modal-open="resetPwModal"
+                                            data-staff-id="@u.UserID"
+                                            data-staff-name="@u.FullName"
+                                            data-staff-email="@u.Email">
+                                        <i class="fas fa-key"></i> Đặt lại MK
+                                    </button>
                                 </div>
                             </div>
                         }
@@ -146,4 +144,30 @@
             }
         </tbody>
     </table>
+</div>
+
+<div class="admin-modal-overlay" id="resetPwModal" role="dialog" aria-modal="true" aria-labelledby="resetPwTitle">
+    <div class="admin-modal-box">
+        <div class="admin-modal-head">
+            <div>
+                <h4 id="resetPwTitle"><i class="fas fa-key admin-accent-text"></i> Đặt lại mật khẩu nhân sự</h4>
+                <p data-modal-field="staffLabel">Chọn nhân sự cần đặt lại mật khẩu</p>
+            </div>
+            <button type="button" class="admin-modal-close" data-modal-close aria-label="Đóng">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <form asp-action="ResetPassword" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="userId" data-modal-field="userId" value="" />
+            <div class="admin-field">
+                <label class="admin-label" for="resetNewPwInput">Mật khẩu mới</label>
+                <input type="password" id="resetNewPwInput" name="newPassword" class="admin-input" placeholder="Tối thiểu 6 ký tự..." minlength="6" required />
+            </div>
+            <div class="admin-form-actions" style="justify-content:flex-end;">
+                <button type="button" class="btn-outline-round" data-modal-close>Hủy</button>
+                <button type="submit" class="btn-primary-round"><i class="fas fa-check"></i> Lưu mật khẩu</button>
+            </div>
+        </form>
+    </div>
 </div>

@@ -3,15 +3,15 @@
     ViewData["Title"] = "Quản lý & Xử lý Báo cáo Vi phạm";
     Layout = "_AdminLayout";
     string currentStatus = ViewBag.CurrentStatus ?? "";
-    string Tab(string s) => currentStatus == s ? "background:var(--primary);color:#fff;border-color:var(--primary);" : "";
+    string TabClass(string s) => currentStatus == s ? "btn-primary-round btn-sm-pad" : "btn-outline-round btn-sm-pad";
 }
 
 <div class="admin-toolbar">
     <div class="admin-toolbar-group">
-        <a asp-action="Index" asp-route-status="" class="btn-outline-round btn-sm-pad" style="@Tab("")">Tất cả</a>
-        <a asp-action="Index" asp-route-status="Pending" class="btn-outline-round btn-sm-pad" style="@Tab("Pending")">Chờ xử lý</a>
-        <a asp-action="Index" asp-route-status="Resolved" class="btn-outline-round btn-sm-pad" style="@Tab("Resolved")">Đã xử lý vi phạm</a>
-        <a asp-action="Index" asp-route-status="Dismissed" class="btn-outline-round btn-sm-pad" style="@Tab("Dismissed")">Đã bác bỏ</a>
+        <a asp-action="Index" asp-route-status="" class="@TabClass("")">Tất cả</a>
+        <a asp-action="Index" asp-route-status="Pending" class="@TabClass("Pending")">Chờ xử lý</a>
+        <a asp-action="Index" asp-route-status="Resolved" class="@TabClass("Resolved")">Đã xử lý vi phạm</a>
+        <a asp-action="Index" asp-route-status="Dismissed" class="@TabClass("Dismissed")">Đã bác bỏ</a>
     </div>
 </div>
 
@@ -76,12 +76,12 @@
                             <div class="admin-hint cell-wrap">@(r.User?.Email ?? "")</div>
                         </td>
                         <td style="min-width:170px; max-width:230px;">
-                            <div style="color:#ef4444; font-weight:600; font-size:13px; margin-bottom:4px;">
+                            <div class="admin-accent-danger" style="font-weight:600; font-size:13px; margin-bottom:4px;">
                                 <i class="fas fa-exclamation-triangle"></i> @r.Reason
                             </div>
                             @if (!string.IsNullOrEmpty(r.Details))
                             {
-                                <div class="cell-wrap" style="font-size:12.5px; color:var(--text); background:var(--th-bg); padding:6px 10px; border-radius:6px; border-left:3px solid #ef4444;">
+                                <div class="cell-wrap admin-reason-box">
                                     @r.Details
                                 </div>
                             }

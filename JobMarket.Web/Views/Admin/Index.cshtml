@@ -23,86 +23,101 @@
 
 @if (Context.Request.Query["denied"] == "1")
 {
-    <div style="margin-bottom:14px;padding:11px 16px;border-radius:10px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.35);color:#dc2626;font-size:13.5px;font-weight:600;">
+    <div class="admin-alert-denied">
         <i class="fas fa-ban"></i> Bạn không có quyền truy cập chức năng này.
     </div>
 }
 
-<div class="alert-chips">
-    @if (canMod)
-    {
-        <a class="alert-chip" asp-controller="AdminJob" asp-action="Index" asp-route-status="Pending"><i class="fas fa-file-alt"></i> Tin chờ duyệt <b>@ViewBag.PendingJobs</b></a>
-        <a class="alert-chip" asp-controller="AdminCompany" asp-action="Index"><i class="fas fa-building"></i> Công ty chờ KYC <b>@ViewBag.PendingCompanies</b></a>
-        <a class="alert-chip" asp-controller="AdminReport" asp-action="Index" asp-route-status="Pending"><i class="fas fa-flag"></i> Báo cáo chờ xử lý <b>@ViewBag.PendingReports</b></a>
-        <a class="alert-chip" asp-controller="AdminReview" asp-action="Index"><i class="fas fa-star"></i> Đánh giá chờ duyệt <b>@(ViewBag.PendingReviews ?? 0)</b></a>
-    }
-    @if (canCnt)
-    {
-        <a class="alert-chip" asp-controller="AdminBlog" asp-action="Index"><i class="fas fa-newspaper"></i> Bài viết đang đăng <b>@(ViewBag.PublishedPosts ?? 0)</b></a>
-        <a class="alert-chip" asp-controller="AdminBanner" asp-action="Index"><i class="fas fa-images"></i> Banner đang chạy <b>@(ViewBag.ActiveBanners ?? 0)</b></a>
-    }
-    @if (canFin)
-    {
-        <a class="alert-chip" asp-controller="AdminRevenue" asp-action="Index"><i class="fas fa-chart-pie"></i> Báo cáo Doanh thu</a>
-        <a class="alert-chip" asp-controller="AdminExport" asp-action="Index"><i class="fas fa-file-export"></i> Xuất báo cáo</a>
-    }
-    @if (canSup && !isSuper)
-    {
-        <a class="alert-chip" asp-controller="AdminSupport" asp-action="Index"><i class="fas fa-headset"></i> Yêu cầu Hỗ trợ &amp; Khiếu nại</a>
-    }
-    @if (isSuper)
-    {
-        <a class="alert-chip" asp-controller="AdminStaff" asp-action="Index"><i class="fas fa-user-shield"></i> Quản lý Nhân sự</a>
-    }
-</div>
+<section class="admin-aurora-stage" aria-label="Chỉ số tổng quan hệ thống">
+    <div class="admin-aurora-bg" aria-hidden="true">
+        <div class="aurora-orb o1"></div>
+        <div class="aurora-orb o2"></div>
+        <div class="aurora-orb o3"></div>
+        <svg class="aurora-waves" viewBox="0 0 1200 320" preserveAspectRatio="none">
+            <path d="M0 210 C280 120, 520 280, 820 175 C990 115, 1110 170, 1200 135 L1200 320 L0 320 Z" fill="var(--wave-1)" />
+            <path d="M0 255 C310 190, 600 300, 900 220 C1040 185, 1130 220, 1200 205 L1200 320 L0 320 Z" fill="var(--wave-2)" />
+        </svg>
+    </div>
+    <div class="admin-aurora-scrim" aria-hidden="true"></div>
 
-<div class="kpi-grid">
-    @if (isSuper || canMod)
-    {
-        <div class="kpi" style="--kpi-color:#00b14f">
-            <div class="kpi-icon"><i class="fas fa-user-plus"></i></div>
-            <div class="kpi-label">Người dùng mới (30 ngày)</div>
-            <div class="kpi-value">@(((int)ViewBag.UsersNow).ToString("N0", vi))</div>
-            <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.UsersDelta)) Tổng: @ViewBag.TotalUsers</div>
+    <div class="admin-aurora-fg">
+        <div class="alert-chips">
+            @if (canMod)
+            {
+                <a class="alert-chip" asp-controller="AdminJob" asp-action="Index" asp-route-status="Pending"><i class="fas fa-file-alt"></i> Tin chờ duyệt <b>@ViewBag.PendingJobs</b></a>
+                <a class="alert-chip" asp-controller="AdminCompany" asp-action="Index"><i class="fas fa-building"></i> Công ty chờ KYC <b>@ViewBag.PendingCompanies</b></a>
+                <a class="alert-chip" asp-controller="AdminReport" asp-action="Index" asp-route-status="Pending"><i class="fas fa-flag"></i> Báo cáo chờ xử lý <b>@ViewBag.PendingReports</b></a>
+                <a class="alert-chip" asp-controller="AdminReview" asp-action="Index"><i class="fas fa-star"></i> Đánh giá chờ duyệt <b>@(ViewBag.PendingReviews ?? 0)</b></a>
+            }
+            @if (canCnt)
+            {
+                <a class="alert-chip" asp-controller="AdminBlog" asp-action="Index"><i class="fas fa-newspaper"></i> Bài viết đang đăng <b>@(ViewBag.PublishedPosts ?? 0)</b></a>
+                <a class="alert-chip" asp-controller="AdminBanner" asp-action="Index"><i class="fas fa-images"></i> Banner đang chạy <b>@(ViewBag.ActiveBanners ?? 0)</b></a>
+            }
+            @if (canFin)
+            {
+                <a class="alert-chip" asp-controller="AdminRevenue" asp-action="Index"><i class="fas fa-chart-pie"></i> Báo cáo Doanh thu</a>
+                <a class="alert-chip" asp-controller="AdminExport" asp-action="Index"><i class="fas fa-file-export"></i> Xuất báo cáo</a>
+            }
+            @if (canSup && !isSuper)
+            {
+                <a class="alert-chip" asp-controller="AdminSupport" asp-action="Index"><i class="fas fa-headset"></i> Yêu cầu Hỗ trợ &amp; Khiếu nại</a>
+            }
+            @if (isSuper)
+            {
+                <a class="alert-chip" asp-controller="AdminStaff" asp-action="Index"><i class="fas fa-user-shield"></i> Quản lý Nhân sự</a>
+            }
         </div>
-        <div class="kpi" style="--kpi-color:#f59e0b">
-            <div class="kpi-icon"><i class="fas fa-briefcase"></i></div>
-            <div class="kpi-label">Tin tuyển dụng mới (30 ngày)</div>
-            <div class="kpi-value">@(((int)ViewBag.JobsNow).ToString("N0", vi))</div>
-            <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.JobsDelta)) Đang mở: @ViewBag.ActiveJobs / @ViewBag.TotalJobs</div>
+
+        <div class="kpi-grid">
+            @if (isSuper || canMod)
+            {
+                <div class="kpi" style="--kpi-color:#367260">
+                    <div class="kpi-icon"><i class="fas fa-user-plus"></i></div>
+                    <div class="kpi-label">Người dùng mới (30 ngày)</div>
+                    <div class="kpi-value">@(((int)ViewBag.UsersNow).ToString("N0", vi))</div>
+                    <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.UsersDelta)) Tổng: @ViewBag.TotalUsers</div>
+                </div>
+                <div class="kpi" style="--kpi-color:#b07d3b">
+                    <div class="kpi-icon"><i class="fas fa-briefcase"></i></div>
+                    <div class="kpi-label">Tin tuyển dụng mới (30 ngày)</div>
+                    <div class="kpi-value">@(((int)ViewBag.JobsNow).ToString("N0", vi))</div>
+                    <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.JobsDelta)) Đang mở: @ViewBag.ActiveJobs / @ViewBag.TotalJobs</div>
+                </div>
+                <div class="kpi" style="--kpi-color:#5b72b5">
+                    <div class="kpi-icon"><i class="fas fa-file-signature"></i></div>
+                    <div class="kpi-label">Đơn ứng tuyển (30 ngày)</div>
+                    <div class="kpi-value">@(((int)ViewBag.AppsNow).ToString("N0", vi))</div>
+                    <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.AppsDelta)) @ViewBag.ConversionRate</div>
+                </div>
+            }
+            @if (canCnt && !isSuper)
+            {
+                <div class="kpi" style="--kpi-color:#367260">
+                    <div class="kpi-icon"><i class="fas fa-newspaper"></i></div>
+                    <div class="kpi-label">Bài viết Cẩm nang</div>
+                    <div class="kpi-value">@(ViewBag.PublishedPosts ?? 0)</div>
+                    <div class="kpi-sub">Đang hiển thị công khai</div>
+                </div>
+                <div class="kpi" style="--kpi-color:#5b72b5">
+                    <div class="kpi-icon"><i class="fas fa-images"></i></div>
+                    <div class="kpi-label">Banner quảng cáo</div>
+                    <div class="kpi-value">@(ViewBag.ActiveBanners ?? 0)</div>
+                    <div class="kpi-sub">Đang hoạt động</div>
+                </div>
+            }
+            @if (canFin)
+            {
+                <div class="kpi" style="--kpi-color:#a8647c">
+                    <div class="kpi-icon"><i class="fas fa-coins"></i></div>
+                    <div class="kpi-label">Doanh thu VNPAY (30 ngày)</div>
+                    <div class="kpi-value">@(((decimal)ViewBag.RevNow).ToString("N0", vi)) ₫</div>
+                    <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.RevDelta)) Tổng: @(((decimal)ViewBag.RevTotal).ToString("N0", vi)) ₫</div>
+                </div>
+            }
         </div>
-        <div class="kpi" style="--kpi-color:#6366f1">
-            <div class="kpi-icon"><i class="fas fa-file-signature"></i></div>
-            <div class="kpi-label">Đơn ứng tuyển (30 ngày)</div>
-            <div class="kpi-value">@(((int)ViewBag.AppsNow).ToString("N0", vi))</div>
-            <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.AppsDelta)) @ViewBag.ConversionRate</div>
-        </div>
-    }
-    @if (canCnt && !isSuper)
-    {
-        <div class="kpi" style="--kpi-color:#00b14f">
-            <div class="kpi-icon"><i class="fas fa-newspaper"></i></div>
-            <div class="kpi-label">Bài viết Cẩm nang</div>
-            <div class="kpi-value">@(ViewBag.PublishedPosts ?? 0)</div>
-            <div class="kpi-sub">Đang hiển thị công khai</div>
-        </div>
-        <div class="kpi" style="--kpi-color:#2563eb">
-            <div class="kpi-icon"><i class="fas fa-images"></i></div>
-            <div class="kpi-label">Banner quảng cáo</div>
-            <div class="kpi-value">@(ViewBag.ActiveBanners ?? 0)</div>
-            <div class="kpi-sub">Đang hoạt động</div>
-        </div>
-    }
-    @if (canFin)
-    {
-        <div class="kpi" style="--kpi-color:#ec4899">
-            <div class="kpi-icon"><i class="fas fa-coins"></i></div>
-            <div class="kpi-label">Doanh thu VNPAY (30 ngày)</div>
-            <div class="kpi-value">@(((decimal)ViewBag.RevNow).ToString("N0", vi)) ₫</div>
-            <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.RevDelta)) Tổng: @(((decimal)ViewBag.RevTotal).ToString("N0", vi)) ₫</div>
-        </div>
-    }
-</div>
+    </div>
+</section>
 
 <div class="chart-grid">
     @if (isSuper || canMod)
@@ -123,7 +138,12 @@
 @if (isSuper || canMod)
 {
 <div class="admin-table-container">
-    <h3 style="margin:0 0 16px; font-weight:700; font-size:16px;">Cảnh báo &amp; Hoạt động gần đây</h3>
+    <div class="panel-head">
+        <div>
+            <h3><i class="fas fa-bell"></i> Cảnh báo &amp; Hoạt động gần đây</h3>
+            <p>Các thao tác và sự kiện mới nhất trên hệ thống</p>
+        </div>
+    </div>
     <table class="admin-table" data-no-enhance>
         <thead>
             <tr><th>Loại hoạt động</th><th>Nội dung</th><th>Thời gian</th><th>Trạng thái</th></tr>
@@ -139,7 +159,7 @@
                         <td>
                             @if (!string.IsNullOrEmpty(item.LinkUrl))
                             {
-                                <a href="@item.LinkUrl" style="color: inherit; text-decoration: none;">@item.Description</a>
+                                <a href="@item.LinkUrl" class="admin-link">@item.Description</a>
                             }
                             else
                             {
@@ -153,7 +173,7 @@
             }
             else
             {
-                <tr><td colspan="4" style="text-align:center; color:#888;">Chưa có hoạt động nào được ghi nhận.</td></tr>
+                <tr><td colspan="4" class="admin-empty-cell">Chưa có hoạt động nào được ghi nhận.</td></tr>
             }
         </tbody>
     </table>
@@ -165,13 +185,16 @@
     <script>
         (function () {
             var data = @Html.Raw(ViewBag.ChartData);
-            var palette = ['#00b14f', '#6366f1', '#f59e0b', '#ec4899', '#06b6d4', '#ef4444', '#8b5cf6', '#84cc16'];
+            var palette = ['#367260', '#5b72b5', '#b07d3b', '#a8647c', '#4c949c', '#9e5353', '#7a6ca8', '#6a9660'];
             var charts = [];
-            function textColor() { return document.documentElement.getAttribute('data-theme') === 'dark' ? '#cbd5e1' : '#475569'; }
-            function gridColor() { return document.documentElement.getAttribute('data-theme') === 'dark' ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.06)'; }
+            function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
+            function textColor() { return isDark() ? '#c9d8d2' : '#33443d'; }
+            function gridColor() { return isDark() ? 'rgba(154, 219, 194, 0.10)' : 'rgba(54, 114, 96, 0.09)'; }
             function empty(canvas) {
                 var p = canvas.parentElement; canvas.style.display = 'none';
-                var d = document.createElement('div'); d.style.cssText = 'height:100%;display:flex;align-items:center;justify-content:center;color:#94a3b8';
+                var d = document.createElement('div');
+                d.className = 'admin-empty-cell';
+                d.style.cssText = 'height:100%;display:flex;align-items:center;justify-content:center;';
                 d.textContent = 'Chưa có dữ liệu'; p.appendChild(d);
             }
             if (typeof Chart === 'undefined') return;
@@ -182,9 +205,9 @@
             if (cGrowth) charts.push(new Chart(cGrowth, {
                 type: 'line',
                 data: { labels: data.growth.labels, datasets: [
-                    { label: 'Người dùng', data: data.growth.users, borderColor: '#00b14f', backgroundColor: 'rgba(0,177,79,.12)', fill: true, tension: .35 },
-                    { label: 'Tin tuyển dụng', data: data.growth.jobs, borderColor: '#f59e0b', tension: .35 },
-                    { label: 'Đơn ứng tuyển', data: data.growth.apps, borderColor: '#6366f1', tension: .35 }] },
+                    { label: 'Người dùng', data: data.growth.users, borderColor: '#458a74', backgroundColor: 'rgba(69, 138, 116, 0.14)', fill: true, tension: .35 },
+                    { label: 'Tin tuyển dụng', data: data.growth.jobs, borderColor: '#c2924e', tension: .35 },
+                    { label: 'Đơn ứng tuyển', data: data.growth.apps, borderColor: '#6d85c7', tension: .35 }] },
                 options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: scales, plugins: { legend: { position: 'bottom' } } }
             }));
 
@@ -194,7 +217,7 @@
                 if (rolesTotal === 0) empty(cRoles);
                 else charts.push(new Chart(cRoles, {
                     type: 'doughnut',
-                    data: { labels: data.roles.labels, datasets: [{ data: data.roles.values, backgroundColor: ['#00b14f', '#6366f1'], borderWidth: 0 }] },
+                    data: { labels: data.roles.labels, datasets: [{ data: data.roles.values, backgroundColor: ['#458a74', '#6d85c7'], borderWidth: 0 }] },
                     options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
                 }));
             }
@@ -215,14 +238,28 @@
                 if (!data.topCategories.values.length) empty(cCats);
                 else charts.push(new Chart(cCats, {
                     type: 'bar',
-                    data: { labels: data.topCategories.labels, datasets: [{ label: 'Số tin', data: data.topCategories.values, backgroundColor: '#00b14f', borderRadius: 6 }] },
+                    data: { labels: data.topCategories.labels, datasets: [{ label: 'Số tin', data: data.topCategories.values, backgroundColor: '#458a74', borderRadius: 6 }] },
                     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } }, plugins: { legend: { display: false } } }
                 }));
             }
 
             function applyTheme() {
-                Chart.defaults.color = textColor(); Chart.defaults.borderColor = gridColor();
-                charts.forEach(function (c) { c.update(); });
+                var tc = textColor(), gc = gridColor();
+                Chart.defaults.color = tc;
+                Chart.defaults.borderColor = gc;
+                charts.forEach(function (c) {
+                    if (c.options.scales) {
+                        Object.keys(c.options.scales).forEach(function (k) {
+                            var s = c.options.scales[k];
+                            s.ticks = s.ticks || {}; s.ticks.color = tc;
+                            s.grid = s.grid || {}; if (s.grid.display !== false) s.grid.color = gc;
+                        });
+                    }
+                    if (c.options.plugins && c.options.plugins.legend && c.options.plugins.legend.labels) {
+                        c.options.plugins.legend.labels.color = tc;
+                    }
+                    c.update();
+                });
             }
             applyTheme();
             document.addEventListener('admin-theme-changed', applyTheme);

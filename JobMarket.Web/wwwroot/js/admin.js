@@ -49,6 +49,12 @@
             }
         });
         document.addEventListener('keydown', function (e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                search.focus();
+                search.select();
+                return;
+            }
             if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) { e.preventDefault(); search.focus(); }
         });
     }
@@ -178,4 +184,75 @@
         overlay.classList.add('show');
         overlay.querySelector('.c-ok').focus();
     }, true);
+})();
+
+// Collapsible creation drawers & Admin modals
+(function () {
+    'use strict';
+
+    // Drawers: [data-drawer-toggle="id"] and [data-drawer-close="id"]
+    document.addEventListener('click', function (e) {
+        var toggleBtn = e.target.closest('[data-drawer-toggle]');
+        if (toggleBtn) {
+            var id = toggleBtn.getAttribute('data-drawer-toggle');
+            var el = document.getElementById(id);
+            if (!el) return;
+            var collapsed = el.classList.toggle('is-collapsed');
+            toggleBtn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            if (!collapsed) {
+                var firstInput = el.querySelector('input:not([type="hidden"]):not([type="file"]), select, textarea');
+                if (firstInput) setTimeout(function () { firstInput.focus(); }, 60);
+            }
+            return;
+        }
+        var closeBtn = e.target.closest('[data-drawer-close]');
+        if (closeBtn) {
+            var cid = closeBtn.getAttribute('data-drawer-close');
+            var cel = document.getElementById(cid);
+            if (!cel) return;
+            cel.classList.add('is-collapsed');
+            document.querySelectorAll('[data-drawer-toggle="' + cid + '"]').forEach(function (b) {
+                b.setAttribute('aria-expanded', 'false');
+            });
+            return;
+        }
+
+        // Modals: [data-modal-open="id"] and [data-modal-close]
+        var openModalBtn = e.target.closest('[data-modal-open]');
+        if (openModalBtn) {
+            var mid = openModalBtn.getAttribute('data-modal-open');
+            var modal = document.getElementById(mid);
+            if (!modal) return;
+            var staffId = openModalBtn.getAttribute('data-staff-id');
+            var staffName = openModalBtn.getAttribute('data-staff-name');
+            var staffEmail = openModalBtn.getAttribute('data-staff-email');
+            if (staffId) {
+                var idField = modal.querySelector('[data-modal-field="userId"]');
+                if (idField) idField.value = staffId;
+            }
+            if (staffName || staffEmail) {
+                var desc = modal.querySelector('[data-modal-field="staffLabel"]');
+                if (desc) desc.textContent = (staffName ? staffName + ' — ' : '') + (staffEmail || '');
+            }
+            modal.classList.add('show');
+            var focusEl = modal.querySelector('input:not([type="hidden"]), button[type="submit"]');
+            if (focusEl) setTimeout(function () { focusEl.focus(); }, 60);
+            return;
+        }
+        var closeModalBtn = e.target.closest('[data-modal-close]');
+        if (closeModalBtn) {
+            var host = closeModalBtn.closest('.admin-modal-overlay');
+            if (host) host.classList.remove('show');
+            return;
+        }
+        if (e.target.classList && e.target.classList.contains('admin-modal-overlay')) {
+            e.target.classList.remove('show');
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.admin-modal-overlay.show').forEach(function (m) { m.classList.remove('show'); });
+        }
+    });
 })();

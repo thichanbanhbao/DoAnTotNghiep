@@ -2,31 +2,78 @@
 @{
     var ctrl = ViewContext.RouteData.Values["Controller"]?.ToString() ?? "";
     var act = ViewContext.RouteData.Values["Action"]?.ToString() ?? "";
-    var allMenu = new List<(string Header, string Ctrl, string Act, string Icon, string Text)>
+    var roleQuery = Context.Request.Query["role"].ToString();
+
+    var allNav = new List<(string Header, string Ctrl, string Act, string Icon, string Text, string[] GroupCtrls, string Keywords)>
     {
-        ("Hệ thống", "Admin", "Index", "fa-chart-line", "Dashboard"),
-        ("Hệ thống", "AdminStaff", "Index", "fa-user-shield", "Quản lý Nhân sự Admin"),
-        ("Hệ thống", "AdminAudit", "Index", "fa-clipboard-list", "Nhật ký hoạt động"),
-        ("Hệ thống", "AdminExport", "Index", "fa-file-export", "Xuất báo cáo"),
-        ("Nghiệp vụ cốt lõi", "AdminUser", "Index", "fa-users", "Quản lý Người dùng"),
-        ("Nghiệp vụ cốt lõi", "AdminJob", "Index", "fa-file-alt", "Kiểm duyệt Tin"),
-        ("Nghiệp vụ cốt lõi", "AdminReport", "Index", "fa-flag", "Xử lý Báo cáo vi phạm"),
-        ("Nghiệp vụ cốt lõi", "AdminCompany", "Index", "fa-building", "Xác thực Công ty"),
-        ("Nghiệp vụ cốt lõi", "AdminReview", "Index", "fa-star", "Duyệt đánh giá công ty"),
-        ("Nghiệp vụ cốt lõi", "AdminSupport", "Index", "fa-headset", "Hỗ trợ & Khiếu nại"),
-        ("Doanh thu & Kinh doanh", "AdminRevenue", "Index", "fa-chart-pie", "Báo cáo Doanh thu"),
-        ("Doanh thu & Kinh doanh", "AdminRevenue", "Transactions", "fa-file-invoice-dollar", "Lịch sử Giao dịch"),
-        ("Doanh thu & Kinh doanh", "AdminRevenue", "Plans", "fa-crown", "Quản lý Gói dịch vụ"),
-        ("Công cụ & CMS", "AdminMarketing", "Index", "fa-bullhorn", "Chiến dịch Marketing"),
-        ("Công cụ & CMS", "AdminBanner", "Index", "fa-images", "Quản lý Banner"),
-        ("Công cụ & CMS", "AdminPartner", "Index", "fa-handshake", "Quản lý Đối tác"),
-        ("Công cụ & CMS", "AdminBlog", "Index", "fa-newspaper", "Blog & Cẩm nang"),
+        ("Tổng quan", "Admin", "Index", "fa-chart-line", "Dashboard", new[] { "Admin" }, "dashboard tong quan thong ke"),
+        ("Vận hành & Hỗ trợ", "AdminUser", "Index", "fa-users", "Tài khoản", new[] { "AdminUser", "AdminStaff" }, "tai khoan nguoi dung ung vien nha tuyen dung hr nhan su admin"),
+        ("Vận hành & Hỗ trợ", "AdminJob", "Index", "fa-briefcase", "Tin tuyển dụng", new[] { "AdminJob", "AdminReport" }, "tin tuyen dung kiem duyet bao cao vi pham"),
+        ("Vận hành & Hỗ trợ", "AdminCompany", "Index", "fa-building", "Công ty", new[] { "AdminCompany", "AdminReview" }, "cong ty xac thuc kyc danh gia review"),
+        ("Vận hành & Hỗ trợ", "AdminSupport", "Index", "fa-headset", "Hỗ trợ & Khiếu nại", new[] { "AdminSupport" }, "ho tro khieu nai cskh ticket mo khoa"),
+        ("Tài chính, Nội dung & Hệ thống", "AdminRevenue", "Index", "fa-wallet", "Doanh thu & Gói", new[] { "AdminRevenue" }, "doanh thu giao dich lich su vnpay goi dich vu premium"),
+        ("Tài chính, Nội dung & Hệ thống", "AdminExport", "Index", "fa-file-export", "Xuất báo cáo", new[] { "AdminExport" }, "xuat bao cao csv excel"),
+        ("Tài chính, Nội dung & Hệ thống", "AdminBlog", "Index", "fa-newspaper", "Nội dung & Blog", new[] { "AdminBlog", "AdminMarketing" }, "noi dung blog cam nang chien dich marketing thong bao"),
+        ("Tài chính, Nội dung & Hệ thống", "AdminBanner", "Index", "fa-images", "Hiển thị trang chủ", new[] { "AdminBanner", "AdminPartner" }, "hien thi trang chu banner slider doi tac"),
+        ("Tài chính, Nội dung & Hệ thống", "AdminAudit", "Index", "fa-clipboard-list", "Nhật ký hệ thống", new[] { "AdminAudit" }, "nhat ky hoat dong audit log"),
     };
-    var menu = allMenu.Where(m => AdminRbac.CanAccessController(User, m.Ctrl)).ToList();
-    bool IsActive(string c, string a) => ctrl == c && (c != "AdminRevenue" || act == a || (a == "Plans" && act.EndsWith("Plan")));
-    var current = menu.FirstOrDefault(m => IsActive(m.Ctrl, m.Act));
-    var groupName = current.Header ?? "Hệ thống";
+
+    var menu = allNav.Where(m => AdminRbac.CanAccessController(User, m.Ctrl)).ToList();
+    bool IsNavActive((string Header, string Ctrl, string Act, string Icon, string Text, string[] GroupCtrls, string Keywords) m)
+        => m.GroupCtrls.Contains(ctrl, StringComparer.OrdinalIgnoreCase);
+
+    var current = menu.FirstOrDefault(IsNavActive);
+    var groupName = current.Header ?? "Tổng quan";
     var roleBadgeText = AdminRbac.GetUserRoleLabel(User);
+
+    var subTabs = new List<(string Label, string Ctrl, string Act, string? RoleParam, string Icon, bool Active)>();
+    if (ctrl == "AdminUser" || ctrl == "AdminStaff")
+    {
+        var activeRole = string.IsNullOrWhiteSpace(roleQuery) ? "Candidate" : roleQuery;
+        if (AdminRbac.CanAccessController(User, "AdminUser"))
+        {
+            subTabs.Add(("Ứng viên", "AdminUser", "Index", "Candidate", "fa-user-graduate", ctrl == "AdminUser" && string.Equals(activeRole, "Candidate", StringComparison.OrdinalIgnoreCase)));
+            subTabs.Add(("Nhà tuyển dụng (HR)", "AdminUser", "Index", "Employer", "fa-user-tie", ctrl == "AdminUser" && string.Equals(activeRole, "Employer", StringComparison.OrdinalIgnoreCase)));
+        }
+        if (AdminRbac.CanAccessController(User, "AdminStaff"))
+        {
+            subTabs.Add(("Nhân sự Admin", "AdminStaff", "Index", null, "fa-user-shield", ctrl == "AdminStaff"));
+        }
+    }
+    else if (ctrl == "AdminJob" || ctrl == "AdminReport")
+    {
+        if (AdminRbac.CanAccessController(User, "AdminJob"))
+            subTabs.Add(("Kiểm duyệt tin", "AdminJob", "Index", null, "fa-file-alt", ctrl == "AdminJob"));
+        if (AdminRbac.CanAccessController(User, "AdminReport"))
+            subTabs.Add(("Báo cáo vi phạm", "AdminReport", "Index", null, "fa-flag", ctrl == "AdminReport"));
+    }
+    else if (ctrl == "AdminCompany" || ctrl == "AdminReview")
+    {
+        if (AdminRbac.CanAccessController(User, "AdminCompany"))
+            subTabs.Add(("Xác thực KYC", "AdminCompany", "Index", null, "fa-certificate", ctrl == "AdminCompany"));
+        if (AdminRbac.CanAccessController(User, "AdminReview"))
+            subTabs.Add(("Duyệt đánh giá", "AdminReview", "Index", null, "fa-star", ctrl == "AdminReview"));
+    }
+    else if (ctrl == "AdminRevenue")
+    {
+        subTabs.Add(("Báo cáo Doanh thu", "AdminRevenue", "Index", null, "fa-chart-pie", act == "Index"));
+        subTabs.Add(("Lịch sử Giao dịch", "AdminRevenue", "Transactions", null, "fa-file-invoice-dollar", act == "Transactions"));
+        subTabs.Add(("Quản lý Gói dịch vụ", "AdminRevenue", "Plans", null, "fa-crown", act == "Plans" || act.EndsWith("Plan")));
+    }
+    else if (ctrl == "AdminBlog" || ctrl == "AdminMarketing")
+    {
+        if (AdminRbac.CanAccessController(User, "AdminBlog"))
+            subTabs.Add(("Blog & Cẩm nang", "AdminBlog", "Index", null, "fa-newspaper", ctrl == "AdminBlog"));
+        if (AdminRbac.CanAccessController(User, "AdminMarketing"))
+            subTabs.Add(("Chiến dịch Marketing", "AdminMarketing", "Index", null, "fa-bullhorn", ctrl == "AdminMarketing"));
+    }
+    else if (ctrl == "AdminBanner" || ctrl == "AdminPartner")
+    {
+        if (AdminRbac.CanAccessController(User, "AdminBanner"))
+            subTabs.Add(("Banner & Slider", "AdminBanner", "Index", null, "fa-images", ctrl == "AdminBanner"));
+        if (AdminRbac.CanAccessController(User, "AdminPartner"))
+            subTabs.Add(("Đối tác doanh nghiệp", "AdminPartner", "Index", null, "fa-handshake", ctrl == "AdminPartner"));
+    }
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -59,7 +106,8 @@
         <aside class="admin-sidebar" id="adminSidebar">
             <div class="admin-sidebar-header">
                 <a asp-controller="Admin" asp-action="Index">
-                    <i class="fas fa-briefcase"></i> <b class="brand-text">Job<span>Market</span></b>
+                    <span class="brand-mark"><i class="fas fa-briefcase"></i></span>
+                    <b class="brand-text">Job<span>Market</span></b>
                 </a>
             </div>
 
@@ -72,8 +120,8 @@
                         lastHeader = m.Header;
                         <li class="admin-menu-header">@m.Header</li>
                     }
-                    <li data-menu-text="@m.Text.ToLowerInvariant()">
-                        <a asp-controller="@m.Ctrl" asp-action="@m.Act" class="@(IsActive(m.Ctrl, m.Act) ? "active" : "")" title="@m.Text">
+                    <li data-menu-text="@($"{m.Text.ToLowerInvariant()} {m.Keywords}")">
+                        <a asp-controller="@m.Ctrl" asp-action="@m.Act" class="@(IsNavActive(m) ? "active" : "")" title="@m.Text">
                             <i class="fas @m.Icon"></i> <span class="menu-text">@m.Text</span>
                         </a>
                     </li>
@@ -88,7 +136,7 @@
                     <button type="button" class="icon-btn" id="sidebarToggle" title="Thu gọn/mở rộng menu" aria-label="Thu gọn menu"><i class="fas fa-bars"></i></button>
                     <div class="admin-search">
                         <i class="fas fa-search"></i>
-                        <input type="search" id="adminSearch" placeholder="Tìm menu chức năng... (nhấn /)" autocomplete="off" aria-label="Tìm menu chức năng" />
+                        <input type="search" id="adminSearch" placeholder="Tìm chức năng... (/ hoặc Ctrl+K)" autocomplete="off" aria-label="Tìm chức năng" />
                     </div>
                 </div>
                 <div class="header-right">
@@ -122,6 +170,27 @@
                         <span class="sep">/</span><span class="current">@ViewData["Title"]</span>
                     </nav>
                 </div>
+
+                @if (subTabs.Count > 1)
+                {
+                    <nav class="admin-subtabs" aria-label="Danh mục con">
+                        @foreach (var tab in subTabs)
+                        {
+                            if (tab.RoleParam != null)
+                            {
+                                <a asp-controller="@tab.Ctrl" asp-action="@tab.Act" asp-route-role="@tab.RoleParam" class="admin-subtab @(tab.Active ? "active" : "")">
+                                    <i class="fas @tab.Icon"></i> @tab.Label
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-controller="@tab.Ctrl" asp-action="@tab.Act" class="admin-subtab @(tab.Active ? "active" : "")">
+                                    <i class="fas @tab.Icon"></i> @tab.Label
+                                </a>
+                            }
+                        }
+                    </nav>
+                }
 
                 @if (TempData["SuccessMessage"] != null)
                 {

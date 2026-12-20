@@ -8,96 +8,78 @@
     decimal avgOrder = totalTx > 0 ? Math.Round(totalRev / totalTx, 0) : 0m;
 }
 
-<style>
-    .rev-hero {
-        background: linear-gradient(135deg, #0f172a 0%, #064e3b 62%, #047857 100%);
-        color: #fff; border-radius: 16px; padding: 22px 26px; margin-bottom: 20px;
-        display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
-    }
-    .rev-hero h3 { margin: 0 0 4px; font-size: 20px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 10px; }
-    .rev-hero p { margin: 0; font-size: 13.5px; color: rgba(255,255,255,0.85); }
-    .rev-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .rev-btn-glass {
-        background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28);
-        padding: 9px 15px; border-radius: 999px; font-size: 13px; font-weight: 600; text-decoration: none;
-        display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
-    }
-    .rev-btn-glass:hover { background: rgba(255,255,255,0.24); color: #fff; }
-    .rev-kpi-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .rev-kpi-card {
-        background: var(--card); border: 1px solid var(--border); border-radius: 15px; padding: 18px 20px;
-        display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-        box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); position: relative; overflow: hidden;
-    }
-    .rev-kpi-card::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--accent, #00b14f); }
-    .rev-kpi-lbl { font-size: 12.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
-    .rev-kpi-val { font-size: 22px; font-weight: 800; color: var(--text-strong); margin: 6px 0 4px; }
-    .rev-kpi-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
-    .rev-kpi-icon { width: 42px; height: 42px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
-    .rev-user-cell { display: flex; align-items: center; gap: 10px; }
-    .rev-avatar { width: 34px; height: 34px; border-radius: 50%; background: #ecfdf5; color: #059669; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    @@media (max-width: 1100px) { .rev-kpi-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    @@media (max-width: 576px) { .rev-kpi-4 { grid-template-columns: 1fr; } }
-</style>
+<section class="admin-aurora-stage" aria-label="Tổng quan doanh thu">
+    <div class="admin-aurora-bg" aria-hidden="true">
+        <div class="aurora-orb o1"></div>
+        <div class="aurora-orb o2"></div>
+        <div class="aurora-orb o3"></div>
+        <svg class="aurora-waves" viewBox="0 0 1200 320" preserveAspectRatio="none">
+            <path d="M0 220 C300 130, 580 280, 880 180 C1020 130, 1120 180, 1200 145 L1200 320 L0 320 Z" fill="var(--wave-1)" />
+            <path d="M0 265 C340 205, 620 295, 920 225 C1060 190, 1140 225, 1200 210 L1200 320 L0 320 Z" fill="var(--wave-2)" />
+        </svg>
+    </div>
+    <div class="admin-aurora-scrim" aria-hidden="true"></div>
 
-<div class="rev-hero">
-    <div>
-        <h3><i class="fas fa-chart-line"></i> Trung tâm Doanh thu &amp; Gói Premium</h3>
-        <p>Theo dõi dòng tiền VNPAY, hiệu suất từng gói dịch vụ và lịch sử nâng cấp hội viên theo thời gian thực.</p>
-    </div>
-    <div class="rev-hero-actions">
-        <a asp-controller="AdminExport" asp-action="Revenue" class="rev-btn-glass"><i class="fas fa-file-csv"></i> Xuất CSV Doanh thu</a>
-        <a asp-action="CreatePlan" class="btn-primary-round btn-sm-pad"><i class="fas fa-plus-circle"></i> Tạo gói mới</a>
-    </div>
-</div>
+    <div class="admin-aurora-fg">
+        <div class="aurora-hero-row">
+            <div>
+                <h3 class="aurora-hero-title"><i class="fas fa-chart-line"></i> Trung tâm Doanh thu &amp; Gói Premium</h3>
+                <p class="aurora-hero-sub">Theo dõi dòng tiền VNPAY, hiệu suất từng gói dịch vụ và lịch sử nâng cấp hội viên theo thời gian thực.</p>
+            </div>
+            <div class="aurora-hero-actions">
+                <a asp-controller="AdminExport" asp-action="Revenue" class="btn-outline-round btn-sm-pad"><i class="fas fa-file-csv"></i> Xuất CSV Doanh thu</a>
+                <a asp-action="CreatePlan" class="btn-primary-round btn-sm-pad"><i class="fas fa-plus-circle"></i> Tạo gói mới</a>
+            </div>
+        </div>
 
-<div class="rev-kpi-4">
-    <div class="rev-kpi-card" style="--accent:#00b14f;">
-        <div>
-            <div class="rev-kpi-lbl">Tổng Doanh thu</div>
-            <div class="rev-kpi-val" style="color:#059669;">@totalRev.ToString("N0") đ</div>
-            <div class="rev-kpi-sub"><i class="fas fa-arrow-up" style="color:#059669;"></i> Doanh thu tích lũy</div>
+        <div class="rev-kpi-4">
+            <div class="rev-kpi-card" style="--accent:#367260;">
+                <div>
+                    <div class="rev-kpi-lbl">Tổng Doanh thu</div>
+                    <div class="rev-kpi-val is-accent">@totalRev.ToString("N0") đ</div>
+                    <div class="rev-kpi-sub"><i class="fas fa-arrow-up admin-accent-text"></i> Doanh thu tích lũy</div>
+                </div>
+                <div class="admin-icon-chip sage"><i class="fas fa-wallet"></i></div>
+            </div>
+            <div class="rev-kpi-card" style="--accent:#427ab8;">
+                <div>
+                    <div class="rev-kpi-lbl">Số lượt Giao dịch</div>
+                    <div class="rev-kpi-val">@totalTx</div>
+                    <div class="rev-kpi-sub"><i class="fas fa-check-circle admin-accent-blue"></i> Thanh toán thành công</div>
+                </div>
+                <div class="admin-icon-chip blue"><i class="fas fa-receipt"></i></div>
+            </div>
+            <div class="rev-kpi-card" style="--accent:#6e5aa8;">
+                <div>
+                    <div class="rev-kpi-lbl">Hội viên Premium</div>
+                    <div class="rev-kpi-val">@premUsers</div>
+                    <div class="rev-kpi-sub"><i class="fas fa-crown" style="color:var(--admin-violet);"></i> Tài khoản trả phí</div>
+                </div>
+                <div class="admin-icon-chip violet"><i class="fas fa-user-shield"></i></div>
+            </div>
+            <div class="rev-kpi-card" style="--accent:#b07d3b;">
+                <div>
+                    <div class="rev-kpi-lbl">Trung bình / Đơn</div>
+                    <div class="rev-kpi-val">@avgOrder.ToString("N0") đ</div>
+                    <div class="rev-kpi-sub"><i class="fas fa-calculator admin-accent-warn"></i> Giá trị đơn trung bình</div>
+                </div>
+                <div class="admin-icon-chip amber"><i class="fas fa-coins"></i></div>
+            </div>
         </div>
-        <div class="rev-kpi-icon" style="background:#ecfdf5; color:#059669;"><i class="fas fa-wallet"></i></div>
     </div>
-    <div class="rev-kpi-card" style="--accent:#2563eb;">
-        <div>
-            <div class="rev-kpi-lbl">Số lượt Giao dịch</div>
-            <div class="rev-kpi-val">@totalTx</div>
-            <div class="rev-kpi-sub"><i class="fas fa-check-circle" style="color:#2563eb;"></i> Thanh toán thành công</div>
-        </div>
-        <div class="rev-kpi-icon" style="background:#eff6ff; color:#2563eb;"><i class="fas fa-receipt"></i></div>
-    </div>
-    <div class="rev-kpi-card" style="--accent:#7c3aed;">
-        <div>
-            <div class="rev-kpi-lbl">Hội viên Premium</div>
-            <div class="rev-kpi-val">@premUsers</div>
-            <div class="rev-kpi-sub"><i class="fas fa-crown" style="color:#7c3aed;"></i> Tài khoản trả phí</div>
-        </div>
-        <div class="rev-kpi-icon" style="background:#f5f3ff; color:#7c3aed;"><i class="fas fa-user-shield"></i></div>
-    </div>
-    <div class="rev-kpi-card" style="--accent:#d97706;">
-        <div>
-            <div class="rev-kpi-lbl">Trung bình / Đơn</div>
-            <div class="rev-kpi-val">@avgOrder.ToString("N0") đ</div>
-            <div class="rev-kpi-sub"><i class="fas fa-calculator" style="color:#d97706;"></i> Giá trị đơn trung bình</div>
-        </div>
-        <div class="rev-kpi-icon" style="background:#fef3c7; color:#d97706;"><i class="fas fa-coins"></i></div>
-    </div>
-</div>
+</section>
 
 <div class="chart-grid">
     <div class="panel col-8">
         <div class="panel-head">
-            <h3><i class="fas fa-chart-line" style="color:var(--primary)"></i> Xu hướng Doanh thu (6 tháng gần nhất)</h3>
+            <h3><i class="fas fa-chart-line"></i> Xu hướng Doanh thu (6 tháng gần nhất)</h3>
             <span class="badge-soft blue">Đơn vị: VNĐ</span>
         </div>
         <div class="chart-box"><canvas id="monthlyRevenueChart"></canvas></div>
     </div>
     <div class="panel col-4">
         <div class="panel-head">
-            <h3><i class="fas fa-chart-pie" style="color:var(--primary)"></i> Tỷ trọng theo Gói dịch vụ</h3>
+            <h3><i class="fas fa-chart-pie"></i> Tỷ trọng theo Gói dịch vụ</h3>
         </div>
         <div class="chart-box"><canvas id="planDistributionChart"></canvas></div>
     </div>
@@ -107,10 +89,9 @@
     <div class="panel-head">
         <div>
             <h3>Giao dịch gần đây</h3>
-            <p>Các lượt đăng ký gói vừa được thực hiện</p>
+            <p>Các lượt đăng ký gói vừa được thực hiện (dùng ô tìm kiếm bảng bên dưới để lọc nhanh)</p>
         </div>
         <div class="admin-toolbar-group">
-            <input type="search" id="revTxSearch" placeholder="Tìm tên, email, gói..." class="admin-input" style="width:210px; height:36px; padding:0 12px;" />
             <a asp-action="Transactions" class="btn-outline-round btn-sm-pad"><i class="fas fa-list"></i> Xem toàn bộ</a>
             <a asp-action="Plans" class="btn-primary-round btn-sm-pad"><i class="fas fa-crown"></i> Quản lý Gói</a>
         </div>
@@ -129,7 +110,7 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="6" style="text-align:center; padding: 25px; color:var(--muted);">Chưa có giao dịch nào</td></tr>
+                <tr><td colspan="6" class="admin-empty-cell">Chưa có giao dịch nào</td></tr>
             }
             @foreach (var t in Model)
             {
@@ -150,7 +131,7 @@
                             <i class="fas @(t.Plan?.Price >= 500000 ? "fa-briefcase" : "fa-user-tie")"></i> @t.Plan?.Name
                         </span>
                     </td>
-                    <td style="font-weight:700; color:#16a34a; white-space:nowrap;">+@String.Format("{0:N0}", t.Amount) VNĐ</td>
+                    <td class="admin-amount">+@String.Format("{0:N0}", t.Amount) VNĐ</td>
                     <td class="admin-hint" style="white-space:nowrap;">@t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
                     <td><span class="badge-soft">Thành công</span></td>
                 </tr>
@@ -163,32 +144,25 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            var qEl = document.getElementById('revTxSearch');
-            if (qEl) {
-                qEl.addEventListener('input', function () {
-                    var q = (qEl.value || '').trim().toLowerCase();
-                    document.querySelectorAll('#revTxTable tbody tr').forEach(function (tr) {
-                        tr.style.display = (!q || (tr.innerText || '').toLowerCase().indexOf(q) !== -1) ? '' : 'none';
-                    });
-                });
-            }
+            if (typeof Chart === 'undefined') return;
+            Chart.defaults.font.family = "'Inter', sans-serif";
 
             var monthlyData = @Html.Raw(ViewBag.MonthlyRevenueJson ?? "[]");
             var monthLabels = monthlyData.map(function (item) { return item.Month; });
             var revenueValues = monthlyData.map(function (item) { return item.Revenue; });
 
             var ctxBar = document.getElementById('monthlyRevenueChart').getContext('2d');
-            new Chart(ctxBar, {
+            var barChart = new Chart(ctxBar, {
                 type: 'bar',
                 data: {
                     labels: monthLabels,
                     datasets: [{
                         label: 'Doanh thu (VNĐ)',
                         data: revenueValues,
-                        backgroundColor: 'rgba(0, 177, 79, 0.78)',
-                        borderColor: '#00b14f',
-                        borderWidth: 2,
-                        borderRadius: 6
+                        backgroundColor: 'rgba(69, 138, 116, 0.78)',
+                        borderColor: '#458a74',
+                        borderWidth: 1.5,
+                        borderRadius: 7
                     }]
                 },
                 options: {
@@ -210,13 +184,13 @@
             var planAmounts = planData.map(function (item) { return item.TotalAmount; });
 
             var ctxPie = document.getElementById('planDistributionChart').getContext('2d');
-            new Chart(ctxPie, {
+            var pieChart = new Chart(ctxPie, {
                 type: 'doughnut',
                 data: {
                     labels: planLabels.length > 0 ? planLabels : ['Chưa có dữ liệu'],
                     datasets: [{
                         data: planAmounts.length > 0 ? planAmounts : [1],
-                        backgroundColor: ['#f59e0b', '#3b82f6', '#8b5cf6', '#ef4444', '#00b14f'],
+                        backgroundColor: ['#458a74', '#6d85c7', '#c2924e', '#a8647c', '#7a6ca8'],
                         borderWidth: 0
                     }]
                 },
@@ -230,6 +204,25 @@
                     }
                 }
             });
+
+            function applyChartTheme() {
+                var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+                var tc = dark ? '#c9d8d2' : '#33443d';
+                var gc = dark ? 'rgba(154, 219, 194, 0.10)' : 'rgba(54, 114, 96, 0.09)';
+                Chart.defaults.color = tc;
+                Chart.defaults.borderColor = gc;
+
+                barChart.options.scales.y.ticks.color = tc;
+                barChart.options.scales.y.grid.color = gc;
+                barChart.options.scales.x.ticks.color = tc;
+                barChart.update();
+
+                pieChart.options.plugins.legend.labels.color = tc;
+                pieChart.update();
+            }
+
+            applyChartTheme();
+            document.addEventListener('admin-theme-changed', applyChartTheme);
         });
     </script>
 }
