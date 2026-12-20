@@ -103,15 +103,27 @@ namespace JobMarket.BLL.Services
                     var catObj = searchParams.Categories.FirstOrDefault(c => c.CategoryID == searchParams.CategoryId.Value);
                     if (catObj != null)
                     {
-                        reason = $"Gợi ý thêm các việc làm hấp dẫn thuộc nhóm ngành {catObj.CategoryName}";
+                        bool hasExtraSubFilters =
+                            !string.IsNullOrWhiteSpace(searchParams.Keyword) ||
+                            (!string.IsNullOrWhiteSpace(searchParams.Location) && searchParams.Location != "Tất cả địa điểm") ||
+                            !string.IsNullOrWhiteSpace(searchParams.Badge) ||
+                            (searchParams.SelectedBadges?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
+                            (searchParams.SelectedJobTypes?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
+                            (searchParams.SelectedSalaries?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
+                            (searchParams.SelectedExperiences?.Any(x => !string.IsNullOrWhiteSpace(x)) == true);
+
+                        reason = (searchParams.Jobs.Count == 0 && hasExtraSubFilters)
+                            ? $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý các việc làm khác thuộc nhóm ngành {catObj.CategoryName}"
+                            : $"Gợi ý thêm các việc làm hấp dẫn thuộc nhóm ngành {catObj.CategoryName}";
                     }
                 }
 
-                // Lấy tất cả việc làm active để lọc gợi ý
+                // Lấy tất cả việc làm active để lọc gợi ý (loại trừ các job đã hiển thị trong danh sách kết quả bên dưới)
                 var allActiveJobs = await _jobRepo.GetActiveJobsAsync();
                 var currentResultJobIds = searchParams.Jobs.Select(j => j.Id).ToHashSet();
 
-                var recommendedQuery = allActiveJobs.AsEnumerable();
+                var recommendedQuery = allActiveJobs
+                    .Where(j => !currentResultJobIds.Contains(j.JobID));
 
                 if (targetCategoryIds.Any())
                 {
@@ -127,8 +139,8 @@ namespace JobMarket.BLL.Services
                 }
                 else
                 {
-                    // Mặc định: Lấy các việc làm IT hoặc việc làm Hot được quan tâm nhiều nhất
-                    recommendedQuery = recommendedQuery.Where(j => j.IsHot || j.IsUrgent || (j.CategoryID.HasValue && j.CategoryID == 1));
+                    // Mặc định: Lấy các việc làm Hot / Tuyển gấp được quan tâm nhiều nhất
+                    recommendedQuery = recommendedQuery.Where(j => j.IsHot || j.IsUrgent);
                     reason = "Việc làm nổi bật & xu hướng tuyển dụng mới nhất";
                 }
 
@@ -164,7 +176,9 @@ namespace JobMarket.BLL.Services
                 IsNew = j.IsNew,
                 IsUrgent = j.IsUrgent,
                 ApplicantsCount = j.Applications?.Count ?? 0,
-                Tags = new List<string> { j.JobType ?? "Full-time", j.Category?.CategoryName ?? "" }
+                Tags = new List<string> { j.JobType ?? "Toàn thời gian", j.Category?.CategoryName ?? "" }
+                    .Where(t => !string.IsNullOrWhiteSpace(t))
+                    .ToList()
             };
         }
 
@@ -223,6 +237,83 @@ namespace JobMarket.BLL.Services
             return dashboard;
         }
 
+        private static int? ResolveCategoryId(List<Category> categories, string? industry, string? title = null, int? fallbackCategoryId = null)
+        {
+            if (categories == null || categories.Count == 0)
+                return fallbackCategoryId;
+
+            Category? FindByName(string keyword) =>
+                categories.FirstOrDefault(c => c.CategoryName.Contains(keyword, StringComparison.OrdinalIgnoreCase));
+
+            if (!string.IsNullOrWhiteSpace(industry))
+            {
+                var ind = industry.Trim();
+
+                // 1. Khớp chính xác theo CategoryName hoặc CategoryID nếu truyền dạng số
+                if (int.TryParse(ind, out var parsedId))
+                {
+                    var byId = categories.FirstOrDefault(c => c.CategoryID == parsedId);
+                    if (byId != null) return byId.CategoryID;
+                }
+
+                var exact = categories.FirstOrDefault(c => string.Equals(c.CategoryName.Trim(), ind, StringComparison.OrdinalIgnoreCase));
+                if (exact != null) return exact.CategoryID;
+
+                // 2. Khớp theo bảng từ khóa chuẩn hóa (tránh nhầm Tài chính/Ngân hàng với Kế toán hay BA/DA với Bán hàng)
+                Category? aliasMatch = ind.ToLowerInvariant() switch
+                {
+                    "it" or "software" or "công nghệ thông tin" or "phần mềm" => FindByName("IT - Phần mềm"),
+                    "design" or "ui/ux" or "ui-ux" or "thiết kế" => FindByName("Thiết kế đồ họa"),
+                    "marketing" => FindByName("Marketing"),
+                    "sales" or "kinh doanh" or "bán hàng" => FindByName("Kinh doanh / Bán hàng"),
+                    "accounting" or "kế toán" or "kiểm toán" => FindByName("Kế toán / Kiểm toán"),
+                    "finance" or "banking" or "tài chính" or "ngân hàng" => FindByName("Tài chính / Ngân hàng") ?? FindByName("Kế toán"),
+                    "hr" or "nhân sự" or "hành chính" => FindByName("Hành chính / Nhân sự"),
+                    "logistics" or "xuất nhập khẩu" => FindByName("Logistics"),
+                    "cskh" or "customer service" or "chăm sóc khách hàng" => FindByName("Chăm sóc khách hàng"),
+                    "education" or "giáo dục" or "đào tạo" => FindByName("Giáo dục"),
+                    "healthcare" or "y tế" or "dược" => FindByName("Y tế"),
+                    "construction" or "xây dựng" or "kiến trúc" => FindByName("Xây dựng"),
+                    "manufacturing" or "sản xuất" or "vận hành" => FindByName("Sản xuất"),
+                    "hospitality" or "du lịch" or "nhà hàng" or "khách sạn" => FindByName("Du lịch"),
+                    "legal" or "luật" or "pháp lý" => FindByName("Luật"),
+                    "real estate" or "bất động sản" => FindByName("Bất động sản"),
+                    _ => categories.FirstOrDefault(c => c.CategoryName.Contains(ind, StringComparison.OrdinalIgnoreCase))
+                };
+
+                if (aliasMatch != null) return aliasMatch.CategoryID;
+            }
+
+            // 3. Suy luận an toàn theo tiêu đề công việc nếu Industry bị rỗng hoặc giá trị cũ
+            if (!string.IsNullOrWhiteSpace(title))
+            {
+                var t = title.ToLowerInvariant();
+                Category? inferred = null;
+                if (t.Contains("ui/ux") || t.Contains("ui-ux") || t.Contains("product designer") || t.Contains("graphic design") || t.Contains("thiết kế đồ họa"))
+                    inferred = FindByName("Thiết kế đồ họa");
+                else if (t.Contains("developer") || t.Contains("engineer") || t.Contains("tester") || t.Contains("qa") || t.Contains("qc") || t.Contains("devops") || t.Contains("data analyst") || t.Contains("business analyst") || t.Contains("business intelligence") || t.Contains(".net") || t.Contains("python") || t.Contains("java") || t.Contains("an toàn thông tin"))
+                    inferred = FindByName("IT - Phần mềm");
+                else if (t.Contains("kế toán") || t.Contains("kiểm toán") || t.Contains("tax") || t.Contains("auditor"))
+                    inferred = FindByName("Kế toán / Kiểm toán");
+                else if (t.Contains("ngân hàng") || t.Contains("tín dụng") || t.Contains("corporate rm") || t.Contains("relationship manager") || t.Contains("tài chính") || t.Contains("đầu tư"))
+                    inferred = FindByName("Tài chính / Ngân hàng");
+                else if (t.Contains("marketing") || t.Contains("seo") || t.Contains("content") || t.Contains("social media"))
+                    inferred = FindByName("Marketing");
+                else if (t.Contains("nhân sự") || t.Contains("tuyển dụng") || t.Contains("c&b") || t.Contains("hành chính"))
+                    inferred = FindByName("Hành chính / Nhân sự");
+                else if (t.Contains("logistics") || t.Contains("xuất nhập khẩu") || t.Contains("supply chain"))
+                    inferred = FindByName("Logistics");
+                else if (t.Contains("chăm sóc khách hàng") || t.Contains("cskh") || t.Contains("tổng đài"))
+                    inferred = FindByName("Chăm sóc khách hàng");
+                else if (t.Contains("kinh doanh") || t.Contains("sales") || t.Contains("bán hàng"))
+                    inferred = FindByName("Kinh doanh / Bán hàng");
+
+                if (inferred != null) return inferred.CategoryID;
+            }
+
+            return fallbackCategoryId ?? FindByName("IT - Phần mềm")?.CategoryID ?? categories[0].CategoryID;
+        }
+
         // Đăng tin tuyển dụng mới
         public async Task<Job?> CreateJobAsync(JobPostViewModel model, int userId)
         {
@@ -232,23 +323,8 @@ namespace JobMarket.BLL.Services
             var formattedSalary = FormatSalary(model.SalaryRange);
             var (minSalary, maxSalary) = ParseMinMaxSalary(formattedSalary);
 
-            // Tìm CategoryID tương ứng theo Industry
-            int? categoryId = null;
-            if (!string.IsNullOrEmpty(model.Industry))
-            {
-                var categories = await _jobRepo.GetCategoriesAsync();
-                var cat = categories.FirstOrDefault(c => 
-                    c.CategoryName.Contains(model.Industry, StringComparison.OrdinalIgnoreCase) ||
-                    (model.Industry == "IT" && (c.CategoryName.Contains("IT") || c.CategoryName.Contains("Phần mềm"))) ||
-                    (model.Industry == "Marketing" && c.CategoryName.Contains("Marketing")) ||
-                    (model.Industry == "Sales" && (c.CategoryName.Contains("Kinh doanh") || c.CategoryName.Contains("Bán hàng"))) ||
-                    (model.Industry == "Finance" && (c.CategoryName.Contains("Tài chính") || c.CategoryName.Contains("Kế toán"))) ||
-                    (model.Industry == "HR" && (c.CategoryName.Contains("Nhân sự") || c.CategoryName.Contains("Hành chính"))));
-                if (cat != null)
-                {
-                    categoryId = cat.CategoryID;
-                }
-            }
+            var categories = await _jobRepo.GetCategoriesAsync();
+            int? categoryId = ResolveCategoryId(categories, model.Industry, model.Title);
 
             var job = new Job
             {
@@ -282,15 +358,15 @@ namespace JobMarket.BLL.Services
             // Map legacy values to new standardized values for UI consistency
             var location = job.Location ?? "";
             if (location == "Hanoi") location = "Hà Nội";
-            else if (location == "HCM" || location == "TP.HCM") location = "TP. Hồ Chí Minh";
+            else if (location == "HCM" || location == "TP.HCM" || location == "TP. HCM") location = "TP. Hồ Chí Minh";
             else if (location == "Danang") location = "Đà Nẵng";
             else if (location == "Cauth") location = "Cần Thơ";
             else if (location == "Other") location = "Khác";
 
             var jobType = job.JobType ?? "Toàn thời gian";
-            if (jobType == "FullTime") jobType = "Toàn thời gian";
-            else if (jobType == "PartTime") jobType = "Bán thời gian";
-            else if (jobType == "Intern") jobType = "Thực tập";
+            if (jobType == "FullTime" || jobType == "Full-time") jobType = "Toàn thời gian";
+            else if (jobType == "PartTime" || jobType == "Part-time") jobType = "Bán thời gian";
+            else if (jobType == "Intern" || jobType == "Internship") jobType = "Thực tập";
 
             return new JobPostViewModel
             {
@@ -302,7 +378,7 @@ namespace JobMarket.BLL.Services
                 Requirements = job.Requirements ?? "",
                 Benefits = job.Benefits ?? "",
                 ExpiryDate = job.ExpirationDate ?? DateTime.Now.AddDays(30),
-                Industry = job.Category?.CategoryName ?? "IT",
+                Industry = job.Category?.CategoryName ?? "IT - Phần mềm",
                 Experience = string.IsNullOrWhiteSpace(job.Experience) ? "None" : job.Experience
             };
         }
@@ -316,23 +392,8 @@ namespace JobMarket.BLL.Services
             var formattedSalary = FormatSalary(model.SalaryRange);
             var (minSalary, maxSalary) = ParseMinMaxSalary(formattedSalary);
 
-            // Tìm CategoryID tương ứng theo Industry
-            int? categoryId = job.CategoryID;
-            if (!string.IsNullOrEmpty(model.Industry))
-            {
-                var categories = await _jobRepo.GetCategoriesAsync();
-                var cat = categories.FirstOrDefault(c => 
-                    c.CategoryName.Contains(model.Industry, StringComparison.OrdinalIgnoreCase) ||
-                    (model.Industry == "IT" && (c.CategoryName.Contains("IT") || c.CategoryName.Contains("Phần mềm"))) ||
-                    (model.Industry == "Marketing" && c.CategoryName.Contains("Marketing")) ||
-                    (model.Industry == "Sales" && (c.CategoryName.Contains("Kinh doanh") || c.CategoryName.Contains("Bán hàng"))) ||
-                    (model.Industry == "Finance" && (c.CategoryName.Contains("Tài chính") || c.CategoryName.Contains("Kế toán"))) ||
-                    (model.Industry == "HR" && (c.CategoryName.Contains("Nhân sự") || c.CategoryName.Contains("Hành chính"))));
-                if (cat != null)
-                {
-                    categoryId = cat.CategoryID;
-                }
-            }
+            var categories = await _jobRepo.GetCategoriesAsync();
+            int? categoryId = ResolveCategoryId(categories, model.Industry, model.Title, job.CategoryID);
 
             job.Title = model.Title;
             job.CategoryID = categoryId;
