@@ -428,41 +428,47 @@
             <script>
                 // Chỉ chấm & hiển thị vòng điểm AI thực tế khi Ứng viên đã đăng nhập VÀ đã có CV
                 (function () {
-                    document.addEventListener('DOMContentLoaded', function () {
+                    var _cachedAiData = null;
+                    function renderSlots(d) {
+                        if (!d || !d.success || !d.hasCv || !d.items || !d.items.length) return;
                         var slots = document.querySelectorAll('[data-ai-job]');
                         if (!slots.length) return;
+                        var map = {};
+                        d.items.forEach(function (it) { map[String(it.jobId)] = it; });
+                        var cvTitle = (d.cv && d.cv.title) ? d.cv.title : 'CV mặc định';
+                        var cvId = (d.cv && d.cv.id) ? d.cv.id : '';
+                        slots.forEach(function (slot) {
+                            var jid = slot.getAttribute('data-ai-job');
+                            var item = map[String(jid)];
+                            if (!item) return;
+                            var sc = Math.max(0, Math.min(100, Math.round(Number(item.score) || 0)));
+                            var circ = 100.53;
+                            var off = (circ * (1 - sc / 100)).toFixed(1);
+                            var stroke = sc >= 75 ? 'var(--primary)' : (sc >= 45 ? '#d97706' : '#dc2626');
+                            var url = '/CandidateAI?jobId=' + encodeURIComponent(jid) + (cvId ? '&resumeId=' + encodeURIComponent(cvId) : '');
+                            var a = document.createElement('a');
+                            a.className = 'jm-u-ring-wrap';
+                            a.href = url;
+                            a.title = 'Độ khớp thực tế với "' + cvTitle + '": ' + sc + '% — Nhấn để xem phân tích';
+                            a.innerHTML =
+                                '<svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">' +
+                                  '<circle cx="20" cy="20" r="16" fill="none" stroke="var(--surface-2)" stroke-width="3.5" />' +
+                                  '<circle cx="20" cy="20" r="16" fill="none" stroke="' + stroke + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="100.53" stroke-dashoffset="' + off + '" transform="rotate(-90 20 20)" />' +
+                                '</svg>' +
+                                '<span class="jm-u-ring-num">' + sc + '%</span>';
+                            slot.replaceWith(a);
+                        });
+                    }
+                    window.hydrateCandidateAiRings = function () {
+                        var slots = document.querySelectorAll('[data-ai-job]');
+                        if (!slots.length) return;
+                        if (_cachedAiData) { renderSlots(_cachedAiData); return; }
                         fetch('/CandidateAI/TopJson?take=60', { credentials: 'same-origin' })
                             .then(function (r) { return r.ok ? r.json() : null; })
-                            .then(function (d) {
-                                if (!d || !d.success || !d.hasCv || !d.items || !d.items.length) return;
-                                var map = {};
-                                d.items.forEach(function (it) { map[String(it.jobId)] = it; });
-                                var cvTitle = (d.cv && d.cv.title) ? d.cv.title : 'CV mặc định';
-                                var cvId = (d.cv && d.cv.id) ? d.cv.id : '';
-                                slots.forEach(function (slot) {
-                                    var jid = slot.getAttribute('data-ai-job');
-                                    var item = map[String(jid)];
-                                    if (!item) return;
-                                    var sc = Math.max(0, Math.min(100, Math.round(Number(item.score) || 0)));
-                                    var circ = 100.53;
-                                    var off = (circ * (1 - sc / 100)).toFixed(1);
-                                    var stroke = sc >= 75 ? 'var(--primary)' : (sc >= 45 ? '#d97706' : '#dc2626');
-                                    var url = '/CandidateAI?jobId=' + encodeURIComponent(jid) + (cvId ? '&resumeId=' + encodeURIComponent(cvId) : '');
-                                    var a = document.createElement('a');
-                                    a.className = 'jm-u-ring-wrap';
-                                    a.href = url;
-                                    a.title = 'Độ khớp thực tế với "' + cvTitle + '": ' + sc + '% — Nhấn để xem phân tích';
-                                    a.innerHTML =
-                                        '<svg width="44" height="44" viewBox="0 0 40 40" aria-hidden="true">' +
-                                          '<circle cx="20" cy="20" r="16" fill="none" stroke="var(--surface-2)" stroke-width="3.5" />' +
-                                          '<circle cx="20" cy="20" r="16" fill="none" stroke="' + stroke + '" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="100.53" stroke-dashoffset="' + off + '" transform="rotate(-90 20 20)" />' +
-                                        '</svg>' +
-                                        '<span class="jm-u-ring-num">' + sc + '%</span>';
-                                    slot.replaceWith(a);
-                                });
-                            })
+                            .then(function (d) { _cachedAiData = d; renderSlots(d); })
                             .catch(function () { });
-                    });
+                    };
+                    document.addEventListener('DOMContentLoaded', window.hydrateCandidateAiRings);
                 })();
             </script>
         }

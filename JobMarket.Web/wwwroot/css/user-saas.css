@@ -621,13 +621,15 @@ html.dark .jm-u-co-logo {
 
 .jm-u-job-main {
   min-width: 0;
+  width: 100%;
 }
 
 .jm-u-job-title-row {
   display: flex;
   align-items: center;
   gap: 7px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .jm-u-job-title {

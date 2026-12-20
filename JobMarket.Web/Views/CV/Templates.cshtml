@@ -23,19 +23,19 @@
                 </a>
             </div>
 
-            <div class="cv-tabs">
+            <div class="cv-tabs" id="cvCategoryTabs">
                 @foreach (var cat in categories)
                 {
-                    <a href="?category=@Uri.EscapeDataString(cat)&lang=@selectedLang&sort=@selectedSort" class="cv-tab-item @(Model.SelectedCategory == cat ? "active" : "")">@cat</a>
+                    <a href="?category=@Uri.EscapeDataString(cat)&lang=@selectedLang&sort=@selectedSort" data-cat="@cat" class="cv-tab-item @(Model.SelectedCategory == cat ? "active" : "")">@cat</a>
                 }
             </div>
 
             <form method="get" id="cvFilterForm" class="cv-filters">
-                <input type="hidden" name="category" value="@Model.SelectedCategory" />
+                <input type="hidden" name="category" id="cvHiddenCategory" value="@Model.SelectedCategory" />
                 <div class="filter-left"></div>
                 <div class="filter-right">
                     <span>Sắp xếp theo:</span>
-                    <select name="sort" class="cv-select" onchange="document.getElementById('cvFilterForm').submit()">
+                    <select name="sort" id="cvSortSelect" class="cv-select">
                         <option value="popular" selected="@(selectedSort == "popular")">Được dùng nhiều nhất</option>
                         <option value="newest" selected="@(selectedSort == "newest")">Mẫu mới cập nhật</option>
                     </select>
@@ -356,5 +356,45 @@
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && typeof closePreview === 'function') closePreview();
         });
+        (function () {
+            var tabs = document.getElementById('cvCategoryTabs');
+            var sortSel = document.getElementById('cvSortSelect');
+            var hidCat = document.getElementById('cvHiddenCategory');
+            var grid = document.querySelector('.cv-grid');
+            if (!tabs || !grid) return;
+
+            function loadCvGrid(url) {
+                grid.style.opacity = '0.55';
+                fetch(url, { credentials: 'same-origin' })
+                    .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+                    .then(function (html) {
+                        var doc = new DOMParser().parseFromString(html, 'text/html');
+                        var nextGrid = doc.querySelector('.cv-grid');
+                        if (!nextGrid) { window.location.href = url; return; }
+                        grid.innerHTML = nextGrid.innerHTML;
+                        grid.style.opacity = '1';
+                        window.history.replaceState(null, '', url);
+                    })
+                    .catch(function () { window.location.href = url; });
+            }
+
+            tabs.addEventListener('click', function (e) {
+                var a = e.target.closest('.cv-tab-item');
+                if (!a) return;
+                e.preventDefault();
+                tabs.querySelectorAll('.cv-tab-item').forEach(function (el) { el.classList.remove('active'); });
+                a.classList.add('active');
+                if (hidCat) hidCat.value = a.getAttribute('data-cat') || '';
+                var url = '?category=' + encodeURIComponent(hidCat ? hidCat.value : '') + '&sort=' + encodeURIComponent(sortSel ? sortSel.value : 'popular');
+                loadCvGrid(url);
+            });
+
+            if (sortSel) {
+                sortSel.addEventListener('change', function () {
+                    var url = '?category=' + encodeURIComponent(hidCat ? hidCat.value : '') + '&sort=' + encodeURIComponent(sortSel.value);
+                    loadCvGrid(url);
+                });
+            }
+        })();
     </script>
 }

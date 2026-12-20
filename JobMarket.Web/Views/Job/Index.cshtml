@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="~/css/search.css" asp-append-version="true" />
 }
 
-<div class="search-page" style="background:var(--bg-light);">
+<div class="search-page">
     <!-- Dot-Grid + Pastel Aurora + Liquid Glass Search Header -->
     <section class="jm-u-hero" style="padding:32px 0 28px;">
         <svg class="jm-u-hero-waves" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
@@ -28,12 +28,12 @@
 
                 <div class="jm-u-sfield">
                     <i class="fas fa-search"></i>
-                    <input type="text" name="keyword" value="@Model.Keyword" placeholder="Tên công việc, vị trí, kỹ năng..." />
+                    <input type="text" name="keyword" id="headerKeywordInput" value="@Model.Keyword" placeholder="Tên công việc, vị trí, kỹ năng..." />
                 </div>
 
                 <div class="jm-u-sfield">
                     <i class="fas fa-layer-group"></i>
-                    <select id="headerCategorySelect" onchange="syncCategoryAndSubmit(this.value)" aria-label="Ngành nghề">
+                    <select id="headerCategorySelect" aria-label="Ngành nghề">
                         <option value="">Tất cả ngành nghề</option>
                         @foreach (var cat in Model.Categories)
                         {
@@ -51,7 +51,7 @@
 
                 <div class="jm-u-sfield">
                     <i class="fas fa-map-marker-alt"></i>
-                    <select name="location" aria-label="Địa điểm">
+                    <select name="location" id="headerLocationSelect" aria-label="Địa điểm">
                         @foreach (var loc in Model.Locations)
                         {
                             if (loc == Model.Location)
@@ -75,99 +75,101 @@
 
     <div class="container" style="max-width:1200px;padding-top:22px;padding-bottom:44px;">
         <div class="search-content-grid">
-            <!-- Sidebar Filters -->
-            <aside class="filter-sidebar">
-                <div class="filter-card" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;">
-                    <div class="filter-title" style="justify-content:space-between;">
-                        <span><i class="fas fa-sliders"></i> Bộ lọc</span>
-                        <a href="/Job" class="jm-u-btn jm-u-btn-soft" style="padding:4px 10px;font-size:12px;"><i class="fas fa-undo"></i> Xóa lọc</a>
+            <!-- Sidebar Filters (AJAX instant filter — NO page reload) -->
+            <aside class="filter-sidebar" id="filterSidebar">
+                <div class="filter-card">
+                    <div class="filter-title">
+                        <span style="display:inline-flex;align-items:center;gap:8px;"><i class="fas fa-sliders" style="color:var(--primary);"></i> Bộ lọc</span>
+                        <button type="button" id="btnResetFilters" class="jm-u-btn jm-u-btn-soft" style="padding:4px 10px;font-size:12px;"><i class="fas fa-undo"></i> Xóa lọc</button>
                     </div>
 
                     <div class="filter-group">
-                        <label>Nhãn ưu tiên</label>
+                        <span class="filter-group-heading">Nhãn ưu tiên</span>
                         <div class="filter-list">
                             <label class="filter-item">
-                                <input type="checkbox" name="SelectedBadges" value="Hot" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedBadges?.Contains("Hot") == true || Model.Badge == "hot" ? "checked" : "") />
+                                <input type="checkbox" name="SelectedBadges" value="Hot" form="searchForm" class="js-ajax-filter" @(Model.SelectedBadges?.Contains("Hot") == true || Model.Badge == "hot" ? "checked" : "") />
                                 <span class="jm-u-tag hot">Việc làm Hot</span>
                             </label>
                             <label class="filter-item">
-                                <input type="checkbox" name="SelectedBadges" value="Urgent" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedBadges?.Contains("Urgent") == true || Model.Badge == "urgent" ? "checked" : "") />
+                                <input type="checkbox" name="SelectedBadges" value="Urgent" form="searchForm" class="js-ajax-filter" @(Model.SelectedBadges?.Contains("Urgent") == true || Model.Badge == "urgent" ? "checked" : "") />
                                 <span class="jm-u-tag urgent">Tuyển gấp</span>
                             </label>
                             <label class="filter-item">
-                                <input type="checkbox" name="SelectedBadges" value="New" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedBadges?.Contains("New") == true || Model.Badge == "new" ? "checked" : "") />
+                                <input type="checkbox" name="SelectedBadges" value="New" form="searchForm" class="js-ajax-filter" @(Model.SelectedBadges?.Contains("New") == true || Model.Badge == "new" ? "checked" : "") />
                                 <span class="jm-u-tag new">Mới nhất</span>
                             </label>
                         </div>
                     </div>
 
                     <div class="filter-group">
-                        <label>Ngành nghề</label>
+                        <span class="filter-group-heading">Ngành nghề</span>
                         <div class="filter-list">
+                            <label class="filter-item">
+                                <input type="radio" name="sidebarCategoryRadio" value="" @(Model.CategoryId == null ? "checked" : "") />
+                                <span>Tất cả ngành nghề</span>
+                            </label>
                             @foreach (var cat in Model.Categories)
                             {
                                 <label class="filter-item">
-                                    <input type="radio" name="sidebarCategoryRadio" value="@cat.CategoryID" onchange="syncCategoryAndSubmit(this.value)" @(Model.CategoryId == cat.CategoryID ? "checked" : "") /> @cat.CategoryName
+                                    <input type="radio" name="sidebarCategoryRadio" value="@cat.CategoryID" @(Model.CategoryId == cat.CategoryID ? "checked" : "") />
+                                    <span>@cat.CategoryName</span>
                                 </label>
                             }
-                            <label class="filter-item">
-                                <input type="radio" name="sidebarCategoryRadio" value="" onchange="syncCategoryAndSubmit('')" @(Model.CategoryId == null ? "checked" : "") /> Tất cả ngành nghề
-                            </label>
                         </div>
                     </div>
 
                     <div class="filter-group">
-                        <label>Mức lương</label>
+                        <span class="filter-group-heading">Mức lương</span>
                         <div class="filter-list">
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Dưới 10 triệu" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedSalaries?.Contains("Dưới 10 triệu") == true ? "checked" : "") /> Dưới 10 triệu</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="10 - 15 triệu" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedSalaries?.Contains("10 - 15 triệu") == true ? "checked" : "") /> 10 - 15 triệu</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="15 - 25 triệu" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedSalaries?.Contains("15 - 25 triệu") == true ? "checked" : "") /> 15 - 25 triệu</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Trên 25 triệu" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedSalaries?.Contains("Trên 25 triệu") == true ? "checked" : "") /> Trên 25 triệu</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Thỏa thuận" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedSalaries?.Contains("Thỏa thuận") == true ? "checked" : "") /> Thỏa thuận</label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Dưới 10 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("Dưới 10 triệu") == true ? "checked" : "") /><span>Dưới 10 triệu</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="10 - 15 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("10 - 15 triệu") == true ? "checked" : "") /><span>10 - 15 triệu</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="15 - 25 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("15 - 25 triệu") == true ? "checked" : "") /><span>15 - 25 triệu</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Trên 25 triệu" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("Trên 25 triệu") == true ? "checked" : "") /><span>Trên 25 triệu</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedSalaries" value="Thỏa thuận" form="searchForm" class="js-ajax-filter" @(Model.SelectedSalaries?.Contains("Thỏa thuận") == true ? "checked" : "") /><span>Thỏa thuận</span></label>
                         </div>
                     </div>
 
                     <div class="filter-group">
-                        <label>Kinh nghiệm</label>
+                        <span class="filter-group-heading">Kinh nghiệm</span>
                         <div class="filter-list">
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Chưa có kinh nghiệm" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedExperiences?.Contains("Chưa có kinh nghiệm") == true ? "checked" : "") /> Chưa có kinh nghiệm</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Dưới 1 năm" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedExperiences?.Contains("Dưới 1 năm") == true ? "checked" : "") /> Dưới 1 năm</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="1 - 2 năm" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedExperiences?.Contains("1 - 2 năm") == true ? "checked" : "") /> 1 - 2 năm</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="3 - 5 năm" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedExperiences?.Contains("3 - 5 năm") == true ? "checked" : "") /> 3 - 5 năm</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Trên 5 năm" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedExperiences?.Contains("Trên 5 năm") == true ? "checked" : "") /> Trên 5 năm</label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Chưa có kinh nghiệm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("Chưa có kinh nghiệm") == true ? "checked" : "") /><span>Chưa có kinh nghiệm</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Dưới 1 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("Dưới 1 năm") == true ? "checked" : "") /><span>Dưới 1 năm</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="1 - 2 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("1 - 2 năm") == true ? "checked" : "") /><span>1 - 2 năm</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="3 - 5 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("3 - 5 năm") == true ? "checked" : "") /><span>3 - 5 năm</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedExperiences" value="Trên 5 năm" form="searchForm" class="js-ajax-filter" @(Model.SelectedExperiences?.Contains("Trên 5 năm") == true ? "checked" : "") /><span>Trên 5 năm</span></label>
                         </div>
                     </div>
 
                     <div class="filter-group">
-                        <label>Loại hình công việc</label>
+                        <span class="filter-group-heading">Loại hình công việc</span>
                         <div class="filter-list">
-                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Toàn thời gian" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedJobTypes?.Contains("Toàn thời gian") == true ? "checked" : "") /> Toàn thời gian</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Bán thời gian" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedJobTypes?.Contains("Bán thời gian") == true ? "checked" : "") /> Bán thời gian</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Remote" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedJobTypes?.Contains("Remote") == true ? "checked" : "") /> Làm việc từ xa (Remote)</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Thực tập" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedJobTypes?.Contains("Thực tập") == true ? "checked" : "") /> Thực tập</label>
-                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Freelance" form="searchForm" onchange="document.getElementById('searchForm').submit();" @(Model.SelectedJobTypes?.Contains("Freelance") == true ? "checked" : "") /> Freelance</label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Toàn thời gian" form="searchForm" class="js-ajax-filter" @(Model.SelectedJobTypes?.Contains("Toàn thời gian") == true ? "checked" : "") /><span>Toàn thời gian</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Bán thời gian" form="searchForm" class="js-ajax-filter" @(Model.SelectedJobTypes?.Contains("Bán thời gian") == true ? "checked" : "") /><span>Bán thời gian</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Remote" form="searchForm" class="js-ajax-filter" @(Model.SelectedJobTypes?.Contains("Remote") == true ? "checked" : "") /><span>Làm việc từ xa (Remote)</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Thực tập" form="searchForm" class="js-ajax-filter" @(Model.SelectedJobTypes?.Contains("Thực tập") == true ? "checked" : "") /><span>Thực tập</span></label>
+                            <label class="filter-item"><input type="checkbox" name="SelectedJobTypes" value="Freelance" form="searchForm" class="js-ajax-filter" @(Model.SelectedJobTypes?.Contains("Freelance") == true ? "checked" : "") /><span>Freelance</span></label>
                         </div>
                     </div>
 
-                    <div style="margin-top:12px;padding:12px;border-radius:12px;background:var(--primary-soft);color:var(--admin-accent-text, var(--primary));font-size:12px;line-height:1.5;">
+                    <div style="margin-top:8px;padding:11px 12px;border-radius:12px;background:var(--primary-soft);color:var(--admin-accent-text, var(--primary));font-size:12px;line-height:1.5;">
                         <b>Mẹo nhỏ:</b> Đăng nhập và tải lên CV mặc định để hệ thống tự động chấm điểm AI độ khớp thực tế trên từng thẻ việc làm.
                     </div>
                 </div>
             </aside>
 
-            <!-- Results Section -->
-            <main class="results-area">
-                <div class="badge-filter-pills" style="margin-bottom:14px;">
-                    <button type="button" class="badge-pill @(string.IsNullOrEmpty(Model.Badge) ? "active" : "")" onclick="setBadgeFilter('')">
+            <!-- Results Section (Swapped smoothly via AJAX without refreshing the page) -->
+            <main class="results-area" id="jobResultsArea">
+                <div class="badge-filter-pills">
+                    <button type="button" class="badge-pill @(string.IsNullOrEmpty(Model.Badge) ? "active" : "")" data-badge-pill="">
                         Tất cả
                     </button>
-                    <button type="button" class="badge-pill badge-pill-hot @(Model.Badge == "hot" ? "active" : "")" onclick="setBadgeFilter('hot')">
+                    <button type="button" class="badge-pill badge-pill-hot @(Model.Badge == "hot" ? "active" : "")" data-badge-pill="hot">
                         <i class="fas fa-fire"></i> Hot
                     </button>
-                    <button type="button" class="badge-pill badge-pill-urgent @(Model.Badge == "urgent" ? "active" : "")" onclick="setBadgeFilter('urgent')">
+                    <button type="button" class="badge-pill badge-pill-urgent @(Model.Badge == "urgent" ? "active" : "")" data-badge-pill="urgent">
                         <i class="fas fa-bolt"></i> Tuyển gấp
                     </button>
-                    <button type="button" class="badge-pill badge-pill-new @(Model.Badge == "new" ? "active" : "")" onclick="setBadgeFilter('new')">
+                    <button type="button" class="badge-pill badge-pill-new @(Model.Badge == "new" ? "active" : "")" data-badge-pill="new">
                         <i class="fas fa-wand-magic-sparkles"></i> Mới nhất
                     </button>
                 </div>
@@ -208,12 +210,12 @@
                     </div>
                 }
 
-                <div class="results-header" style="margin-bottom:12px;">
-                    <div class="results-count" style="color:var(--text-dark);font-weight:700;">
-                        Việc làm phù hợp <span style="color:var(--muted);font-weight:600;">(@Model.Jobs.Count)</span>
+                <div class="results-header">
+                    <div class="results-count">
+                        Việc làm phù hợp <span>(@Model.Jobs.Count)</span>
                     </div>
 
-                    <div class="sort-group" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <div class="sort-group">
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
                         {
                             <form asp-controller="JobAlert" asp-action="Create" method="post" style="display:inline;">
@@ -229,7 +231,7 @@
                         <a href="/CandidateAI" class="jm-u-btn jm-u-btn-soft" style="padding:6px 12px;font-size:12px;">
                             <i class="fas fa-wand-magic-sparkles"></i> Chấm điểm CV
                         </a>
-                        <select name="sortOrder" form="searchForm" class="form-input-custom" style="padding:6px 12px;height:34px;width:auto;border-radius:9px;" onchange="document.getElementById('searchForm').submit();">
+                        <select name="sortOrder" form="searchForm" id="jobSortSelect" class="form-input-custom" style="padding:6px 12px;height:34px;width:auto;border-radius:9px;">
                             <option value="newest" selected="@(Model.SortOrder == "newest" ? "selected" : null)">Mới nhất</option>
                             <option value="salary_desc" selected="@(Model.SortOrder == "salary_desc" ? "selected" : null)">Lương cao nhất</option>
                         </select>
@@ -238,13 +240,13 @@
 
                 @if (!Model.Jobs.Any())
                 {
-                    <div class="empty-search-state" style="background:var(--surface);border:1px solid var(--border);border-radius:16px;">
+                    <div class="empty-search-state">
                         <div class="empty-icon"><i class="fas fa-search-minus"></i></div>
                         <h3>Không tìm thấy việc làm phù hợp</h3>
                         <p>Bạn hãy thử chọn ngành nghề khác, đổi địa điểm hoặc đặt lại bộ lọc để xem thêm cơ hội việc làm.</p>
-                        <a href="@Url.Action("Index", "Job")" class="jm-u-btn jm-u-btn-primary">
+                        <button type="button" class="jm-u-btn jm-u-btn-primary js-reset-all-filters">
                             <i class="fas fa-redo"></i> Đặt lại bộ lọc
-                        </a>
+                        </button>
                     </div>
                 }
                 else
@@ -262,19 +264,7 @@
 
                                 <div class="jm-u-job-main">
                                     <div class="jm-u-job-title-row">
-                                        <a asp-action="Detail" asp-route-id="@job.Id" class="jm-u-job-title">@job.Title</a>
-                                        @if (job.IsHot)
-                                        {
-                                            <span class="jm-u-tag hot">Hot</span>
-                                        }
-                                        @if (job.IsUrgent)
-                                        {
-                                            <span class="jm-u-tag urgent">Tuyển gấp</span>
-                                        }
-                                        @if (job.IsNew)
-                                        {
-                                            <span class="jm-u-tag new">Mới</span>
-                                        }
+                                        <a asp-action="Detail" asp-route-id="@job.Id" class="jm-u-job-title" title="@job.Title">@job.Title</a>
                                     </div>
                                     <div class="jm-u-job-sub">
                                         <span>@job.CompanyName</span>
@@ -284,7 +274,19 @@
                                     <div class="jm-u-job-pills">
                                         <span class="jm-u-salary">@job.Salary</span>
                                         <span class="jm-u-tag">@job.Location</span>
-                                        @foreach (var tag in job.Tags.Take(3))
+                                        @if (job.IsHot)
+                                        {
+                                            <span class="jm-u-tag hot">Hot</span>
+                                        }
+                                        @if (job.IsUrgent)
+                                        {
+                                            <span class="jm-u-tag urgent">Tuyển gấp</span>
+                                        }
+                                        else if (job.IsNew)
+                                        {
+                                            <span class="jm-u-tag new">Mới</span>
+                                        }
+                                        @foreach (var tag in job.Tags.Take(2))
                                         {
                                             <span class="jm-u-tag">@tag</span>
                                         }
@@ -332,90 +334,208 @@
 
 @section Scripts {
     <script>
-        function syncCategoryAndSubmit(catId) {
-            document.getElementById('formCategoryId').value = catId;
-            document.getElementById('searchForm').submit();
-        }
+        (function () {
+            var form = document.getElementById('searchForm');
+            var resultsArea = document.getElementById('jobResultsArea');
+            var formCat = document.getElementById('formCategoryId');
+            var formBadge = document.getElementById('formBadge');
+            var headerCat = document.getElementById('headerCategorySelect');
+            var headerLoc = document.getElementById('headerLocationSelect');
+            var activeCtrl = null;
 
-        function setBadgeFilter(badgeVal) {
-            document.getElementById('formBadge').value = badgeVal;
-            document.getElementById('searchForm').submit();
-        }
+            function showToast(msg) {
+                var toast = document.createElement('div');
+                toast.textContent = msg;
+                toast.style.cssText = 'position:fixed;bottom:26px;right:26px;background:var(--surface);color:var(--text-dark);border:1px solid var(--border);border-left:3px solid var(--primary);padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:600;z-index:99999;box-shadow:0 10px 28px rgba(0,0,0,0.18);';
+                document.body.appendChild(toast);
+                setTimeout(function () { toast.remove(); }, 3000);
+            }
+            window.showToast = showToast;
 
-        document.querySelectorAll('.save-job').forEach(function (el) {
-            el.addEventListener('click', async function () {
-                var id = this.getAttribute('data-jobid');
-                if (!id) return;
-                var btn = this;
-                var icon = btn.querySelector('i');
-                try {
-                    const formData = new FormData();
-                    formData.append('id', id);
-                    const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
-                    if (token) formData.append('__RequestVerificationToken', token);
-
-                    const res = await fetch('/Job/ToggleSave', {
-                        method: 'POST',
-                        headers: { 'X-Requested-With': 'XMLHttpRequest' },
-                        body: formData
-                    });
-                    if (res.redirected || (res.url && res.url.includes('/Account/Login'))) {
-                        window.location.href = '/Account/Login';
-                        return;
+            // Client pagination (10 jobs / page) — re-runnable after every AJAX swap
+            function initJobPagination() {
+                var cards = Array.prototype.slice.call(document.querySelectorAll('.job-list > .job-card'));
+                var nav = document.getElementById('dsPagination');
+                if (!nav) return;
+                nav.innerHTML = '';
+                var per = 10, page = 1, total = Math.ceil(cards.length / per);
+                if (total <= 1) return;
+                function btn(label, p, opts) {
+                    opts = opts || {};
+                    var b = document.createElement('button');
+                    b.type = 'button'; b.className = 'ds-page' + (opts.active ? ' active' : '');
+                    b.innerHTML = label; if (opts.disabled) b.disabled = true;
+                    b.addEventListener('click', function () { page = p; render(true); });
+                    return b;
+                }
+                function render(scroll) {
+                    cards.forEach(function (c, i) { c.style.display = (i >= (page - 1) * per && i < page * per) ? '' : 'none'; });
+                    nav.innerHTML = '';
+                    nav.appendChild(btn('<i class="fas fa-chevron-left"></i>', page - 1, { disabled: page === 1 }));
+                    for (var p = 1; p <= total; p++) {
+                        if (p === 1 || p === total || Math.abs(p - page) <= 1) nav.appendChild(btn(p, p, { active: p === page }));
+                        else if (Math.abs(p - page) === 2) { var d = document.createElement('span'); d.textContent = '…'; nav.appendChild(d); }
                     }
-                    const data = await res.json();
-                    if (data.success) {
-                        if (icon) {
-                            icon.classList.toggle('fas', !!data.saved);
-                            icon.classList.toggle('far', !data.saved);
-                        }
-                        btn.classList.toggle('saved', !!data.saved);
-                        btn.style.color = data.saved ? 'var(--primary)' : '';
-                        btn.style.borderColor = data.saved ? 'var(--primary)' : '';
-                        btn.style.background = data.saved ? 'var(--primary-soft)' : '';
-                        showToast(data.message);
-                    } else {
-                        showToast(data.message || "Không thể thực hiện");
+                    nav.appendChild(btn('<i class="fas fa-chevron-right"></i>', page + 1, { disabled: page === total }));
+                    if (scroll) {
+                        var hdr = document.querySelector('.results-header');
+                        if (hdr) hdr.scrollIntoView({ behavior: 'smooth', block: 'start' });
                     }
-                } catch (e) {
-                    showToast("Vui lòng đăng nhập để lưu việc làm");
+                }
+                render(false);
+            }
+
+            // Build query URL from form + external [form="searchForm"] inputs
+            function buildFilterUrl() {
+                var fd = new FormData(form);
+                var params = new URLSearchParams();
+                fd.forEach(function (val, key) {
+                    if (val !== null && String(val).trim() !== '') {
+                        params.append(key, String(val));
+                    }
+                });
+                var qs = params.toString();
+                return '/Job' + (qs ? '?' + qs : '');
+            }
+
+            // Instant AJAX swap without reloading the page
+            function applyFiltersAjax(explicitUrl) {
+                var url = explicitUrl || buildFilterUrl();
+                if (activeCtrl) activeCtrl.abort();
+                activeCtrl = new AbortController();
+                resultsArea.classList.add('is-loading');
+
+                fetch(url, {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    signal: activeCtrl.signal,
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
+                .then(function (html) {
+                    var doc = new DOMParser().parseFromString(html, 'text/html');
+                    var nextResults = doc.getElementById('jobResultsArea');
+                    if (!nextResults) { window.location.href = url; return; }
+                    resultsArea.innerHTML = nextResults.innerHTML;
+                    resultsArea.classList.remove('is-loading');
+                    window.history.replaceState(null, '', url);
+                    initJobPagination();
+                    if (typeof initApplyButtons === 'function') initApplyButtons();
+                    if (typeof window.hydrateCandidateAiRings === 'function') window.hydrateCandidateAiRings();
+                })
+                .catch(function (err) {
+                    if (err && err.name === 'AbortError') return;
+                    resultsArea.classList.remove('is-loading');
+                });
+            }
+
+            function syncCategoryUI(catVal) {
+                formCat.value = catVal || '';
+                if (headerCat) headerCat.value = catVal || '';
+                document.querySelectorAll('input[name="sidebarCategoryRadio"]').forEach(function (r) {
+                    r.checked = (r.value === String(catVal || ''));
+                });
+            }
+
+            function resetAllFilters() {
+                form.reset();
+                document.getElementById('headerKeywordInput').value = '';
+                if (headerLoc) headerLoc.selectedIndex = 0;
+                formBadge.value = '';
+                syncCategoryUI('');
+                document.querySelectorAll('.js-ajax-filter').forEach(function (cb) { cb.checked = false; });
+                applyFiltersAjax('/Job');
+            }
+
+            // Form submit (Search button / Enter key)
+            form.addEventListener('submit', function (e) {
+                e.preventDefault();
+                applyFiltersAjax();
+            });
+
+            // Header dropdowns
+            if (headerCat) {
+                headerCat.addEventListener('change', function () {
+                    syncCategoryUI(this.value);
+                    applyFiltersAjax();
+                });
+            }
+            if (headerLoc) {
+                headerLoc.addEventListener('change', function () {
+                    applyFiltersAjax();
+                });
+            }
+
+            // Sidebar checkboxes & industry radios
+            document.addEventListener('change', function (e) {
+                if (e.target.classList.contains('js-ajax-filter')) {
+                    applyFiltersAjax();
+                } else if (e.target.name === 'sidebarCategoryRadio') {
+                    syncCategoryUI(e.target.value);
+                    applyFiltersAjax();
+                } else if (e.target.id === 'jobSortSelect') {
+                    applyFiltersAjax();
                 }
             });
-        });
 
-        (function () {
-            var cards = Array.prototype.slice.call(document.querySelectorAll('.job-list > .job-card'));
-            var nav = document.getElementById('dsPagination');
-            var per = 10, page = 1, total = Math.ceil(cards.length / per);
-            if (!nav || total <= 1) return;
-            function btn(label, p, opts) {
-                opts = opts || {};
-                var b = document.createElement('button');
-                b.type = 'button'; b.className = 'ds-page' + (opts.active ? ' active' : '');
-                b.innerHTML = label; if (opts.disabled) b.disabled = true;
-                b.addEventListener('click', function () { page = p; render(true); });
-                return b;
-            }
-            function render(scroll) {
-                cards.forEach(function (c, i) { c.style.display = (i >= (page - 1) * per && i < page * per) ? '' : 'none'; });
-                nav.innerHTML = '';
-                nav.appendChild(btn('<i class="fas fa-chevron-left"></i>', page - 1, { disabled: page === 1 }));
-                for (var p = 1; p <= total; p++) {
-                    if (p === 1 || p === total || Math.abs(p - page) <= 1) nav.appendChild(btn(p, p, { active: p === page }));
-                    else if (Math.abs(p - page) === 2) { var d = document.createElement('span'); d.textContent = '…'; nav.appendChild(d); }
+            // Delegated clicks for Badge Quick Pills, Reset buttons, and Save Job
+            document.addEventListener('click', async function (e) {
+                var pill = e.target.closest('[data-badge-pill]');
+                if (pill) {
+                    formBadge.value = pill.getAttribute('data-badge-pill') || '';
+                    applyFiltersAjax();
+                    return;
                 }
-                nav.appendChild(btn('<i class="fas fa-chevron-right"></i>', page + 1, { disabled: page === total }));
-                if (scroll) document.querySelector('.results-header').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-            render(false);
-        })();
 
-        function showToast(msg) {
-            var toast = document.createElement('div');
-            toast.textContent = msg;
-            toast.style.cssText = 'position:fixed;bottom:26px;right:26px;background:var(--surface);color:var(--text-dark);border:1px solid var(--border);border-left:3px solid var(--primary);padding:11px 18px;border-radius:10px;font-size:13.5px;font-weight:600;z-index:99999;box-shadow:0 10px 28px rgba(0,0,0,0.18);';
-            document.body.appendChild(toast);
-            setTimeout(function () { toast.remove(); }, 3000);
-        }
+                if (e.target.closest('#btnResetFilters') || e.target.closest('.js-reset-all-filters')) {
+                    e.preventDefault();
+                    resetAllFilters();
+                    return;
+                }
+
+                var saveBtn = e.target.closest('.save-job');
+                if (saveBtn) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var id = saveBtn.getAttribute('data-jobid');
+                    if (!id) return;
+                    var icon = saveBtn.querySelector('i');
+                    try {
+                        var fd = new FormData();
+                        fd.append('id', id);
+                        var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+                        if (token) fd.append('__RequestVerificationToken', token);
+
+                        var res = await fetch('/Job/ToggleSave', {
+                            method: 'POST',
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                            body: fd
+                        });
+                        if (res.redirected || (res.url && res.url.includes('/Account/Login'))) {
+                            window.location.href = '/Account/Login';
+                            return;
+                        }
+                        var data = await res.json();
+                        if (data.success) {
+                            if (icon) {
+                                icon.classList.toggle('fas', !!data.saved);
+                                icon.classList.toggle('far', !data.saved);
+                            }
+                            saveBtn.classList.toggle('saved', !!data.saved);
+                            saveBtn.style.color = data.saved ? 'var(--primary)' : '';
+                            saveBtn.style.borderColor = data.saved ? 'var(--primary)' : '';
+                            saveBtn.style.background = data.saved ? 'var(--primary-soft)' : '';
+                            showToast(data.message);
+                        } else {
+                            showToast(data.message || 'Không thể thực hiện');
+                        }
+                    } catch (err) {
+                        showToast('Vui lòng đăng nhập để lưu việc làm');
+                    }
+                }
+            });
+
+            initJobPagination();
+        })();
     </script>
 }
