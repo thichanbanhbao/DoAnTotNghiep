@@ -10,10 +10,10 @@
             <p style="color: var(--text-muted, #64748b); margin-bottom: 28px;">Khám phá bản thân và tìm ra định hướng nghề nghiệp phù hợp nhất với tính cách và năng lực của bạn.</p>
 
             <div style="display: grid; gap: 14px; text-align: left;">
-                <div class="quiz-choice-card" data-quiz="mbti" onclick="selectQuizType('mbti', this)" style="padding: 18px; border: 2px solid var(--primary, #367260); background:rgba(54, 114, 96,0.08); border-radius: 12px; cursor: pointer; transition: all 0.2s;">
+                <div class="quiz-choice-card" data-quiz="mbti" onclick="selectQuizType('mbti', this)" style="padding: 18px; border: 2px solid var(--primary, #2563eb); background:rgba(37, 99, 235,0.08); border-radius: 12px; cursor: pointer; transition: all 0.2s;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <h3 style="font-size: 17px; margin: 0 0 4px; color:var(--text-dark, #0f172a);">Trắc nghiệm MBTI</h3>
-                        <span style="font-size:12px; font-weight:700; color:var(--primary, #367260);">4 câu hỏi nhanh</span>
+                        <span style="font-size:12px; font-weight:700; color:var(--primary, #2563eb);">4 câu hỏi nhanh</span>
                     </div>
                     <p style="font-size: 14px; color: var(--text-body, #475569); margin:0;">Xác định nhóm tính cách qua 16 loại hình MBTI và gợi ý ngành nghề IT / Kinh doanh / Sáng tạo.</p>
                 </div>
@@ -31,7 +31,7 @@
 
         <div id="quizRunner" style="display:none;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-                <span id="quizBadge" style="background:rgba(54, 114, 96,0.12); color:#059669; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700;">MBTI</span>
+                <span id="quizBadge" style="background:rgba(37, 99, 235,0.12); color:#059669; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700;">MBTI</span>
                 <span id="quizProgress" style="font-size:13px; color:var(--text-muted, #64748b); font-weight:600;">Câu 1 / 4</span>
             </div>
             <h2 id="quizQuestion" style="font-size:20px; color:var(--text-dark, #0f172a); margin-bottom:20px; line-height:1.45;"></h2>
@@ -42,10 +42,10 @@
         </div>
 
         <div id="quizResult" style="display:none; text-align:center;">
-            <div style="width:64px; height:64px; border-radius:50%; background:rgba(54, 114, 96,0.12); color:var(--primary, #367260); display:inline-flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:14px;">
+            <div style="width:64px; height:64px; border-radius:50%; background:rgba(37, 99, 235,0.12); color:var(--primary, #2563eb); display:inline-flex; align-items:center; justify-content:center; font-size:28px; margin-bottom:14px;">
                 <i class="fas fa-award"></i>
             </div>
-            <div style="font-size:13px; font-weight:700; color:var(--primary, #367260); text-transform:uppercase; margin-bottom:6px;">Kết quả định hướng của bạn</div>
+            <div style="font-size:13px; font-weight:700; color:var(--primary, #2563eb); text-transform:uppercase; margin-bottom:6px;">Kết quả định hướng của bạn</div>
             <h2 id="quizResultTitle" style="font-size:26px; color:var(--text-dark, #0f172a); margin-bottom:10px;"></h2>
             <p id="quizResultDesc" style="color:var(--text-body, #475569); line-height:1.6; margin-bottom:24px;"></p>
             <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
@@ -106,8 +106,8 @@
             c.style.borderColor = '#e2e8f0';
             c.style.background = '#ffffff';
         });
-        el.style.borderColor = 'var(--primary, #367260)';
-        el.style.background = 'var(--primary-soft, #edf6f1)';
+        el.style.borderColor = 'var(--primary, #2563eb)';
+        el.style.background = 'var(--primary-soft, #eff6ff)';
     }
 
     function startQuiz() {
@@ -132,7 +132,7 @@
             btn.type = 'button';
             btn.textContent = opt.t;
             btn.style.cssText = 'text-align:left; padding:14px 18px; border:1px solid var(--border, #cbd5e1); border-radius:10px; background:var(--surface-2, #fff); color:var(--text-dark, #0f172a); font-size:15px; cursor:pointer; transition:0.15s;';
-            btn.onmouseover = function () { btn.style.borderColor = 'var(--primary, #367260)'; btn.style.background = 'var(--ds-primary-50, var(--primary-soft, #edf6f1))'; };
+            btn.onmouseover = function () { btn.style.borderColor = 'var(--primary, #2563eb)'; btn.style.background = 'var(--ds-primary-50, var(--primary-soft, #eff6ff))'; };
             btn.onmouseout = function () { btn.style.borderColor = 'var(--border, #cbd5e1)'; btn.style.background = 'var(--surface-2, #fff)'; };
             btn.onclick = function () {
                 answers.push(opt.v);

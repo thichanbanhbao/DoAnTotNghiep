@@ -185,7 +185,7 @@
             <div id="aaResultBox" style="display:none; padding:10px 12px; border-radius:9px; font-size:13px;"></div>
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
                 <button type="button" onclick="closeAutoApplyModal()" style="padding:9px 16px; border-radius:9px; border:1px solid var(--border, #cbd5e1); background:var(--surface-2, #fff); color:var(--text-dark, #334155); cursor:pointer; font-weight:600;">Đóng</button>
-                <button type="submit" id="aaSubmitBtn" style="padding:9px 20px; border-radius:9px; border:none; background:var(--primary, #367260); color:#fff; cursor:pointer; font-weight:700;">
+                <button type="submit" id="aaSubmitBtn" style="padding:9px 20px; border-radius:9px; border:none; background:var(--primary, #2563eb); color:#fff; cursor:pointer; font-weight:700;">
                     <i class="fas fa-paper-plane"></i> Gửi rải CV ngay
                 </button>
             </div>
@@ -207,7 +207,7 @@
                     var h = map[b.getAttribute('data-cv-health')];
                     if (!h) { b.textContent = ''; return; }
                     if (!h.supported) { b.innerHTML = '<span title="' + esc(h.note) + '">Điểm CV: chưa chấm được</span>'; return; }
-                    var color = h.score >= 80 ? '#458a74' : (h.score >= 60 ? '#c2924e' : '#c24957');
+                    var color = h.score >= 80 ? '#3b82f6' : (h.score >= 60 ? '#c2924e' : '#c24957');
                     var tips = h.criteria.filter(function (c) { return c.tip; }).map(function (c) { return '• ' + c.tip; }).join('\n');
                     b.innerHTML = '<div title="' + esc(tips || 'CV rất tốt!') + '"><b style="color:' + color + '">Sức khỏe CV: ' + h.score + '/100 · ' + esc(h.grade) + '</b>' +
                         '<div style="height:6px;background:#e5e7eb;border-radius:99px;margin-top:4px"><div style="height:6px;border-radius:99px;width:' + h.score + '%;background:' + color + '"></div></div></div>';

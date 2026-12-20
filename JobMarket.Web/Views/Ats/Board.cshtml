@@ -52,7 +52,7 @@
         .card-actions { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
         .card-actions a, .card-actions button { font-size:12px; padding:4px 9px; border-radius:7px; border:1px solid var(--border); background:var(--surface-2); color:var(--text-dark); text-decoration:none; cursor:pointer; white-space:nowrap; }
         .card-actions .cv { background:var(--primary); border-color:var(--primary); color:#fff; }
-        .ats-toast { position:fixed; right:20px; bottom:20px; background:#131f1d; color:#eff5f2; border:1px solid rgba(154,219,194,0.25); padding:10px 16px; border-radius:10px; z-index:100000; display:none; font-size:14px; }
+        .ats-toast { position:fixed; right:20px; bottom:20px; background:#1a253a; color:#eff5f2; border:1px solid rgba(125,211,252,0.25); padding:10px 16px; border-radius:10px; z-index:100000; display:none; font-size:14px; }
         .ats-toast.err { background:#991b1b; border-color:#f87171; }
         .ats-modal { display:none; position:fixed; inset:0; background:rgba(10,17,16,.58); backdrop-filter:blur(4px); z-index:99999; align-items:center; justify-content:center; }
         .ats-modal .box { background:var(--bg-white); border:1px solid var(--border); border-radius:16px; width:92%; max-width:480px; padding:22px; color:var(--text-dark); }
@@ -112,7 +112,7 @@
                             var initials = words.Length >= 2
                                 ? $"{words[words.Length - 2][0]}{words[words.Length - 1][0]}".ToUpperInvariant()
                                 : (words.Length == 1 ? words[0].Substring(0, Math.Min(2, words[0].Length)).ToUpperInvariant() : "UV");
-                            var barColor = c.AiScore >= 70 ? "#458a74" : (c.AiScore >= 45 ? "#d97706" : "#dc2626");
+                            var barColor = c.AiScore >= 70 ? "#3b82f6" : (c.AiScore >= 45 ? "#d97706" : "#dc2626");
                             <div class="ats-card" style="--c:@col.Item3" data-id="@c.ApplicationId" data-name="@c.FullName" data-email="@c.Email">
                                 <div class="ats-cand-top">
                                     <span class="ats-cand-avatar">@initials</span>
@@ -337,7 +337,7 @@
                             var fill = bar.querySelector('.ats-match-fill');
                             if (fill) {
                                 fill.style.width = r.score + '%';
-                                fill.style.background = r.score >= 70 ? '#458a74' : (r.score >= 45 ? '#d97706' : '#dc2626');
+                                fill.style.background = r.score >= 70 ? '#3b82f6' : (r.score >= 45 ? '#d97706' : '#dc2626');
                             }
                         }
                         var cvBtn = card.querySelector('[data-cv-slide]');

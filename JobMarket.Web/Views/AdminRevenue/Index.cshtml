@@ -33,13 +33,13 @@
         </div>
 
         <div class="kpi-grid">
-            <div class="kpi" style="--kpi-color:#458a74;">
+            <div class="kpi" style="--kpi-color:#3b82f6;">
                 <div class="kpi-label">Tổng Doanh thu</div>
                 <div class="kpi-spark-row">
                     <div class="kpi-value">@totalRev.ToString("N0") đ</div>
                     <svg class="kpi-sparkline" viewBox="0 0 72 28" aria-hidden="true">
-                        <path d="M2 23 L15 19 L29 20 L43 12 L57 8 L70 4 L70 28 L2 28 Z" fill="#458a74" opacity="0.18" />
-                        <path d="M2 23 L15 19 L29 20 L43 12 L57 8 L70 4" fill="none" stroke="#458a74" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M2 23 L15 19 L29 20 L43 12 L57 8 L70 4 L70 28 L2 28 Z" fill="#3b82f6" opacity="0.18" />
+                        <path d="M2 23 L15 19 L29 20 L43 12 L57 8 L70 4" fill="none" stroke="#3b82f6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </div>
                 <div class="kpi-sub"><span class="delta up">VNPAY</span> <span>Doanh thu tích lũy</span></div>
@@ -171,8 +171,8 @@
                     datasets: [{
                         label: 'Doanh thu (VNĐ)',
                         data: revenueValues,
-                        backgroundColor: 'rgba(69, 138, 116, 0.78)',
-                        borderColor: '#458a74',
+                        backgroundColor: 'rgba(59, 130, 246, 0.78)',
+                        borderColor: '#3b82f6',
                         borderWidth: 1.5,
                         borderRadius: 7
                     }]
@@ -202,7 +202,7 @@
                     labels: planLabels.length > 0 ? planLabels : ['Chưa có dữ liệu'],
                     datasets: [{
                         data: planAmounts.length > 0 ? planAmounts : [1],
-                        backgroundColor: ['#458a74', '#6d85c7', '#c2924e', '#a8647c', '#7a6ca8'],
+                        backgroundColor: ['#3b82f6', '#6d85c7', '#c2924e', '#a8647c', '#7a6ca8'],
                         borderWidth: 0
                     }]
                 },
@@ -220,7 +220,7 @@
             function applyChartTheme() {
                 var dark = document.documentElement.getAttribute('data-theme') === 'dark';
                 var tc = dark ? '#c9d8d2' : '#33443d';
-                var gc = dark ? 'rgba(154, 219, 194, 0.10)' : 'rgba(54, 114, 96, 0.09)';
+                var gc = dark ? 'rgba(125, 211, 252, 0.10)' : 'rgba(37, 99, 235, 0.09)';
                 Chart.defaults.color = tc;
                 Chart.defaults.borderColor = gc;
 

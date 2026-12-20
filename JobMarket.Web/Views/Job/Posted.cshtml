@@ -62,7 +62,7 @@
         .icon-green { background: var(--primary-soft); color: var(--admin-accent-text, var(--primary)); }
         .icon-orange { background: rgba(176, 125, 59, 0.14); color: #9a5b13; }
         html.dark .icon-blue { background: rgba(147, 197, 253, 0.16); color: #93c5fd; }
-        html.dark .icon-green { background: rgba(154, 219, 194, 0.16); color: #9adbc2; }
+        html.dark .icon-green { background: rgba(125, 211, 252, 0.16); color: #7dd3fc; }
         html.dark .icon-orange { background: rgba(252, 211, 77, 0.14); color: #fcd34d; }
 
         .stat-info h4 { margin: 0 0 3px; font-size: 12.5px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
@@ -216,7 +216,7 @@
                 <div class="jm-aurora-orb o2"></div>
                 <div class="jm-aurora-orb o3"></div>
                 <svg class="jm-aurora-waves" viewBox="0 0 1200 320" preserveAspectRatio="none">
-                    <path d="M0 215 C280 125, 520 285, 820 180 C990 120, 1110 175, 1200 140 L1200 320 L0 320 Z" fill="rgba(134, 197, 169, 0.22)" />
+                    <path d="M0 215 C280 125, 520 285, 820 180 C990 120, 1110 175, 1200 140 L1200 320 L0 320 Z" fill="rgba(56, 189, 248, 0.22)" />
                     <path d="M0 260 C310 195, 600 300, 900 225 C1040 190, 1130 225, 1200 210 L1200 320 L0 320 Z" fill="rgba(147, 197, 224, 0.18)" />
                 </svg>
             </div>
@@ -235,8 +235,8 @@
                         <div class="hr-kpi-mid">
                             <span class="hr-kpi-val">@Model.ActiveJobs</span>
                             <svg class="hr-kpi-spark" viewBox="0 0 68 26" aria-hidden="true">
-                                <path d="M2 22 L14 18 L26 20 L38 12 L52 8 L66 4 L66 26 L2 26 Z" fill="#458a74" opacity="0.18" />
-                                <path d="M2 22 L14 18 L26 20 L38 12 L52 8 L66 4" fill="none" stroke="#458a74" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M2 22 L14 18 L26 20 L38 12 L52 8 L66 4 L66 26 L2 26 Z" fill="#3b82f6" opacity="0.18" />
+                                <path d="M2 22 L14 18 L26 20 L38 12 L52 8 L66 4" fill="none" stroke="#3b82f6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
                             </svg>
                         </div>
                         <div class="hr-kpi-foot">
@@ -398,7 +398,7 @@
                 if (typeof Chart === 'undefined') return;
                 var dark = document.documentElement.classList.contains('dark');
                 var tc = dark ? '#c9d8d2' : '#33443d';
-                var gc = dark ? 'rgba(154, 219, 194, 0.10)' : 'rgba(54, 114, 96, 0.09)';
+                var gc = dark ? 'rgba(125, 211, 252, 0.10)' : 'rgba(37, 99, 235, 0.09)';
                 Chart.defaults.color = tc;
                 Chart.defaults.borderColor = gc;
                 charts.forEach(function (c) {
@@ -428,17 +428,17 @@
                     document.getElementById('funnelRates').textContent = 'Đã xem ' + d.funnel.rates[1] + '% → Phỏng vấn ' + d.funnel.rates[2] + '% → Trúng tuyển ' + d.funnel.rates[3] + '%';
                     charts.push(new Chart(document.getElementById('chFunnel'), {
                         type: 'bar',
-                        data: { labels: d.funnel.labels, datasets: [{ data: d.funnel.values, backgroundColor: ['#5b72b5', '#4c949c', '#7a6ca8', '#458a74'], borderRadius: 6 }] },
+                        data: { labels: d.funnel.labels, datasets: [{ data: d.funnel.values, backgroundColor: ['#5b72b5', '#4c949c', '#7a6ca8', '#3b82f6'], borderRadius: 6 }] },
                         options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } }
                     }));
                     charts.push(new Chart(document.getElementById('chDaily'), {
                         type: 'line',
-                        data: { labels: d.daily.labels, datasets: [{ data: d.daily.values, borderColor: '#458a74', backgroundColor: 'rgba(69,138,116,.16)', fill: true, tension: .35 }] },
+                        data: { labels: d.daily.labels, datasets: [{ data: d.daily.values, borderColor: '#3b82f6', backgroundColor: 'rgba(69,138,116,.16)', fill: true, tension: .35 }] },
                         options: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
                     }));
                     charts.push(new Chart(document.getElementById('chStatus'), {
                         type: 'doughnut',
-                        data: { labels: d.status.labels, datasets: [{ data: d.status.values, backgroundColor: ['#c2924e', '#5b72b5', '#7a6ca8', '#458a74', '#b85c66'], borderWidth: 0 }] },
+                        data: { labels: d.status.labels, datasets: [{ data: d.status.values, backgroundColor: ['#c2924e', '#5b72b5', '#7a6ca8', '#3b82f6', '#b85c66'], borderWidth: 0 }] },
                         options: { plugins: { legend: { position: 'bottom' } } }
                     }));
                     applyHrChartTheme();

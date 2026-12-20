@@ -73,13 +73,13 @@
         <div class="kpi-grid">
             @if (isSuper || canMod)
             {
-                <div class="kpi" style="--kpi-color:#458a74">
+                <div class="kpi" style="--kpi-color:#3b82f6">
                     <div class="kpi-label">Người dùng mới (30 ngày)</div>
                     <div class="kpi-spark-row">
                         <div class="kpi-value">@(((int)ViewBag.UsersNow).ToString("N0", vi))</div>
                         <svg class="kpi-sparkline" viewBox="0 0 72 28" aria-hidden="true">
-                            <path d="M2 22 L15 18 L28 20 L42 12 L56 9 L70 4 L70 28 L2 28 Z" fill="#458a74" opacity="0.18" />
-                            <path d="M2 22 L15 18 L28 20 L42 12 L56 9 L70 4" fill="none" stroke="#458a74" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 22 L15 18 L28 20 L42 12 L56 9 L70 4 L70 28 L2 28 Z" fill="#3b82f6" opacity="0.18" />
+                            <path d="M2 22 L15 18 L28 20 L42 12 L56 9 L70 4" fill="none" stroke="#3b82f6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </div>
                     <div class="kpi-sub">@Html.Raw(DeltaBadge(ViewBag.UsersDelta)) <span>Tổng: @ViewBag.TotalUsers</span></div>
@@ -109,13 +109,13 @@
             }
             @if (canCnt && !isSuper)
             {
-                <div class="kpi" style="--kpi-color:#458a74">
+                <div class="kpi" style="--kpi-color:#3b82f6">
                     <div class="kpi-label">Bài viết Cẩm nang</div>
                     <div class="kpi-spark-row">
                         <div class="kpi-value">@(ViewBag.PublishedPosts ?? 0)</div>
                         <svg class="kpi-sparkline" viewBox="0 0 72 28" aria-hidden="true">
-                            <path d="M2 21 L18 17 L34 18 L50 11 L70 6 L70 28 L2 28 Z" fill="#458a74" opacity="0.18" />
-                            <path d="M2 21 L18 17 L34 18 L50 11 L70 6" fill="none" stroke="#458a74" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="M2 21 L18 17 L34 18 L50 11 L70 6 L70 28 L2 28 Z" fill="#3b82f6" opacity="0.18" />
+                            <path d="M2 21 L18 17 L34 18 L50 11 L70 6" fill="none" stroke="#3b82f6" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
                         </svg>
                     </div>
                     <div class="kpi-sub"><span class="delta up">Hoạt động</span> <span>Đang hiển thị công khai</span></div>
@@ -216,11 +216,11 @@
     <script>
         (function () {
             var data = @Html.Raw(ViewBag.ChartData);
-            var palette = ['#367260', '#5b72b5', '#b07d3b', '#a8647c', '#4c949c', '#9e5353', '#7a6ca8', '#6a9660'];
+            var palette = ['#2563eb', '#5b72b5', '#b07d3b', '#a8647c', '#4c949c', '#9e5353', '#7a6ca8', '#6a9660'];
             var charts = [];
             function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
             function textColor() { return isDark() ? '#c9d8d2' : '#33443d'; }
-            function gridColor() { return isDark() ? 'rgba(154, 219, 194, 0.10)' : 'rgba(54, 114, 96, 0.09)'; }
+            function gridColor() { return isDark() ? 'rgba(125, 211, 252, 0.10)' : 'rgba(37, 99, 235, 0.09)'; }
             function empty(canvas) {
                 var p = canvas.parentElement; canvas.style.display = 'none';
                 var d = document.createElement('div');
@@ -236,7 +236,7 @@
             if (cGrowth) charts.push(new Chart(cGrowth, {
                 type: 'line',
                 data: { labels: data.growth.labels, datasets: [
-                    { label: 'Người dùng', data: data.growth.users, borderColor: '#458a74', backgroundColor: 'rgba(69, 138, 116, 0.14)', fill: true, tension: .35 },
+                    { label: 'Người dùng', data: data.growth.users, borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.14)', fill: true, tension: .35 },
                     { label: 'Tin tuyển dụng', data: data.growth.jobs, borderColor: '#c2924e', tension: .35 },
                     { label: 'Đơn ứng tuyển', data: data.growth.apps, borderColor: '#6d85c7', tension: .35 }] },
                 options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, scales: scales, plugins: { legend: { position: 'bottom' } } }
@@ -248,7 +248,7 @@
                 if (rolesTotal === 0) empty(cRoles);
                 else charts.push(new Chart(cRoles, {
                     type: 'doughnut',
-                    data: { labels: data.roles.labels, datasets: [{ data: data.roles.values, backgroundColor: ['#458a74', '#6d85c7'], borderWidth: 0 }] },
+                    data: { labels: data.roles.labels, datasets: [{ data: data.roles.values, backgroundColor: ['#3b82f6', '#6d85c7'], borderWidth: 0 }] },
                     options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { position: 'bottom' } } }
                 }));
             }
@@ -269,7 +269,7 @@
                 if (!data.topCategories.values.length) empty(cCats);
                 else charts.push(new Chart(cCats, {
                     type: 'bar',
-                    data: { labels: data.topCategories.labels, datasets: [{ label: 'Số tin', data: data.topCategories.values, backgroundColor: '#458a74', borderRadius: 6 }] },
+                    data: { labels: data.topCategories.labels, datasets: [{ label: 'Số tin', data: data.topCategories.values, backgroundColor: '#3b82f6', borderRadius: 6 }] },
                     options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false, scales: { x: { beginAtZero: true, ticks: { precision: 0 } }, y: { grid: { display: false } } }, plugins: { legend: { display: false } } }
                 }));
             }

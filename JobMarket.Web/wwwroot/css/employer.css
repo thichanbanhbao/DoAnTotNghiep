@@ -79,7 +79,7 @@
 
 .form-input-custom:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(54, 114, 96, 0.1);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .form-textarea-custom {

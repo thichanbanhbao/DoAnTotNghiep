@@ -10,7 +10,7 @@
   top: 0;
   z-index: 90;
   height: 62px;
-  background: rgba(249, 252, 250, 0.82);
+  background: rgba(250, 252, 255, 0.85);
   backdrop-filter: blur(18px) saturate(165%);
   -webkit-backdrop-filter: blur(18px) saturate(165%);
   border-bottom: 1px solid var(--border);
@@ -18,11 +18,11 @@
 }
 
 html.dark .jm-u-topbar {
-  background: rgba(13, 21, 20, 0.84);
+  background: rgba(19, 28, 46, 0.86);
 }
 
 .jm-u-topbar.scrolled {
-  box-shadow: 0 8px 24px -16px rgba(22, 36, 31, 0.18);
+  box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.14);
 }
 
 .jm-u-topbar-inner {
@@ -56,13 +56,13 @@ html.dark .jm-u-topbar {
   width: 33px;
   height: 33px;
   border-radius: 9px;
-  background: linear-gradient(135deg, #367260 0%, #458a74 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
   color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  box-shadow: 0 4px 12px -2px rgba(54, 114, 96, 0.32);
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.32);
 }
 
 .jm-u-brand-text {
@@ -265,14 +265,14 @@ html.dark .jm-u-drop {
 }
 
 .jm-u-btn-primary {
-  background: linear-gradient(135deg, #367260 0%, #438470 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
   border-color: transparent;
   color: #ffffff !important;
-  box-shadow: 0 4px 12px -3px rgba(54, 114, 96, 0.36);
+  box-shadow: 0 4px 12px -3px rgba(37, 99, 235, 0.34);
 }
 
 .jm-u-btn-primary:hover {
-  background: linear-gradient(135deg, #2e6353 0%, #397562 100%);
+  background: linear-gradient(135deg, #1d4ed8 0%, #0369a1 100%);
   color: #ffffff !important;
   transform: translateY(-1px);
 }
@@ -323,7 +323,7 @@ html.dark .jm-u-drop {
   border-bottom: 1px solid var(--border);
 }
 
-/* --- Editorial Dot-Grid + Soft Pastel Aurora + Liquid Glass Hero --- */
+/* --- Editorial Dot-Grid + Sky & Cloud Pastel Aurora + Liquid Glass Hero --- */
 .jm-u-hero {
   position: relative;
   overflow: hidden;
@@ -331,19 +331,19 @@ html.dark .jm-u-drop {
   border-bottom: 1px solid var(--border);
   background-color: var(--bg-light);
   background-image:
-    radial-gradient(rgba(54, 114, 96, 0.14) 1px, transparent 1px),
-    radial-gradient(ellipse 68% 90% at 12% 0%, rgba(142, 207, 181, 0.44), transparent 62%),
-    radial-gradient(ellipse 60% 85% at 88% 12%, rgba(168, 216, 234, 0.40), transparent 62%),
-    linear-gradient(135deg, #edf6f1 0%, #eff5fb 52%, #f7f3ec 100%);
+    radial-gradient(rgba(37, 99, 235, 0.12) 1px, transparent 1px),
+    radial-gradient(ellipse 68% 90% at 12% 0%, rgba(125, 211, 252, 0.45), transparent 62%),
+    radial-gradient(ellipse 60% 85% at 88% 12%, rgba(165, 180, 252, 0.36), transparent 62%),
+    linear-gradient(135deg, #eff6ff 0%, #f0f9ff 52%, #f5f3ff 100%);
   background-size: 22px 22px, 100% 100%, 100% 100%, 100% 100%;
 }
 
 html.dark .jm-u-hero {
   background-image:
-    radial-gradient(rgba(154, 219, 194, 0.11) 1px, transparent 1px),
-    radial-gradient(ellipse 68% 90% at 12% 0%, rgba(110, 196, 164, 0.24), transparent 62%),
-    radial-gradient(ellipse 60% 85% at 88% 12%, rgba(125, 192, 224, 0.20), transparent 62%),
-    linear-gradient(135deg, #0f1b19 0%, #122126 52%, #151c1a 100%);
+    radial-gradient(rgba(125, 211, 252, 0.10) 1px, transparent 1px),
+    radial-gradient(ellipse 68% 90% at 12% 0%, rgba(56, 189, 248, 0.22), transparent 62%),
+    radial-gradient(ellipse 60% 85% at 88% 12%, rgba(129, 140, 248, 0.20), transparent 62%),
+    linear-gradient(135deg, #152238 0%, #192844 52%, #1e2440 100%);
 }
 
 .jm-u-hero-waves {
@@ -380,7 +380,7 @@ html.dark .jm-u-hero {
 }
 
 html.dark .jm-u-live-pill {
-  background: rgba(19, 31, 29, 0.74);
+  background: rgba(26, 37, 58, 0.78);
 }
 
 .jm-u-live-dot {
@@ -401,14 +401,14 @@ html.dark .jm-u-live-pill {
 }
 
 .jm-u-grad-text {
-  background: linear-gradient(125deg, #2d6a57 0%, #3d7a9e 58%, #458a74 100%);
+  background: linear-gradient(125deg, #2563eb 0%, #0284c7 55%, #4f46e5 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 html.dark .jm-u-grad-text {
-  background: linear-gradient(125deg, #9adbc2 0%, #a8d8ea 55%, #cceee0 100%);
+  background: linear-gradient(125deg, #7dd3fc 0%, #93c5fd 55%, #c7d2fe 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -433,14 +433,14 @@ html.dark .jm-u-grad-text {
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(22px) saturate(165%);
   -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid rgba(255, 255, 255, 0.90);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 12px 32px -14px rgba(22, 36, 31, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 32px -14px rgba(37, 99, 235, 0.16);
 }
 
 html.dark .jm-u-search-pill {
-  background: rgba(19, 31, 29, 0.74);
-  border-color: rgba(154, 219, 194, 0.20);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 36px -14px rgba(0, 0, 0, 0.55);
+  background: rgba(26, 37, 58, 0.78);
+  border-color: rgba(125, 211, 252, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 14px 36px -14px rgba(0, 0, 0, 0.48);
 }
 
 .jm-u-sfield {
@@ -475,8 +475,8 @@ html.dark .jm-u-search-pill {
 }
 
 html.dark .jm-u-sfield select option {
-  background: #131f1d;
-  color: #eff5f2;
+  background: #1a253a;
+  color: #f1f5f9;
 }
 
 .jm-u-quick-tags {
@@ -503,7 +503,7 @@ html.dark .jm-u-sfield select option {
 }
 
 html.dark .jm-u-chip {
-  background: rgba(19, 31, 29, 0.70);
+  background: rgba(26, 37, 58, 0.74);
 }
 
 .jm-u-chip:hover {
@@ -758,11 +758,11 @@ html.dark .jm-u-tag.urgent { color: #fcd34d; }
 }
 
 .jm-u-bento-card.pastel-aurora {
-  background: linear-gradient(135deg, #edf6f1 0%, #eff5fb 55%, #f7f3ec 100%);
+  background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 55%, #f5f3ff 100%);
 }
 
 html.dark .jm-u-bento-card.pastel-aurora {
-  background: linear-gradient(135deg, #111f1d 0%, #132227 55%, #161d1b 100%);
+  background: linear-gradient(135deg, #16243b 0%, #1b2c49 55%, #202644 100%);
 }
 
 /* Uniform Top Company Cards */

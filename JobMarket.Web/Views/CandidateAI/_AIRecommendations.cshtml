@@ -17,7 +17,7 @@
         var root = document.getElementById('@uid'), body = root.querySelector('.air-body');
         var FULL = @(ViewData["AIRecFull"] as bool? == true ? "true" : "false");
         function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-        function color(s) { return s >= 75 ? '#458a74' : (s >= 45 ? '#f5a623' : '#e5484d'); }
+        function color(s) { return s >= 75 ? '#3b82f6' : (s >= 45 ? '#f5a623' : '#e5484d'); }
         fetch('@Url.Action("TopJson", "CandidateAI")?take=@take', { credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
             .then(function (d) {
