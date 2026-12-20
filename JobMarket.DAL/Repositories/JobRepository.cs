@@ -46,18 +46,25 @@ namespace JobMarket.DAL.Repositories
             }
 
             // Filter badges (IsHot, IsUrgent, IsNew)
-            if (!string.IsNullOrEmpty(badge))
+            var activeBadges = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!string.IsNullOrWhiteSpace(badge)) activeBadges.Add(badge.Trim());
+            if (badges != null)
             {
-                var b = badge.ToLower();
-                if (b == "hot") query = query.Where(j => j.IsHot);
-                else if (b == "urgent") query = query.Where(j => j.IsUrgent);
-                else if (b == "new") query = query.Where(j => j.IsNew);
+                foreach (var bItem in badges.Where(x => !string.IsNullOrWhiteSpace(x)))
+                    activeBadges.Add(bItem.Trim());
             }
-            if (badges != null && badges.Any())
+            if (activeBadges.Count > 0)
             {
-                if (badges.Contains("Hot") || badges.Contains("hot")) query = query.Where(j => j.IsHot);
-                if (badges.Contains("Urgent") || badges.Contains("urgent") || badges.Contains("Tuyển gấp")) query = query.Where(j => j.IsUrgent);
-                if (badges.Contains("New") || badges.Contains("new") || badges.Contains("Mới nhất")) query = query.Where(j => j.IsNew);
+                bool wantHot = activeBadges.Contains("hot");
+                bool wantUrgent = activeBadges.Contains("urgent") || activeBadges.Contains("Tuyển gấp");
+                bool wantNew = activeBadges.Contains("new") || activeBadges.Contains("Mới nhất");
+                if (wantHot || wantUrgent || wantNew)
+                {
+                    query = query.Where(j =>
+                        (wantHot && j.IsHot) ||
+                        (wantUrgent && j.IsUrgent) ||
+                        (wantNew && j.IsNew));
+                }
             }
 
             // Filter location
@@ -114,32 +121,61 @@ namespace JobMarket.DAL.Repositories
             var jobs = await query.ToListAsync();
 
             // Filter by salaries (in-memory)
-            if (salaries != null && salaries.Any())
+            var cleanSalaries = salaries?.Where(s => !string.IsNullOrWhiteSpace(s)).ToArray();
+            if (cleanSalaries != null && cleanSalaries.Length > 0)
             {
-                jobs = jobs.Where(j => 
+                jobs = jobs.Where(j =>
                 {
+                    var sText = (j.SalaryText ?? "").Trim().ToLowerInvariant();
+                    bool isNegotiable = (!j.SalaryMax.HasValue || j.SalaryMax <= 0) &&
+                                        (string.IsNullOrEmpty(sText) || sText.Contains("thỏa thuận"));
+                    if (isNegotiable)
+                        return cleanSalaries.Contains("Thỏa thuận");
+
                     decimal maxSalary = GetMaxSalary(j);
-                    if (salaries.Contains("Thỏa thuận") && (string.IsNullOrEmpty(j.SalaryText) || j.SalaryText.ToLower().Contains("thỏa thuận"))) return true;
-                    if (salaries.Contains("Dưới 10 triệu") && maxSalary > 0 && maxSalary < 10) return true;
-                    if (salaries.Contains("10 - 15 triệu") && maxSalary >= 10 && maxSalary <= 15) return true;
-                    if (salaries.Contains("15 - 25 triệu") && maxSalary > 15 && maxSalary <= 25) return true;
-                    if (salaries.Contains("Trên 25 triệu") && maxSalary > 25) return true;
+                    if (cleanSalaries.Contains("Dưới 10 triệu") && maxSalary > 0 && maxSalary < 10) return true;
+                    if (cleanSalaries.Contains("10 - 15 triệu") && maxSalary >= 10 && maxSalary <= 15) return true;
+                    if (cleanSalaries.Contains("15 - 25 triệu") && maxSalary > 15 && maxSalary <= 25) return true;
+                    if (cleanSalaries.Contains("Trên 25 triệu") && maxSalary > 25) return true;
                     return false;
                 }).ToList();
             }
 
-            // Filter by experiences (in-memory)
-            if (experiences != null && experiences.Any())
+            // Filter by experiences (checks structured j.Experience column first, then Requirements text fallback)
+            var cleanExperiences = experiences?.Where(e => !string.IsNullOrWhiteSpace(e)).ToArray();
+            if (cleanExperiences != null && cleanExperiences.Length > 0)
             {
-                jobs = jobs.Where(j => 
+                jobs = jobs.Where(j =>
                 {
-                    var req = (j.Requirements ?? "").ToLower();
-                    if (experiences.Contains("Chưa có kinh nghiệm") && (string.IsNullOrEmpty(req) || req.Contains("không yêu cầu") || req.Contains("chưa có"))) return true;
-                    if (experiences.Contains("Dưới 1 năm") && (req.Contains("dưới 1 năm") || req.Contains("< 1 năm") || req.Contains("6 tháng"))) return true;
-                    if (experiences.Contains("1 - 2 năm") && (req.Contains("1 năm") || req.Contains("2 năm") || req.Contains("1-2 năm"))) return true;
-                    if (experiences.Contains("3 - 5 năm") && (req.Contains("3 năm") || req.Contains("4 năm") || req.Contains("5 năm") || req.Contains("3-5 năm"))) return true;
-                    if (experiences.Contains("Trên 5 năm") && (req.Contains("trên 5 năm") || req.Contains("> 5 năm"))) return true;
-                    return false; 
+                    var expCol = (j.Experience ?? "").Trim().ToLowerInvariant();
+                    var req = (j.Requirements ?? "").ToLowerInvariant();
+
+                    if (cleanExperiences.Contains("Chưa có kinh nghiệm"))
+                    {
+                        if (expCol == "none" || expCol.Contains("chưa có") || expCol.Contains("không yêu cầu")) return true;
+                        if (string.IsNullOrEmpty(expCol) && (string.IsNullOrEmpty(req) || req.Contains("không yêu cầu") || req.Contains("chưa có") || req.Contains("fresher") || req.Contains("sinh viên"))) return true;
+                    }
+                    if (cleanExperiences.Contains("Dưới 1 năm"))
+                    {
+                        if (expCol == "junior" || expCol.Contains("dưới 1")) return true;
+                        if (string.IsNullOrEmpty(expCol) && (req.Contains("dưới 1 năm") || req.Contains("< 1 năm") || req.Contains("6 tháng"))) return true;
+                    }
+                    if (cleanExperiences.Contains("1 - 2 năm"))
+                    {
+                        if (expCol == "1-2" || expCol.Contains("1 - 2") || expCol.Contains("1-2")) return true;
+                        if (string.IsNullOrEmpty(expCol) && (req.Contains("1 năm") || req.Contains("2 năm") || req.Contains("1-2 năm") || req.Contains("2+ years"))) return true;
+                    }
+                    if (cleanExperiences.Contains("3 - 5 năm"))
+                    {
+                        if (expCol == "3-5" || expCol.Contains("3 - 5") || expCol.Contains("3-5")) return true;
+                        if (string.IsNullOrEmpty(expCol) && (req.Contains("3 năm") || req.Contains("4 năm") || req.Contains("5 năm") || req.Contains("3-5 năm") || req.Contains("3+ years"))) return true;
+                    }
+                    if (cleanExperiences.Contains("Trên 5 năm"))
+                    {
+                        if (expCol == "senior" || expCol.Contains("trên 5")) return true;
+                        if (string.IsNullOrEmpty(expCol) && (req.Contains("trên 5 năm") || req.Contains("> 5 năm") || req.Contains("6 năm") || req.Contains("7 năm") || req.Contains("5+ years"))) return true;
+                    }
+                    return false;
                 }).ToList();
             }
 
