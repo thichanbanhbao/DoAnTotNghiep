@@ -36,7 +36,7 @@
     }
     else
     {
-        <form asp-action="Analyze" method="post" id="caiForm" class="cai-card cai-form">
+        <form asp-action="Analyze" method="get" id="caiForm" class="cai-card cai-form">
             <div class="cai-grid2">
                 <div>
                     <label for="resumeId"><span class="cai-step">1</span> Chọn CV của bạn</label>
@@ -79,6 +79,10 @@
         f.addEventListener('submit', function () {
             document.getElementById('caiLoading').hidden = false;
             document.getElementById('caiSubmit').disabled = true;
+        });
+        window.addEventListener('pageshow', function () {
+            document.getElementById('caiLoading').hidden = true;
+            document.getElementById('caiSubmit').disabled = false;
         });
         var filter = document.getElementById('jobFilter'), sel = document.getElementById('jobId');
         var all = Array.prototype.map.call(sel.options, function (o) { return { v: o.value, t: o.text, s: o.selected }; });
