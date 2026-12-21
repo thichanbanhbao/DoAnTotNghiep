@@ -5,6 +5,8 @@
     int initialTemplateId = ViewBag.TemplateId != null ? (int)ViewBag.TemplateId : 1;
     string initialColor = ViewBag.ThemeColor as string ?? "";
     string initialIndustry = ViewBag.Industry as string ?? "";
+    string initialLang = ViewBag.InitialLang as string ?? "vi";
+    bool isCloned = ViewBag.IsCloned as bool? ?? false;
 }
 
 @section Styles {
@@ -74,8 +76,8 @@
                 <span>Gợi ý viết CV</span>
             </div>
             <div class="sidebar-item" data-panel="libraryPanel">
-                <i class="fas fa-book-open"></i>
-                <span>CV Mẫu ngành</span>
+                <i class="fas fa-magic"></i>
+                <span>CV theo vị trí</span>
             </div>
         </div>
 
@@ -299,55 +301,96 @@
                 </div>
             </div>
 
-            <!-- 6. INDUSTRY SAMPLE LIBRARY PANEL -->
+            <!-- 6. POSITION SAMPLE GENERATOR PANEL -->
             <div class="cv-panel" id="libraryPanel" style="display: none;">
                 <div class="panel-header">
-                    <h3><i class="fas fa-book-open text-success"></i> Thư viện CV mẫu theo ngành</h3>
+                    <h3><i class="fas fa-magic" style="color:var(--primary);"></i> Sinh CV mẫu theo vị trí</h3>
                     <span class="close-panel">&times;</span>
                 </div>
                 <div class="panel-body">
-                    <p style="font-size:12px; color:#64748b; margin-bottom:12px;">Áp dụng nhanh toàn bộ nội dung CV mẫu chuyên nghiệp theo đúng ngành nghề bạn ứng tuyển:</p>
-                    <div class="library-list">
-                        <div class="library-card" onclick="applyIndustryPreset('it')">
-                            <i class="fas fa-laptop-code"></i>
-                            <div>
-                                <strong>Công nghệ thông tin (IT / Phần mềm)</strong>
-                                <span>Fullstack Developer, Backend, AI Engineer</span>
-                            </div>
+                    <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Chọn ngôn ngữ và vị trí ứng tuyển để sinh ngay toàn bộ nội dung CV mẫu chuẩn ATS cho vị trí đó:</p>
+
+                    <div class="control-group">
+                        <label>NGÔN NGỮ NỘI DUNG CV</label>
+                        <div class="btn-chip-group" id="editorLangPills">
+                            <button type="button" class="btn-chip @(initialLang != "en" ? "active" : "")" data-lang="vi" onclick="setEditorSampleLang('vi', this)">Tiếng Việt</button>
+                            <button type="button" class="btn-chip @(initialLang == "en" ? "active" : "")" data-lang="en" onclick="setEditorSampleLang('en', this)">Tiếng Anh</button>
                         </div>
-                        <div class="library-card" onclick="applyIndustryPreset('marketing')">
-                            <i class="fas fa-bullhorn"></i>
-                            <div>
-                                <strong>Marketing &amp; Truyền thông</strong>
-                                <span>Digital Marketing, Content, SEO/Ads</span>
+                    </div>
+
+                    <div class="control-group">
+                        <label for="editorPositionSelect">CHỌN VỊ TRÍ ỨNG TUYỂN (16 VỊ TRÍ)</label>
+                        <select id="editorPositionSelect" class="form-control"></select>
+                        <button type="button" class="btn-add-custom-sec" style="margin-top:10px;" onclick="applySelectedEditorPosition()">
+                            <i class="fas fa-bolt"></i> Sinh nội dung theo vị trí này
+                        </button>
+                    </div>
+
+                    <div class="control-group" style="margin-bottom:0;">
+                        <label>CHỌN NHANH VỊ TRÍ PHỔ BIẾN</label>
+                        <div class="library-list">
+                            <div class="library-card" onclick="applyIndustryPreset('it_dotnet')">
+                                <i class="fas fa-laptop-code"></i>
+                                <div>
+                                    <strong>Backend .NET / ASP.NET Core</strong>
+                                    <span>C#, Web API, EF Core, SQL Server</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="library-card" onclick="applyIndustryPreset('sales')">
-                            <i class="fas fa-chart-line"></i>
-                            <div>
-                                <strong>Kinh doanh &amp; Bán hàng (Sales / BD)</strong>
-                                <span>Business Development, Account Manager</span>
+                            <div class="library-card" onclick="applyIndustryPreset('it_frontend')">
+                                <i class="fas fa-code"></i>
+                                <div>
+                                    <strong>Frontend ReactJS / TypeScript</strong>
+                                    <span>React, Next.js, TailwindCSS, UI/UX</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="library-card" onclick="applyIndustryPreset('finance')">
-                            <i class="fas fa-coins"></i>
-                            <div>
-                                <strong>Tài chính - Kế toán - Kiểm toán</strong>
-                                <span>Kế toán tổng hợp, Chuyên viên Tài chính</span>
+                            <div class="library-card" onclick="applyIndustryPreset('sales')">
+                                <i class="fas fa-chart-line"></i>
+                                <div>
+                                    <strong>Nhân viên Kinh doanh B2B / Sales</strong>
+                                    <span>Phát triển khách hàng, Đàm phán, CRM</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="library-card" onclick="applyIndustryPreset('hr')">
-                            <i class="fas fa-users"></i>
-                            <div>
-                                <strong>Nhân sự &amp; Tuyển dụng (HR / TA)</strong>
-                                <span>Talent Acquisition, HR Generalist, C&amp;B</span>
+                            <div class="library-card" onclick="applyIndustryPreset('marketing')">
+                                <i class="fas fa-bullhorn"></i>
+                                <div>
+                                    <strong>Digital Marketing &amp; Performance</strong>
+                                    <span>Facebook/Google Ads, SEO, Content</span>
+                                </div>
                             </div>
-                        </div>
-                        <div class="library-card" onclick="applyIndustryPreset('fresher')">
-                            <i class="fas fa-user-graduate"></i>
-                            <div>
-                                <strong>Sinh viên mới ra trường / Thực tập</strong>
-                                <span>Fresher / Intern đa ngành nghề</span>
+                            <div class="library-card" onclick="applyIndustryPreset('logistics')">
+                                <i class="fas fa-shipping-fast"></i>
+                                <div>
+                                    <strong>Nhân viên Hiện trường &amp; XNK</strong>
+                                    <span>Hải quan VNACCS, Cảng/Kho, Chứng từ</span>
+                                </div>
+                            </div>
+                            <div class="library-card" onclick="applyIndustryPreset('finance')">
+                                <i class="fas fa-coins"></i>
+                                <div>
+                                    <strong>Kế toán Tổng hợp &amp; Thuế</strong>
+                                    <span>Báo cáo tài chính VAS, SAP, MISA</span>
+                                </div>
+                            </div>
+                            <div class="library-card" onclick="applyIndustryPreset('hr')">
+                                <i class="fas fa-users"></i>
+                                <div>
+                                    <strong>Tuyển dụng &amp; Nhân sự (HR / C&amp;B)</strong>
+                                    <span>Sàng lọc ATS, Onboarding, Luật LĐ</span>
+                                </div>
+                            </div>
+                            <div class="library-card" onclick="applyIndustryPreset('fresher')">
+                                <i class="fas fa-user-graduate"></i>
+                                <div>
+                                    <strong>Thực tập sinh / Fresher IT</strong>
+                                    <span>Sinh viên mới ra trường / Đồ án thực tế</span>
+                                </div>
+                            </div>
+                            <div class="library-card" onclick="applyIndustryPreset('blank')">
+                                <i class="far fa-file"></i>
+                                <div>
+                                    <strong>Làm trống khung CV từ đầu</strong>
+                                    <span>Xóa gợi ý để tự nhập từ khung trắng</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -715,13 +758,15 @@
 </div>
 
 @section Scripts {
-    
     <script src="~/js/ck-integration.js" asp-append-version="true"></script>
+    <script src="~/js/cv-position-presets.js" asp-append-version="true"></script>
     <script>
         window.currentResumeId = @(Model?.ResumeID ?? 0);
         window.initialTemplateId = @initialTemplateId;
         window.initialThemeColor = '@Html.Raw(initialColor)';
         window.initialIndustry = '@Html.Raw(initialIndustry)';
+        window.initialLang = '@Html.Raw(initialLang)';
+        window.isClonedFromExisting = @(isCloned ? "true" : "false");
     </script>
     <script src="~/js/cv-editor.js" asp-append-version="true"></script>
 }

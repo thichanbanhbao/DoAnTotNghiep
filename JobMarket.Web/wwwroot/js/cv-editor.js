@@ -206,8 +206,10 @@
             var font = savedRoot.getAttribute('data-font') || "'Be Vietnam Pro', sans-serif";
             var fsize = savedRoot.getAttribute('data-fontsize') || '14';
             var lh = savedRoot.getAttribute('data-lineheight') || '1.6';
+            var lang = savedRoot.getAttribute('data-lang') || 'vi';
 
             paper.innerHTML = savedRoot.innerHTML;
+            paper.setAttribute('data-lang', lang);
             switchTemplate(parseInt(tpl, 10), true);
             if (layout && layout !== 'auto') {
                 setLayoutMode(layout);
@@ -630,39 +632,109 @@
         }
     };
 
-    window.applyIndustryPreset = function (industryKey, silent) {
-        var preset = INDUSTRY_PRESETS[industryKey];
+    var currentEditorLang = 'vi';
+
+    window.setEditorSampleLang = function (lang, btnEl) {
+        currentEditorLang = (lang === 'en') ? 'en' : 'vi';
+        var group = document.getElementById('editorLangPills');
+        if (group) {
+            group.querySelectorAll('.btn-chip').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-lang') === currentEditorLang);
+            });
+        } else if (btnEl) {
+            btnEl.classList.add('active');
+        }
+    };
+
+    window.applySelectedEditorPosition = function () {
+        var sel = document.getElementById('editorPositionSelect');
+        var posKey = (sel && sel.value) ? sel.value : 'it_dotnet';
+        window.applyIndustryPreset(posKey, false, currentEditorLang);
+    };
+
+    window.applyIndustryPreset = function (industryKey, silent, langOpt) {
+        var lg = (langOpt || currentEditorLang) === 'en' ? 'en' : 'vi';
+        var preset = (window.JM_CV_POSITIONS && window.JM_CV_POSITIONS.getPreset)
+            ? window.JM_CV_POSITIONS.getPreset(industryKey, lg)
+            : INDUSTRY_PRESETS[industryKey];
         if (!preset) return;
-        if (!silent && !window.confirm('Áp dụng bộ nội dung CV mẫu cho ngành này? Nội dung trên trang giấy hiện tại sẽ được cập nhật theo mẫu ngành đã chọn.')) {
+
+        var confirmMsg = (industryKey === 'blank')
+            ? 'Làm trống khung CV về trạng thái bắt đầu từ đầu? Nội dung mẫu trên giấy hiện tại sẽ được xóa bỏ.'
+            : 'Sinh nội dung CV mẫu theo vị trí & ngôn ngữ đã chọn? Nội dung trên trang giấy hiện tại sẽ được cập nhật theo mẫu mới.';
+
+        if (!silent && !window.confirm(confirmMsg)) {
             return;
         }
 
-        var titleEl = document.getElementById('cvTitleEditable');
-        if (titleEl && !silent) titleEl.innerText = preset.title;
+        var paper = document.getElementById('cvPaper');
+        if (paper) {
+            paper.setAttribute('data-lang', lg);
+        }
 
-        var setHtml = function (id, val) {
-            var el = document.getElementById(id);
+        var posSelect = document.getElementById('editorPositionSelect');
+        if (posSelect && industryKey && industryKey !== 'blank') {
+            var normalizedKey = (industryKey === 'it') ? 'it_dotnet' : industryKey;
+            if (posSelect.querySelector('option[value="' + normalizedKey + '"]')) {
+                posSelect.value = normalizedKey;
+            }
+        }
+
+        var titleEl = document.getElementById('cvTitleEditable');
+        if (titleEl && preset.title) {
+            titleEl.innerText = preset.title;
+        }
+
+        var setField = function (id, fallbackSelector, val) {
+            var el = document.getElementById(id) || (paper ? paper.querySelector(fallbackSelector) : null);
             if (el) el.innerHTML = val;
         };
 
-        setHtml('cvFieldName', preset.name);
-        setHtml('cvFieldRole', preset.role);
-        setHtml('cvFieldDob', preset.dob);
-        setHtml('cvFieldPhone', preset.phone);
-        setHtml('cvFieldEmail', preset.email);
-        setHtml('cvFieldGender', preset.gender);
-        setHtml('cvFieldAddress', preset.address);
-        setHtml('cvFieldWebsite', preset.website);
-        setHtml('cvFieldObjective', preset.objective);
+        setField('cvFieldName', '.cv-name', preset.name);
+        setField('cvFieldRole', '.cv-job-title', preset.role);
+        setField('cvFieldDob', '.cv-contact-grid .contact-item:nth-child(1) span', preset.dob);
+        setField('cvFieldPhone', '.cv-contact-grid .contact-item:nth-child(2) span', preset.phone);
+        setField('cvFieldEmail', '.cv-contact-grid .contact-item:nth-child(3) span', preset.email);
+        setField('cvFieldGender', '.cv-contact-grid .contact-item:nth-child(4) span', preset.gender);
+        setField('cvFieldAddress', '.cv-contact-grid .contact-item:nth-child(5) span', preset.address);
+        setField('cvFieldWebsite', '.cv-contact-grid .contact-item:nth-child(6) span', preset.website);
+        setField('cvFieldObjective', '.cv-paper-section[data-section="objective"] .section-content', preset.objective);
 
-        var expContainer = document.getElementById('cvFieldExperience');
+        if (paper && window.JM_CV_POSITIONS && window.JM_CV_POSITIONS.getLabels) {
+            var L = window.JM_CV_POSITIONS.getLabels(lg);
+            var sectionTitleMap = {
+                objective: L.objective,
+                experience: L.experience,
+                projects: L.projects,
+                education: L.education,
+                skills: L.skills,
+                certificates: L.certs,
+                languages: L.languages,
+                activity: L.activities,
+                awards: L.awards,
+                interests: L.interests,
+                references: L.references
+            };
+            Object.keys(sectionTitleMap).forEach(function (secKey) {
+                var secEl = paper.querySelector('.cv-paper-section[data-section="' + secKey + '"]');
+                if (secEl) {
+                    var h2 = secEl.querySelector('.section-title');
+                    if (h2) h2.innerText = sectionTitleMap[secKey];
+                    secEl.setAttribute('data-title', sectionTitleMap[secKey]);
+                }
+            });
+        }
+
+        var delLabel = (lg === 'en') ? 'Delete' : 'Xóa';
+
+        var expContainer = document.getElementById('cvFieldExperience') || (paper ? paper.querySelector('.cv-paper-section[data-section="experience"] .entries-container') : null);
         if (expContainer) {
             expContainer.innerHTML =
                 '<div class="experience-item entry-wrapper">' +
                     '<div class="entry-toolbar">' +
                         '<button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>' +
                         '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
-                        '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>' +
+                        '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                     '</div>' +
                     '<div class="exp-date" contenteditable="true">' + preset.expDate + '</div>' +
                     '<div class="exp-content">' +
@@ -672,14 +744,14 @@
                 '</div>';
         }
 
-        var eduContainer = document.getElementById('cvFieldEducation');
+        var eduContainer = document.getElementById('cvFieldEducation') || (paper ? paper.querySelector('.cv-paper-section[data-section="education"] .entries-container') : null);
         if (eduContainer) {
             eduContainer.innerHTML =
                 '<div class="experience-item entry-wrapper">' +
                     '<div class="entry-toolbar">' +
                         '<button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>' +
                         '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
-                        '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>' +
+                        '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                     '</div>' +
                     '<div class="exp-date" contenteditable="true">' + preset.eduDate + '</div>' +
                     '<div class="exp-content">' +
@@ -689,14 +761,14 @@
                 '</div>';
         }
 
-        var skillsContainer = document.getElementById('cvFieldSkills');
+        var skillsContainer = document.getElementById('cvFieldSkills') || (paper ? paper.querySelector('.cv-paper-section[data-section="skills"] .skills-container') : null);
         if (skillsContainer && preset.skills) {
             skillsContainer.innerHTML = preset.skills.map(function (sk) {
                 return '<div class="skill-chip-item entry-wrapper" data-level="85">' +
                     '<div class="entry-toolbar">' +
                         '<button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, 10)" title="Tăng %">+</button>' +
                         '<button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, -10)" title="Giảm %">-</button>' +
-                        '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">Xóa</button>' +
+                        '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                     '</div>' +
                     '<span class="skill-name" contenteditable="true">' + sk + '</span>' +
                     '<div class="skill-level-bar"><div class="skill-level-fill" style="width:85%"></div></div>' +
@@ -704,6 +776,94 @@
             }).join('');
         }
 
+        var certContainer = document.getElementById('cvFieldCertificates') || (paper ? paper.querySelector('.cv-paper-section[data-section="certificates"] .entries-container') : null);
+        if (certContainer && preset.certs) {
+            var certItems = String(preset.certs).split('•').map(function (x) { return x.trim(); }).filter(Boolean);
+            if (certItems.length === 0) certItems = [preset.certs];
+            var certYear = (industryKey === 'blank') ? 'YYYY' : '2025';
+            certContainer.innerHTML = certItems.map(function (ct) {
+                return '<div class="experience-item entry-wrapper">' +
+                    '<div class="entry-toolbar">' +
+                        '<button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>' +
+                        '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
+                        '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
+                    '</div>' +
+                    '<div class="exp-date" contenteditable="true">' + certYear + '</div>' +
+                    '<div class="exp-content"><strong contenteditable="true">' + ct + '</strong></div>' +
+                '</div>';
+            }).join('');
+        }
+
+        if (paper) {
+            var langSec = paper.querySelector('.cv-paper-section[data-section="languages"]');
+            var langContent = langSec ? langSec.querySelector('.section-content') : null;
+            if (langContent) {
+                if (industryKey === 'blank') {
+                    langContent.innerHTML = 'Nhập nội dung tại đây';
+                } else if (lg === 'en') {
+                    langContent.innerHTML = '• <strong>English:</strong> Professional working proficiency in communication and documentation.<br/>• <strong>Vietnamese:</strong> Native proficiency.';
+                } else {
+                    langContent.innerHTML = '• <strong>Tiếng Anh:</strong> Giao tiếp công việc và đọc hiểu tài liệu chuyên ngành tốt.';
+                }
+            }
+
+            // Đồng bộ mục Dự án & Hoạt động để không rò rỉ nội dung IT mặc định sang các ngành khác hoặc khung CV trắng
+            var projSec = paper.querySelector('.cv-paper-section[data-section="projects"]');
+            var actSec = paper.querySelector('.cv-paper-section[data-section="activity"]');
+            if (projSec) {
+                var projContainer = projSec.querySelector('.entries-container');
+                var projPlaceholderTitle = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : ((lg === 'en') ? ('Key Initiative — ' + preset.role) : ('Dự án tiêu biểu — ' + preset.role));
+                var projPlaceholderRole = (industryKey === 'blank') ? 'Vị trí công việc' : preset.expRole;
+                var projPlaceholderDesc = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : (preset.expBullets && preset.expBullets[0] ? preset.expBullets[0] : preset.objective);
+                if (projContainer) {
+                    projContainer.innerHTML =
+                        '<div class="experience-item entry-wrapper">' +
+                            '<div class="entry-toolbar">' +
+                                '<button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>' +
+                                '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
+                                '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
+                            '</div>' +
+                            '<div class="exp-date" contenteditable="true">' + preset.expDate + '</div>' +
+                            '<div class="exp-content">' +
+                                '<strong contenteditable="true">' + projPlaceholderTitle + '</strong> | <span contenteditable="true" class="exp-role-highlight">' + projPlaceholderRole + '</span>' +
+                                '<div contenteditable="true" class="exp-desc">' + projPlaceholderDesc + '</div>' +
+                            '</div>' +
+                        '</div>';
+                }
+                if (industryKey === 'blank') {
+                    projSec.classList.add('section-hidden');
+                }
+            }
+
+            if (actSec) {
+                var actContainer = actSec.querySelector('.entries-container');
+                if (actContainer) {
+                    var actTitle = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : ((lg === 'en') ? 'Professional Community & Volunteering' : 'Hoạt động Chuyên môn & Cộng đồng');
+                    var actRole = (industryKey === 'blank') ? 'Vị trí công việc' : ((lg === 'en') ? 'Active Member' : 'Thành viên tích cực');
+                    var actDesc = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : ((lg === 'en') ? 'Participated in industry workshops, mentoring programs, and team-building initiatives.' : 'Tham gia các hội thảo chuyên ngành, chia sẻ kinh nghiệm thực tiễn và hoạt động gắn kết đội ngũ.');
+                    actContainer.innerHTML =
+                        '<div class="experience-item entry-wrapper">' +
+                            '<div class="entry-toolbar">' +
+                                '<button type="button" class="btn-tool-move move-up" onclick="moveUp(this)"><i class="fas fa-arrow-up"></i></button>' +
+                                '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
+                                '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
+                            '</div>' +
+                            '<div class="exp-date" contenteditable="true">' + preset.eduDate + '</div>' +
+                            '<div class="exp-content">' +
+                                '<strong contenteditable="true">' + actTitle + '</strong> | <span contenteditable="true">' + actRole + '</span><br/>' +
+                                '<span contenteditable="true">' + actDesc + '</span>' +
+                            '</div>' +
+                        '</div>';
+                }
+                if (industryKey === 'blank') {
+                    actSec.classList.add('section-hidden');
+                }
+            }
+        }
+
+        if (typeof refreshSectionsManagerUI === 'function') {
+            refreshSectionsManagerUI();
+        }
         recordHistory();
     };
 
@@ -739,9 +899,10 @@
         var font = paper.getAttribute('data-font') || "'Be Vietnam Pro', sans-serif";
         var fsize = paper.getAttribute('data-fontsize') || '14';
         var lh = paper.getAttribute('data-lineheight') || '1.6';
+        var lang = paper.getAttribute('data-lang') || currentEditorLang || 'vi';
 
         var wrappedHtml =
-            '<div class="cv-saved-state" data-tpl="' + tpl + '" data-layout="' + layout + '" data-theme="' + theme + '" data-font="' + font + '" data-fontsize="' + fsize + '" data-lineheight="' + lh + '">' +
+            '<div class="cv-saved-state" data-tpl="' + tpl + '" data-layout="' + layout + '" data-theme="' + theme + '" data-font="' + font + '" data-fontsize="' + fsize + '" data-lineheight="' + lh + '" data-lang="' + lang + '">' +
                 clone.innerHTML +
             '</div>';
 
@@ -842,6 +1003,15 @@
     document.addEventListener('DOMContentLoaded', function () {
         restoreSavedWrapperIfPresent();
 
+        var paperEl = document.getElementById('cvPaper');
+        var initLang = (window.initialLang === 'en') ? 'en' : ((paperEl && paperEl.getAttribute('data-lang') === 'en') ? 'en' : 'vi');
+        window.setEditorSampleLang(initLang);
+
+        var editorPosSel = document.getElementById('editorPositionSelect');
+        if (editorPosSel && window.JM_CV_POSITIONS && window.JM_CV_POSITIONS.buildOptionsHtml) {
+            editorPosSel.innerHTML = window.JM_CV_POSITIONS.buildOptionsHtml(window.initialIndustry || 'it_dotnet');
+        }
+
         if (!window.currentResumeId || window.currentResumeId === 0) {
             var initTpl = window.initialTemplateId || 1;
             switchTemplate(initTpl, false);
@@ -849,8 +1019,8 @@
             if (window.initialThemeColor) {
                 applyThemeColor(window.initialThemeColor);
             }
-            if (window.initialIndustry && INDUSTRY_PRESETS[window.initialIndustry]) {
-                window.applyIndustryPreset(window.initialIndustry, true);
+            if (!window.isClonedFromExisting && (window.initialIndustry || window.initialLang === 'en')) {
+                window.applyIndustryPreset(window.initialIndustry || 'it_dotnet', true, initLang);
             }
         }
 

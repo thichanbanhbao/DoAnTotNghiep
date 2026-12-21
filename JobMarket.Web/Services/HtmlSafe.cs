@@ -25,7 +25,9 @@ namespace JobMarket.Web.Services
             s.AllowedAttributes.Clear();
             foreach (var a in new[]
             {
-                "href","src","alt","title","width","height","colspan","rowspan","target","style","class","align","color","face","size"
+                "href","src","alt","title","width","height","colspan","rowspan","target","style","class","align","color","face","size",
+                "data-tpl","data-layout","data-theme","data-font","data-fontsize","data-lineheight","data-lang",
+                "data-section","data-col","data-title","data-level"
             }) s.AllowedAttributes.Add(a);
 
             s.AllowedSchemes.Clear();

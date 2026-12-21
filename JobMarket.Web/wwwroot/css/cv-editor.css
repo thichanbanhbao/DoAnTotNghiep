@@ -218,9 +218,9 @@
 }
 
 .sidebar-item.active {
-    color: #4ade80;
-    background: rgba(74, 222, 128, 0.1);
-    border-left-color: #2563eb;
+    color: #60a5fa;
+    background: rgba(59, 130, 246, 0.14);
+    border-left-color: #3b82f6;
 }
 
 /* --- Floating Panels --- */
@@ -352,9 +352,9 @@
 }
 
 .btn-chip.active {
-    background: #dcfce7;
-    border-color: #2563eb;
-    color: #15803d;
+    background: var(--primary-soft, #eff6ff);
+    border-color: var(--primary, #2563eb);
+    color: var(--primary, #2563eb);
 }
 
 /* --- Switch Templates Grid in Sidebar --- */
@@ -382,8 +382,8 @@
 }
 
 .tpl-switch-item.active {
-    border-color: #2563eb;
-    background: #dcfce7;
+    border-color: var(--primary, #2563eb);
+    background: var(--primary-soft, #eff6ff);
 }
 
 .tpl-badge-num {
@@ -959,6 +959,11 @@
     margin-bottom: 4px;
 }
 
+.cv-a4-page[data-lang="en"].cv-tpl-2 .cv-contact-grid::before,
+.cv-a4-page[data-lang="en"].layout-sidebar-left .cv-contact-grid::before {
+    content: 'CONTACT INFO';
+}
+
 .cv-a4-page.cv-tpl-2 .contact-item,
 .cv-a4-page.layout-sidebar-left .contact-item {
     color: rgba(255,255,255,0.95);
@@ -1235,12 +1240,14 @@
     color: #fff;
 }
 
-/* --- Dark Mode Support & A4 Paper Isolation --- */
-html.dark .cv-editor-wrapper {
+/* --- Dark Mode Support (html.dark & [data-theme="dark"]) & A4 Paper Isolation --- */
+html.dark .cv-editor-wrapper,
+[data-theme="dark"] .cv-editor-wrapper {
     background: #0b1120;
 }
 
-html.dark .cv-top-nav {
+html.dark .cv-top-nav,
+[data-theme="dark"] .cv-top-nav {
     background: var(--bg-white);
     border-bottom-color: var(--border);
 }
@@ -1248,7 +1255,11 @@ html.dark .cv-top-nav {
 html.dark .btn-back-tpl,
 html.dark .cv-title-box,
 html.dark .nav-tool,
-html.dark .btn-preview {
+html.dark .btn-preview,
+[data-theme="dark"] .btn-back-tpl,
+[data-theme="dark"] .cv-title-box,
+[data-theme="dark"] .nav-tool,
+[data-theme="dark"] .btn-preview {
     background: var(--surface-2);
     border-color: var(--border);
     color: var(--text-dark);
@@ -1256,40 +1267,58 @@ html.dark .btn-preview {
 
 html.dark .btn-back-tpl:hover,
 html.dark .nav-tool:hover,
-html.dark .btn-preview:hover {
+html.dark .btn-preview:hover,
+[data-theme="dark"] .btn-back-tpl:hover,
+[data-theme="dark"] .nav-tool:hover,
+[data-theme="dark"] .btn-preview:hover {
     background: var(--border);
     color: var(--text-dark);
 }
 
-html.dark .cv-status {
+html.dark .cv-status,
+[data-theme="dark"] .cv-status {
     color: var(--text-dark);
 }
 
-html.dark .nav-divider {
+html.dark .nav-divider,
+[data-theme="dark"] .nav-divider {
     background: var(--border);
 }
 
-html.dark .cv-panel {
+html.dark .cv-panel,
+[data-theme="dark"] .cv-panel {
     background: var(--bg-white);
     border-color: var(--border);
     color: var(--text-body);
 }
 
-html.dark .panel-header {
+html.dark .cv-panel .form-control,
+[data-theme="dark"] .cv-panel .form-control {
+    background-color: var(--surface-2);
+    border-color: var(--border);
+    color: var(--text-dark);
+}
+
+html.dark .panel-header,
+[data-theme="dark"] .panel-header {
     background: var(--surface-2);
     border-bottom-color: var(--border);
 }
 
 html.dark .panel-header h3,
-html.dark .close-panel {
+html.dark .close-panel,
+[data-theme="dark"] .panel-header h3,
+[data-theme="dark"] .close-panel {
     color: var(--text-dark);
 }
 
-html.dark .control-group label {
+html.dark .control-group label,
+[data-theme="dark"] .control-group label {
     color: var(--text-muted) !important;
 }
 
-html.dark .range-wrapper {
+html.dark .range-wrapper,
+[data-theme="dark"] .range-wrapper {
     color: var(--text-muted);
 }
 
@@ -1298,7 +1327,13 @@ html.dark .tpl-switch-item,
 html.dark .sec-toggle-row,
 html.dark .sec-order-row,
 html.dark .suggestions-list-box li,
-html.dark .library-card {
+html.dark .library-card,
+[data-theme="dark"] .btn-chip,
+[data-theme="dark"] .tpl-switch-item,
+[data-theme="dark"] .sec-toggle-row,
+[data-theme="dark"] .sec-order-row,
+[data-theme="dark"] .suggestions-list-box li,
+[data-theme="dark"] .library-card {
     background: var(--surface-2);
     border-color: var(--border);
     color: var(--text-body);
@@ -1307,58 +1342,79 @@ html.dark .library-card {
 html.dark .btn-chip:hover,
 html.dark .tpl-switch-item:hover,
 html.dark .suggestions-list-box li:hover,
-html.dark .library-card:hover {
-    border-color: #2563eb;
-    background: rgba(37, 99, 235, 0.12);
+html.dark .library-card:hover,
+[data-theme="dark"] .btn-chip:hover,
+[data-theme="dark"] .tpl-switch-item:hover,
+[data-theme="dark"] .suggestions-list-box li:hover,
+[data-theme="dark"] .library-card:hover {
+    border-color: var(--primary, #2563eb);
+    background: rgba(59, 130, 246, 0.14);
     color: var(--text-dark);
 }
 
 html.dark .btn-chip.active,
-html.dark .tpl-switch-item.active {
-    background: rgba(37, 99, 235, 0.2);
-    border-color: #2563eb;
-    color: #4ade80;
+html.dark .tpl-switch-item.active,
+[data-theme="dark"] .btn-chip.active,
+[data-theme="dark"] .tpl-switch-item.active {
+    background: rgba(59, 130, 246, 0.22);
+    border-color: var(--primary, #3b82f6);
+    color: #93c5fd;
 }
 
 html.dark .tpl-switch-item strong,
-html.dark .library-card strong {
+html.dark .library-card strong,
+[data-theme="dark"] .tpl-switch-item strong,
+[data-theme="dark"] .library-card strong {
     color: var(--text-dark);
 }
 
 html.dark .tpl-switch-item span,
-html.dark .library-card span {
+html.dark .library-card span,
+[data-theme="dark"] .tpl-switch-item span,
+[data-theme="dark"] .library-card span {
     color: var(--text-muted);
 }
 
-html.dark .cv-tip-bar {
+html.dark .cv-tip-bar,
+[data-theme="dark"] .cv-tip-bar {
     background: var(--bg-white);
     color: var(--text-body);
     border: 1px solid var(--border);
-    border-left: 4px solid #2563eb;
+    border-left: 4px solid var(--primary, #2563eb);
 }
 
 /* Keep A4 CV paper in print/light mode regardless of UI theme */
-html.dark .cv-a4-page {
+html.dark .cv-a4-page,
+[data-theme="dark"] .cv-a4-page {
+    background: #ffffff;
     color: #1e293b;
 }
 
 html.dark .cv-a4-page h1,
 html.dark .cv-a4-page h2,
 html.dark .cv-a4-page h3,
-html.dark .cv-a4-page h4 {
+html.dark .cv-a4-page h4,
+[data-theme="dark"] .cv-a4-page h1,
+[data-theme="dark"] .cv-a4-page h2,
+[data-theme="dark"] .cv-a4-page h3,
+[data-theme="dark"] .cv-a4-page h4 {
     color: #1e293b;
 }
 
 html.dark .cv-a4-page .cv-name,
-html.dark .cv-a4-page .section-title {
+html.dark .cv-a4-page .section-title,
+[data-theme="dark"] .cv-a4-page .cv-name,
+[data-theme="dark"] .cv-a4-page .section-title {
     color: var(--cv-theme);
 }
 
-html.dark .cv-a4-page .cv-job-title {
+html.dark .cv-a4-page .cv-job-title,
+[data-theme="dark"] .cv-a4-page .cv-job-title {
     color: #475569;
 }
 
-html.dark .cv-a4-page.cv-tpl-5 .section-title {
+html.dark .cv-a4-page.cv-tpl-5 .section-title,
+[data-theme="dark"] .cv-a4-page.cv-tpl-5 .section-title {
     color: #0f172a;
 }
 
