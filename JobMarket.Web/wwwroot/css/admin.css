@@ -1294,6 +1294,10 @@ body {
   box-shadow: var(--card-shadow);
 }
 
+.export-card > form {
+  margin-top: auto;
+}
+
 .export-card.full {
   grid-column: 1 / -1;
   flex-direction: row;
@@ -1776,8 +1780,10 @@ body {
 .plan-card-actions .btn-outline-round { width: 100%; justify-content: center; }
 
 /* Form Grids & Controls */
-.admin-form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
-.admin-form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; }
+.admin-form-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; margin-bottom: 14px; }
+.admin-form-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: end; margin-bottom: 14px; }
+.admin-form-grid-3:last-child,
+.admin-form-grid-2:last-child { margin-bottom: 0; }
 .admin-split-7-5 { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: start; }
 
 .admin-form-group,
@@ -1790,7 +1796,11 @@ body {
 }
 
 .admin-form-group:last-child,
-.admin-field:last-child {
+.admin-field:last-child,
+.admin-form-grid-2 > .admin-form-group,
+.admin-form-grid-2 > .admin-field,
+.admin-form-grid-3 > .admin-form-group,
+.admin-form-grid-3 > .admin-field {
   margin-bottom: 0;
 }
 
@@ -1798,6 +1808,7 @@ body {
   display: block;
   font-weight: 600;
   font-size: 13px;
+  line-height: 1.35;
   color: var(--text-strong);
   margin: 0;
 }
@@ -1816,6 +1827,16 @@ body {
   font-size: 13.5px;
   font-family: inherit;
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+input.admin-input:not([type="file"]):not([type="checkbox"]):not([type="radio"]),
+select.admin-select {
+  height: 40px;
+  min-height: 40px;
+}
+
+.admin-form-grid-2 .btn-full {
+  min-height: 40px;
 }
 
 .admin-input:focus,
