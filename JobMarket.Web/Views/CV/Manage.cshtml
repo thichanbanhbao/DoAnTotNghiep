@@ -158,8 +158,8 @@
             </div>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Loại công việc / Ngành nghề</label>
-                    <select id="aaCategoryId" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;">
+                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text-body);">Loại công việc / Ngành nghề</label>
+                    <select id="aaCategoryId" style="width:100%; padding:9px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;">
                         <option value="0">Tất cả ngành nghề</option>
                         @if (ViewBag.Categories is List<JobMarket.Models.Entities.Category> cats)
                         {
@@ -171,17 +171,17 @@
                     </select>
                 </div>
                 <div>
-                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Mức lương tối thiểu (Triệu VNĐ)</label>
-                    <input type="number" id="aaMinSalary" min="0" max="500" placeholder="VD: 15" style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;" />
+                    <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text-body);">Mức lương tối thiểu (Triệu VNĐ)</label>
+                    <input type="number" id="aaMinSalary" min="0" max="500" placeholder="VD: 15" style="width:100%; padding:9px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;" />
                 </div>
             </div>
             <div>
-                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Từ khóa vị trí (tùy chọn)</label>
-                <input type="text" id="aaKeyword" placeholder="VD: .NET, DevOps, Marketing..." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;" />
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text-body);">Từ khóa vị trí (tùy chọn)</label>
+                <input type="text" id="aaKeyword" placeholder="VD: .NET, DevOps, Marketing..." style="width:100%; padding:9px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;" />
             </div>
             <div>
-                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Lời nhắn ngắn gửi HR (tùy chọn)</label>
-                <textarea id="aaNote" rows="2" maxlength="500" placeholder="VD: Rất mong muốn hợp tác, mời Quý HR xem thêm Portfolio & thành tích của tôi." style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;"></textarea>
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text-body);">Lời nhắn ngắn gửi HR (tùy chọn)</label>
+                <textarea id="aaNote" rows="2" maxlength="500" placeholder="VD: Rất mong muốn hợp tác, mời Quý HR xem thêm Portfolio & thành tích của tôi." style="width:100%; padding:9px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;"></textarea>
             </div>
             <div id="aaResultBox" style="display:none; padding:10px 12px; border-radius:9px; font-size:13px;"></div>
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:4px;">
@@ -248,9 +248,17 @@
                 const d = await res.json();
                 box.style.display = 'block';
                 if (d.success) {
-                    box.style.background = '#ecfdf5'; box.style.color = '#065f46'; box.style.border = '1px solid #a7f3d0';
-                    var names = (d.jobs || []).map(function (j) { return '• ' + j.title + ' (' + j.company + ')'; }).join('<br/>');
-                    box.innerHTML = '<strong>Đã rải CV thành công tới ' + d.count + ' công việc phù hợp!</strong><br/>' + names;
+                    var escHtml = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+                    box.style.background = 'var(--primary-soft)'; box.style.color = 'var(--admin-accent-text, var(--primary))'; box.style.border = '1px solid var(--primary-soft-border)';
+                    var names = (d.jobs || []).map(function (j) { return '• ' + escHtml(j.title) + ' (' + escHtml(j.company) + ')'; }).join('<br/>');
+                    box.innerHTML = '<strong><i class="fas fa-circle-check"></i> Ứng tuyển thành công tới ' + d.count + ' công việc phù hợp!</strong> (Đã lưu thông báo vào quả chuông)<br/>' + names +
+                        '<div style="margin-top:8px;"><a href="/Job/Applied" style="font-weight:700;color:var(--primary);text-decoration:underline;">Xem danh sách việc làm đã ứng tuyển →</a></div>';
+                    var badge = document.getElementById('notificationBadge');
+                    if (badge) {
+                        var cur = parseInt(badge.textContent || '0', 10) || 0;
+                        badge.textContent = cur + 1;
+                        badge.style.display = 'flex';
+                    }
                 } else if (d.requirePremium) {
                     box.style.background = '#fffbeb'; box.style.color = '#92400e'; box.style.border = '1px solid #fde68a';
                     box.innerHTML = d.message + ' <a href="/Premium" style="font-weight:700;color:#b45309;">Nâng cấp Pro</a>';

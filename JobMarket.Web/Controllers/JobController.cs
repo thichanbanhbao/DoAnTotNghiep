@@ -145,7 +145,11 @@ namespace JobMarket.Web.Controllers
         public async Task<IActionResult> Withdraw(int jobId)
         {
             var userId = GetCurrentUserId();
-            var app = await _context.Applications.FirstOrDefaultAsync(a => a.UserID == userId && a.JobID == jobId);
+            var app = await _context.Applications
+                .Include(a => a.User)
+                .Include(a => a.Job)
+                    .ThenInclude(j => j.Company)
+                .FirstOrDefaultAsync(a => a.UserID == userId && a.JobID == jobId);
             if (app == null)
             {
                 return Json(new { success = false, message = "Không tìm thấy đơn ứng tuyển." });
@@ -155,8 +159,52 @@ namespace JobMarket.Web.Controllers
                 return Json(new { success = false, message = "Không thể rút hồ sơ đã có kết quả cuối cùng." });
             }
 
+            string prevStatus = app.Status ?? "Pending";
+            string jobTitle = app.Job?.Title ?? "công việc";
+            string companyName = app.Job?.Company?.CompanyName ?? "Doanh nghiệp";
+            int employerUserId = app.Job?.Company?.UserID ?? 0;
+            string candidateName = app.User?.FullName ?? "Ứng viên";
+
+            // Hủy các lịch phỏng vấn đang chờ của đơn này (nếu có) trước khi xóa đơn
+            var pendingSchedules = await _context.InterviewSchedules
+                .Where(s => s.ApplicationID == app.ApplicationID)
+                .ToListAsync();
+            bool hadScheduledInterview = pendingSchedules.Any(s => s.Status == "Scheduled");
+            if (pendingSchedules.Count > 0)
+            {
+                _context.InterviewSchedules.RemoveRange(pendingSchedules);
+            }
+
             _context.Applications.Remove(app);
             await _context.SaveChangesAsync();
+
+            try
+            {
+                // Thông báo xác nhận cho chính ứng viên
+                await _notificationService.CreateNotificationAsync(
+                    userId,
+                    "↩️ Đã rút hồ sơ ứng tuyển",
+                    $"Bạn đã rút hồ sơ khỏi vị trí \"{jobTitle}\" tại {companyName}.",
+                    "/Job/Applied"
+                );
+
+                // Chỉ thông báo cho HR khi HR ĐÃ tiếp nhận xem (Reviewed) hoặc ĐÃ hẹn phỏng vấn (Interviewing)
+                // Nếu đơn còn Pending (HR chưa mở xem) thì rút êm để không gây nhiễu thông báo cho HR
+                if (employerUserId > 0 && (prevStatus == "Reviewed" || prevStatus == "Interviewing" || hadScheduledInterview))
+                {
+                    string reasonNote = (prevStatus == "Interviewing" || hadScheduledInterview)
+                        ? " (Lịch phỏng vấn dự kiến với ứng viên này đã được tự động hủy để Quý HR chủ động sắp xếp lại)."
+                        : " sau khi hồ sơ đã được xem xét.";
+                    await _notificationService.CreateNotificationAsync(
+                        employerUserId,
+                        "⚠️ Ứng viên đã rút hồ sơ ứng tuyển",
+                        $"Ứng viên {candidateName} đã chủ động rút hồ sơ khỏi vị trí \"{jobTitle}\"{reasonNote}",
+                        $"/Ats/Board/{jobId}"
+                    );
+                }
+            }
+            catch { }
+
             return Json(new { success = true, message = "Đã rút hồ sơ ứng tuyển thành công." });
         }
 
