@@ -1,6 +1,8 @@
 using JobMarket.BLL.Services;
+using JobMarket.DAL.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace JobMarket.Web.Controllers
 {
@@ -8,10 +10,12 @@ namespace JobMarket.Web.Controllers
     public class CandidateAIController : Controller
     {
         private readonly CandidateAIService _ai;
+        private readonly JobMarketDbContext _context;
 
-        public CandidateAIController(CandidateAIService ai)
+        public CandidateAIController(CandidateAIService ai, JobMarketDbContext context)
         {
             _ai = ai;
+            _context = context;
         }
 
         private int GetUserId()
@@ -20,13 +24,22 @@ namespace JobMarket.Web.Controllers
             return c != null && int.TryParse(c.Value, out var id) ? id : 0;
         }
 
+        private async Task<bool> HasActiveProAsync(int userId)
+        {
+            if (userId <= 0) return false;
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == userId);
+            return user?.HasActivePremium ?? false;
+        }
+
         // GET /CandidateAI
         [HttpGet]
         public async Task<IActionResult> Index(int? jobId, int? resumeId)
         {
             var uid = GetUserId();
-            ViewBag.Cvs = await _ai.GetCvsAsync(uid);
-            ViewBag.Jobs = await _ai.GetActiveJobsAsync(null, 150);
+            var isPro = await HasActiveProAsync(uid);
+            ViewBag.IsPro = isPro;
+            ViewBag.Cvs = isPro ? await _ai.GetCvsAsync(uid) : new List<CandidateCvItem>();
+            ViewBag.Jobs = isPro ? await _ai.GetActiveJobsAsync(null, 150) : new List<CandidateJobItem>();
             ViewBag.SelectedJobId = jobId;
             ViewBag.SelectedResumeId = resumeId;
             return View();
@@ -37,12 +50,18 @@ namespace JobMarket.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Analyze(int resumeId, int jobId)
         {
+            var uid = GetUserId();
+            if (!await HasActiveProAsync(uid))
+            {
+                TempData["Error"] = "Tính năng AI Chấm điểm & Phân tích CV – JD chỉ dành cho tài khoản JobMarket Pro. Vui lòng nâng cấp để sử dụng.";
+                return RedirectToAction(nameof(Index), new { jobId = jobId > 0 ? (int?)jobId : null, resumeId = resumeId > 0 ? (int?)resumeId : null });
+            }
+
             if (resumeId <= 0 || jobId <= 0)
             {
                 return RedirectToAction(nameof(Index), new { jobId = jobId > 0 ? (int?)jobId : null, resumeId = resumeId > 0 ? (int?)resumeId : null });
             }
 
-            var uid = GetUserId();
             try
             {
                 var result = await _ai.AnalyzeAsync(uid, resumeId, jobId);
@@ -73,7 +92,9 @@ namespace JobMarket.Web.Controllers
         public async Task<IActionResult> Top(int? resumeId)
         {
             var uid = GetUserId();
-            ViewBag.Cvs = await _ai.GetCvsAsync(uid);
+            var isPro = await HasActiveProAsync(uid);
+            ViewBag.IsPro = isPro;
+            ViewBag.Cvs = isPro ? await _ai.GetCvsAsync(uid) : new List<CandidateCvItem>();
             ViewBag.SelectedResumeId = resumeId;
             return View();
         }
@@ -84,7 +105,13 @@ namespace JobMarket.Web.Controllers
         {
             try
             {
-                var list = await _ai.GetCvHealthAsync(GetUserId());
+                var uid = GetUserId();
+                if (!await HasActiveProAsync(uid))
+                {
+                    return Json(new { success = false, requirePremium = true, message = "Tính năng chấm Sức khỏe CV bằng AI dành riêng cho tài khoản JobMarket Pro." });
+                }
+
+                var list = await _ai.GetCvHealthAsync(uid);
                 return Json(new
                 {
                     success = true,
@@ -113,7 +140,13 @@ namespace JobMarket.Web.Controllers
         {
             try
             {
-                var r = await _ai.GetTopJobsAsync(GetUserId(), resumeId, take);
+                var uid = GetUserId();
+                if (!await HasActiveProAsync(uid))
+                {
+                    return Json(new { success = false, requirePremium = true, message = "Tính năng Gợi ý & Xếp hạng việc làm bằng AI dành riêng cho tài khoản JobMarket Pro." });
+                }
+
+                var r = await _ai.GetTopJobsAsync(uid, resumeId, take);
                 return Json(new
                 {
                     success = true,
