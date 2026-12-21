@@ -30,10 +30,10 @@
 
     @if (!Model.Any())
     {
-        <div style="text-align:center; padding: 60px 20px; background: var(--bg-white, #f8fafc); border-radius: 12px; border: 1px dashed var(--border, #cbd5e1);">
-            <i class="far fa-newspaper" style="font-size: 48px; color: #94a3b8; margin-bottom: 14px;"></i>
-            <h3 style="font-size: 18px; color: #334155;">Chưa có bài viết nào trong chuyên mục "@currentCat"</h3>
-            <p style="color: #64748b; margin-bottom: 18px;">Hãy chọn xem các chuyên mục khác trong Cẩm nang nghề nghiệp.</p>
+        <div style="text-align:center; padding: 60px 20px; background: var(--bg-white); border-radius: 12px; border: 1px dashed var(--border);">
+            <i class="far fa-newspaper" style="font-size: 48px; color: var(--text-muted); margin-bottom: 14px;"></i>
+            <h3 style="font-size: 18px; color: var(--text-dark);">Chưa có bài viết nào trong chuyên mục "@currentCat"</h3>
+            <p style="color: var(--text-muted); margin-bottom: 18px;">Hãy chọn xem các chuyên mục khác trong Cẩm nang nghề nghiệp.</p>
             <a asp-controller="Blog" asp-action="Index" class="btn btn-primary-round">Xem tất cả bài viết</a>
         </div>
     }
@@ -65,7 +65,7 @@
                         </div>
                     </div>
                     <div class="news-content" style="padding-top:0;">
-                        <div class="news-meta" style="border-top: 1px solid #f1f5f9; padding-top: 12px; display:flex; justify-content:space-between;">
+                        <div class="news-meta" style="border-top: 1px solid var(--border); padding-top: 12px; display:flex; justify-content:space-between;">
                             <span><i class="far fa-calendar-alt"></i> @post.CreatedAt.ToString("dd/MM/yyyy")</span>
                             <span><i class="far fa-eye"></i> @post.ViewCount lượt xem</span>
                         </div>

@@ -217,7 +217,7 @@ namespace JobMarket.BLL.Services
             {
                 ActiveJobs = jobs.Count(j => j.Status == "Active"),
                 TotalApplications = jobs.Sum(j => j.Applications.Count),
-                TotalViews = jobs.Count * 150, // Giả lập lượt xem
+                TotalViews = jobs.Sum(j => j.ViewCount),
                 IsCompanyVerified = company?.IsVerified ?? false,
                 CompanyName = company?.CompanyName ?? "",
                 PostedJobs = jobs.Select(j => new PostedJobItemViewModel

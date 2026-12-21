@@ -119,6 +119,8 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE Users ADD Username nvarchar(50) NULL;
             IF COL_LENGTH('Transactions', 'TxnRef') IS NULL
                 ALTER TABLE Transactions ADD TxnRef nvarchar(100) NULL;
+            IF COL_LENGTH('Jobs', 'ViewCount') IS NULL
+                ALTER TABLE Jobs ADD ViewCount int NOT NULL CONSTRAINT DF_Jobs_ViewCount DEFAULT(0);
             IF OBJECT_ID('Categories', 'U') IS NOT NULL
             BEGIN
                 INSERT INTO Categories (CategoryName, IconClass)

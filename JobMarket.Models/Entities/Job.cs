@@ -50,6 +50,8 @@ namespace JobMarket.Models.Entities
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
+        public int ViewCount { get; set; } = 0;
+
         // Navigation
         [ForeignKey("CompanyID")]
         public Company Company { get; set; } = null!;

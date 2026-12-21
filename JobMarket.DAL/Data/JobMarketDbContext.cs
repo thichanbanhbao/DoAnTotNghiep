@@ -395,7 +395,7 @@ namespace JobMarket.DAL.Data
                     Category = "Phỏng vấn",
                     ImageUrl = "https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?q=80&w=1974&auto=format&fit=crop",
                     CreatedAt = new DateTime(2026, 3, 14),
-                    ViewCount = 1250
+                    ViewCount = 0
                 },
                 new Post
                 {
@@ -406,7 +406,7 @@ namespace JobMarket.DAL.Data
                     Category = "Xu hướng",
                     ImageUrl = "https://images.unsplash.com/photo-1485827404703-89b55fcc595e?q=80&w=2070&auto=format&fit=crop",
                     CreatedAt = new DateTime(2026, 3, 12),
-                    ViewCount = 2800
+                    ViewCount = 0
                 },
                 new Post
                 {
@@ -417,7 +417,7 @@ namespace JobMarket.DAL.Data
                     Category = "Lương thưởng",
                     ImageUrl = "https://images.unsplash.com/photo-1454165833767-027eeef1593e?q=80&w=2070&auto=format&fit=crop",
                     CreatedAt = new DateTime(2026, 3, 10),
-                    ViewCount = 5430
+                    ViewCount = 0
                 },
                 new Post
                 {
@@ -428,7 +428,7 @@ namespace JobMarket.DAL.Data
                     Category = "Phỏng vấn",
                     ImageUrl = "https://images.unsplash.com/photo-1551836022-d5d88e9218df?q=80&w=2070&auto=format&fit=crop",
                     CreatedAt = new DateTime(2026, 3, 15),
-                    ViewCount = 950
+                    ViewCount = 0
                 }
             );
         }
