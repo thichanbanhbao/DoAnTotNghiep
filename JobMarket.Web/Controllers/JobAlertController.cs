@@ -23,10 +23,16 @@ namespace JobMarket.Web.Controllers
 
         private int GetUserId() => int.TryParse(User.FindFirstValue("UserID"), out int id) ? id : 0;
 
+        public const int FreeMaxAlerts = 2;
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
             int uid = GetUserId();
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == uid);
+            bool isPro = user?.HasActivePremium ?? false;
+            ViewBag.IsPro = isPro;
+            ViewBag.MaxFreeAlerts = FreeMaxAlerts;
             var alerts = await _context.JobAlerts.AsNoTracking()
                 .Include(a => a.Category)
                 .Where(a => a.UserID == uid)
@@ -82,6 +88,18 @@ namespace JobMarket.Web.Controllers
         public async Task<IActionResult> Create(string? keyword, string? location, int? categoryId, string? salaryRange)
         {
             int uid = GetUserId();
+            var user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == uid);
+            bool isPro = user?.HasActivePremium ?? false;
+            if (!isPro)
+            {
+                int count = await _context.JobAlerts.AsNoTracking().CountAsync(a => a.UserID == uid);
+                if (count >= FreeMaxAlerts)
+                {
+                    TempData["ErrorMessage"] = $"Tài khoản miễn phí chỉ tạo được tối đa {FreeMaxAlerts} bộ lọc Job Alert. Nâng cấp JobMarket Pro để tạo không giới hạn và nhận Email báo việc mới tức thì!";
+                    return RedirectToAction(nameof(Index));
+                }
+            }
+
             var alert = new JobAlert
             {
                 UserID = uid,

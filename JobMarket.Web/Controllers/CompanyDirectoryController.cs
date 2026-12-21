@@ -102,6 +102,8 @@ namespace JobMarket.Web.Controllers
             return View(company);
         }
 
+        public const int FreeMaxFollowedCompanies = 3;
+
         [HttpPost]
         [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Candidate")]
         [ValidateAntiForgeryToken]
@@ -109,6 +111,9 @@ namespace JobMarket.Web.Controllers
         {
             int me = JobMarket.Web.Services.ChatAccess.GetUserId(User);
             if (me <= 0) return Json(new { success = false, message = "Vui lòng đăng nhập tài khoản ứng viên." });
+
+            var user = await _db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == me);
+            bool isPro = user?.HasActivePremium ?? false;
 
             var company = await _db.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.CompanyID == companyId && !c.User.IsLocked);
             if (company == null) return Json(new { success = false, message = "Không tìm thấy doanh nghiệp." });
@@ -122,6 +127,20 @@ namespace JobMarket.Web.Controllers
             }
             else
             {
+                if (!isPro)
+                {
+                    int myFollowCount = await _db.CompanyFollowers.AsNoTracking().CountAsync(f => f.UserID == me);
+                    if (myFollowCount >= FreeMaxFollowedCompanies)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            requirePremium = true,
+                            message = $"Tài khoản miễn phí chỉ theo dõi được tối đa {FreeMaxFollowedCompanies} công ty. Nâng cấp JobMarket Pro để theo dõi không giới hạn và nhận Email báo việc mới tức thì!"
+                        });
+                    }
+                }
+
                 _db.CompanyFollowers.Add(new JobMarket.Models.Entities.CompanyFollower
                 {
                     UserID = me,
@@ -134,7 +153,9 @@ namespace JobMarket.Web.Controllers
 
             int count = await _db.CompanyFollowers.AsNoTracking().CountAsync(f => f.CompanyID == companyId);
             string msg = isFollowing
-                ? $"Đã theo dõi {company.CompanyName}. Bạn sẽ nhận được thông báo ngay khi công ty đăng việc làm mới!"
+                ? (isPro
+                    ? $"👑 Đã theo dõi {company.CompanyName} (Gói Pro: không giới hạn + nhận Email báo việc mới tức thì)!"
+                    : $"Đã theo dõi {company.CompanyName} (nhận thông báo trên web; nâng cấp Pro để theo dõi không giới hạn & nhận thêm Email tức thì).")
                 : $"Đã bỏ theo dõi {company.CompanyName}.";
             return Json(new { success = true, following = isFollowing, count, message = msg });
         }

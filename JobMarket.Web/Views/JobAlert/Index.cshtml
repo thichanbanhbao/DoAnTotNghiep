@@ -4,6 +4,8 @@
     ViewData["Title"] = "Thông báo việc làm (Job Alert) - Job Market";
     var matches = ViewBag.Matches as Dictionary<int, List<Job>> ?? new Dictionary<int, List<Job>>();
     var categories = ViewBag.Categories as List<Category> ?? new List<Category>();
+    bool isPro = ViewBag.IsPro as bool? ?? false;
+    int maxFree = ViewBag.MaxFreeAlerts as int? ?? 2;
 }
 
 <div style="background:var(--bg-light,#f8fafc); min-height:calc(100vh - 180px); padding:32px 0 56px;">
@@ -11,15 +13,32 @@
         <div style="background:var(--ds-grad-hero); color:#fff; border-radius:16px; padding:24px 28px; margin-bottom:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
             <div>
                 <h1 style="margin:0 0 6px; font-size:23px; font-weight:800; color:#fff;"><i class="fas fa-bell"></i> Thông báo việc làm theo tiêu chí (Job Alert)</h1>
-                <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.86);">Lưu các tiêu chí tìm kiếm yêu thích để theo dõi ngay những công việc mới phù hợp nhất.</p>
+                <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.86);">
+                    @(isPro
+                        ? "👑 Gói JobMarket Pro: Tạo bộ lọc không giới hạn & nhận Email báo việc làm mới tức thì!"
+                        : $"Gói Miễn phí: Đang dùng {Model.Count}/{maxFree} bộ lọc (chỉ xem trên web). Nâng cấp Pro để tạo không giới hạn & nhận Email tức thì!")
+                </p>
             </div>
-            <a asp-controller="Job" asp-action="Index" class="btn btn-primary-round" style="background:var(--primary, #2563eb); color:#fff; text-decoration:none;"><i class="fas fa-search"></i> Tìm việc làm</a>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                @if (!isPro)
+                {
+                    <a href="/Premium" class="btn btn-primary-round" style="background:#f59e0b; color:#fff; text-decoration:none;"><i class="fas fa-crown"></i> Mở khóa không giới hạn</a>
+                }
+                <a asp-controller="Job" asp-action="Index" class="btn btn-primary-round" style="background:rgba(255,255,255,0.18); border:1px solid rgba(255,255,255,0.35); color:#fff; text-decoration:none;"><i class="fas fa-search"></i> Tìm việc làm</a>
+            </div>
         </div>
 
         @if (TempData["SuccessMessage"] != null)
         {
-            <div style="padding:12px 16px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:600; margin-bottom:18px;">
+            <div style="padding:12px 16px; border-radius:10px; background:var(--primary-soft); border:1px solid var(--primary-soft-border); color:var(--admin-accent-text, var(--primary)); font-weight:600; margin-bottom:18px;">
                 <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div style="padding:12px 16px; border-radius:10px; background:rgba(220,38,38,0.10); border:1px solid rgba(220,38,38,0.28); color:#dc2626; font-weight:600; margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <span><i class="fas fa-crown"></i> @TempData["ErrorMessage"]</span>
+                <a href="/Premium" style="background:#d97706;color:#fff;padding:6px 14px;border-radius:999px;text-decoration:none;font-size:13px;font-weight:700;">Nâng cấp Pro ngay</a>
             </div>
         }
 
