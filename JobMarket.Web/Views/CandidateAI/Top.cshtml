@@ -1,6 +1,7 @@
 @{
     ViewData["Title"] = "Top việc làm phù hợp nhất";
-    var cvs = (List<JobMarket.BLL.Services.CandidateCvItem>)ViewBag.Cvs;
+    bool isPro = ViewBag.IsPro as bool? ?? false;
+    var cvs = ViewBag.Cvs as List<JobMarket.BLL.Services.CandidateCvItem> ?? new List<JobMarket.BLL.Services.CandidateCvItem>();
     int? sel = ViewBag.SelectedResumeId as int?;
 }
 <link rel="stylesheet" href="~/css/candidate-ai.css" asp-append-version="true" />
@@ -17,7 +18,16 @@
 </div>
 
 <div class="cai-container cai-main">
-    @if (!cvs.Any())
+    @if (!isPro)
+    {
+        <div class="cai-card cai-pro-lock">
+            <div class="cai-pro-badge"><i class="fas fa-crown"></i> ĐẶC QUYỀN JOBMARKET PRO</div>
+            <h3>Mở khóa AI Gợi ý &amp; Xếp hạng Việc làm phù hợp nhất</h3>
+            <p>Nâng cấp tài khoản <strong>JobMarket Pro</strong> để AI tự động quét toàn bộ tin đang tuyển, tính điểm phù hợp với từng CV và chỉ rõ kỹ năng còn thiếu trước khi nộp hồ sơ.</p>
+            <a class="cai-btn cai-btn-lg" href="/Premium"><i class="fas fa-crown"></i> Nâng cấp JobMarket Pro ngay</a>
+        </div>
+    }
+    else if (!cvs.Any())
     {
         <div class="cai-card cai-empty">
             <i class="fas fa-file-circle-plus"></i>
@@ -46,7 +56,7 @@
 </div>
 
 @section Scripts {
-@if (cvs.Any())
+@if (isPro && cvs.Any())
 {
 <script>
 (function () {

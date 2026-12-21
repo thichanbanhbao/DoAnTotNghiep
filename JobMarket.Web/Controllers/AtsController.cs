@@ -106,8 +106,8 @@ namespace JobMarket.Web.Controllers
                 }).ToList()
             };
 
-            // Điểm AI đã có trong cache
-            if (AiCache.TryGetValue(id, out var cached) && DateTime.Now - cached.At < TimeSpan.FromMinutes(30))
+            // Điểm AI đã có trong cache (chỉ hiển thị cho tài khoản Pro còn hạn)
+            if (premium && AiCache.TryGetValue(id, out var cached) && DateTime.Now - cached.At < TimeSpan.FromMinutes(30))
             {
                 foreach (var r in cached.Results)
                 {
@@ -305,8 +305,9 @@ namespace JobMarket.Web.Controllers
                 .Where(a => a.JobID == id)
                 .OrderByDescending(a => a.AppliedAt).ToListAsync();
 
+            var premium = (await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == userId))?.HasActivePremium ?? false;
             Dictionary<int, MatchingResult> ai = new();
-            if (AiCache.TryGetValue(id, out var cached) && DateTime.Now - cached.At < TimeSpan.FromMinutes(30))
+            if (premium && AiCache.TryGetValue(id, out var cached) && DateTime.Now - cached.At < TimeSpan.FromMinutes(30))
                 ai = cached.Results.ToDictionary(r => r.id, r => r);
 
             string Label(string s) => s switch
@@ -401,8 +402,9 @@ namespace JobMarket.Web.Controllers
 
             var itv = await _context.InterviewSchedules.AsNoTracking()
                 .Where(s => idList.Contains(s.ApplicationID) && s.Status == "Scheduled").ToListAsync();
+            var premium = (await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.UserID == userId))?.HasActivePremium ?? false;
             AiCache.TryGetValue(jobId, out var cached);
-            var aiOk = cached.Results != null && DateTime.Now - cached.At < TimeSpan.FromMinutes(30);
+            var aiOk = premium && cached.Results != null && DateTime.Now - cached.At < TimeSpan.FromMinutes(30);
 
             var model = new AtsCompareViewModel
             {

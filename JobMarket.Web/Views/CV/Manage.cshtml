@@ -202,6 +202,12 @@
             if (!boxes.length) return;
             function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
             fetch('/CandidateAI/HealthJson', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+                if (d && d.requirePremium) {
+                    boxes.forEach(function (b) {
+                        b.innerHTML = '<a href="/Premium" style="color:var(--text-muted);text-decoration:none;font-weight:600" title="Nâng cấp JobMarket Pro để chấm Sức khỏe CV &amp; So khớp JD bằng AI"><i class="fas fa-lock" style="color:#d97706"></i> Sức khỏe CV AI · <span style="color:var(--primary)">Mở khóa Pro</span></a>';
+                    });
+                    return;
+                }
                 var map = {};
                 if (d.success) d.items.forEach(function (i) { map[i.id] = i; });
                 boxes.forEach(function (b) {

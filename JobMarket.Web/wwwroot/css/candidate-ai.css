@@ -129,3 +129,19 @@ html.dark .cai-loading { background: rgba(13, 20, 19, 0.88); color: var(--text-d
 html.dark .cai-btn-ghost { background: var(--primary-soft); color: #7dd3fc !important; }
 html.dark .cai-job { border-bottom-color: var(--border); }
 html.dark .cai-note, html.dark .cai-job .sub { color: var(--muted, #8fa69e); }
+
+/* JobMarket Pro Lock Card & Inline CTA (Light + html.dark + [data-theme="dark"]) */
+.cai-pro-lock { text-align: center; padding: 40px 28px; border: 1.5px solid var(--primary-soft-border, var(--border)); background: var(--bg-white); }
+.cai-pro-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .06em; background: rgba(217, 119, 6, 0.12); color: #b45309; border: 1px solid rgba(217, 119, 6, 0.28); margin-bottom: 14px; }
+.cai-pro-lock h3 { font-size: 22px; font-weight: 800; color: var(--text-dark); margin: 0 0 10px; }
+.cai-pro-lock p { color: var(--text-body); max-width: 620px; margin: 0 auto 18px; line-height: 1.6; }
+.cai-pro-list { list-style: none; padding: 0; margin: 0 auto 24px; max-width: 560px; text-align: left; display: grid; gap: 10px; }
+.cai-pro-list li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: 10px; background: var(--surface-2); color: var(--text-body); font-size: 14px; border: 1px solid var(--border); }
+.cai-pro-list li i { color: var(--primary); margin-top: 3px; flex-shrink: 0; }
+.cai-pro-inline { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 18px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-body); font-size: 14px; }
+.cai-pro-inline b { color: var(--text-dark); }
+.cai-pro-inline .fa-crown { color: #d97706; }
+html.dark .cai-pro-lock, [data-theme="dark"] .cai-pro-lock { background: var(--surface); border-color: var(--border); }
+html.dark .cai-pro-badge, [data-theme="dark"] .cai-pro-badge { background: rgba(251, 191, 36, 0.14); color: #fcd34d; border-color: rgba(251, 191, 36, 0.30); }
+html.dark .cai-pro-list li, [data-theme="dark"] .cai-pro-list li,
+html.dark .cai-pro-inline, [data-theme="dark"] .cai-pro-inline { background: var(--surface-2); border-color: var(--border); color: var(--text-body); }

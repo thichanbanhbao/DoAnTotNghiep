@@ -1,7 +1,8 @@
 @{
     ViewData["Title"] = "AI chấm điểm CV – Việc làm";
-    var cvs = (List<JobMarket.BLL.Services.CandidateCvItem>)ViewBag.Cvs;
-    var jobs = (List<JobMarket.BLL.Services.CandidateJobItem>)ViewBag.Jobs;
+    bool isPro = ViewBag.IsPro as bool? ?? false;
+    var cvs = ViewBag.Cvs as List<JobMarket.BLL.Services.CandidateCvItem> ?? new List<JobMarket.BLL.Services.CandidateCvItem>();
+    var jobs = ViewBag.Jobs as List<JobMarket.BLL.Services.CandidateJobItem> ?? new List<JobMarket.BLL.Services.CandidateJobItem>();
     int? selJob = ViewBag.SelectedJobId as int?;
     int? selCv = ViewBag.SelectedResumeId as int?;
     var err = TempData["Error"] as string;
@@ -25,7 +26,21 @@
         <div class="cai-alert"><i class="fas fa-triangle-exclamation"></i> @err</div>
     }
 
-    @if (!cvs.Any())
+    @if (!isPro)
+    {
+        <div class="cai-card cai-pro-lock">
+            <div class="cai-pro-badge"><i class="fas fa-crown"></i> ĐẶC QUYỀN JOBMARKET PRO</div>
+            <h3>Mở khóa Trợ lý AI So khớp &amp; Chấm điểm CV – JD</h3>
+            <p>Tính năng phân tích chuyên sâu bằng Học máy (Random Forest &amp; Gradient Boosting) dành riêng cho hội viên <strong>JobMarket Pro</strong>:</p>
+            <ul class="cai-pro-list">
+                <li><i class="fas fa-circle-check"></i> Chấm điểm độ khớp CV – JD đa tiêu chí (Kỹ năng, Kinh nghiệm, Học vấn, Ngữ nghĩa TF-IDF).</li>
+                <li><i class="fas fa-circle-check"></i> Chỉ rõ các kỹ năng còn thiếu (<strong>Skill Gap</strong>) và tự động lập lộ trình học bù kỹ năng.</li>
+                <li><i class="fas fa-circle-check"></i> Quét toàn sàn để xếp hạng <strong>Top việc làm phù hợp nhất</strong> với CV của bạn.</li>
+            </ul>
+            <a class="cai-btn cai-btn-lg" href="/Premium"><i class="fas fa-crown"></i> Nâng cấp JobMarket Pro ngay</a>
+        </div>
+    }
+    else if (!cvs.Any())
     {
         <div class="cai-card cai-empty">
             <i class="fas fa-file-circle-plus"></i>

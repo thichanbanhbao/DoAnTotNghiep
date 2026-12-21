@@ -21,6 +21,10 @@
         fetch('@Url.Action("TopJson", "CandidateAI")?take=@take', { credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
             .then(function (d) {
+                if (d.requirePremium) {
+                    body.innerHTML = '<div class="cai-pro-inline"><div><b><i class="fas fa-crown"></i> Đặc quyền JobMarket Pro:</b> Mở khóa AI tự động quét &amp; xếp hạng các tin tuyển dụng khớp nhất với CV của bạn.</div><a class="cai-btn" href="/Premium"><i class="fas fa-crown"></i> Nâng cấp Pro</a></div>';
+                    return;
+                }
                 if (!d.success) { body.innerHTML = '<p class="cai-note">' + esc(d.message) + '</p>'; return; }
                 if (!d.hasCv) { body.innerHTML = '<p class="cai-note">Bạn chưa có CV. <a href="@Url.Action("Templates", "CV")">Tạo CV</a> để nhận gợi ý việc làm từ AI.</p>'; return; }
                 if (!d.aiAvailable) { body.innerHTML = '<p class="cai-note">Dịch vụ AI đang bận, vui lòng quay lại sau.</p>'; return; }
