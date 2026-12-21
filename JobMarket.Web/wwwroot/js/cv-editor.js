@@ -365,6 +365,22 @@
         togglesContainer.innerHTML = '';
         orderContainer.innerHTML = '';
 
+        // Dòng bật/tắt Ảnh đại diện ngay đầu bảng "Thêm / Ẩn mục" (đồng bộ với nút Khung ảnh đại diện ở Thiết kế & Font)
+        var avatarBox = document.getElementById('cvAvatarBox') || paper.querySelector('.cv-avatar-box');
+        if (avatarBox) {
+            var avatarVisible = !avatarBox.classList.contains('shape-hidden');
+            var avRow = document.createElement('label');
+            avRow.className = 'sec-toggle-row';
+            avRow.style.cursor = 'pointer';
+            avRow.innerHTML =
+                '<span>Ảnh đại diện (Avatar)</span>' +
+                '<input type="checkbox" ' + (avatarVisible ? 'checked' : '') + ' />';
+            avRow.querySelector('input').addEventListener('change', function () {
+                setAvatarShape(this.checked ? 'rounded' : 'hidden');
+            });
+            togglesContainer.appendChild(avRow);
+        }
+
         var sections = paper.querySelectorAll('.cv-paper-section');
         sections.forEach(function (sec) {
             var secKey = sec.getAttribute('data-section') || '';
@@ -867,16 +883,35 @@
         recordHistory();
     };
 
+    function setAvatarShape(shape) {
+        var paper = document.getElementById('cvPaper');
+        var box = document.getElementById('cvAvatarBox') || (paper ? paper.querySelector('.cv-avatar-box') : document.querySelector('.cv-avatar-box'));
+        if (box) {
+            box.classList.remove('shape-rounded', 'shape-circle', 'shape-square', 'shape-hidden');
+            box.classList.add('shape-' + shape);
+        }
+        document.querySelectorAll('#avatarShapeGroup .btn-chip').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-shape') === shape);
+        });
+        refreshSectionsManagerUI();
+        recordHistory();
+    }
+
     window.pickAvatarWithCKFinder = function () {
         if (window.JM_CK && window.JM_CK.openFinder) {
             var holder = document.getElementById('ckFinderAvatarHolder');
             if (holder) {
                 holder.onchange = function () {
                     if (holder.value) {
-                        var preview = document.getElementById('avatarPreview');
+                        var preview = document.getElementById('avatarPreview') || document.querySelector('.avatar-placeholder');
                         if (preview) {
                             preview.innerHTML = '<img src="' + holder.value + '" style="width:100%;height:100%;object-fit:cover;" />';
-                            recordHistory();
+                            var box = document.getElementById('cvAvatarBox') || document.querySelector('.cv-avatar-box');
+                            if (box && box.classList.contains('shape-hidden')) {
+                                setAvatarShape('rounded');
+                            } else {
+                                recordHistory();
+                            }
                         }
                     }
                 };
@@ -987,10 +1022,15 @@
 
             var result = await response.json();
             if (result.success) {
-                var preview = document.getElementById('avatarPreview');
+                var preview = document.getElementById('avatarPreview') || document.querySelector('.avatar-placeholder');
                 if (preview) {
                     preview.innerHTML = '<img src="' + result.imageUrl + '" style="width: 100%; height: 100%; object-fit: cover;" />';
-                    recordHistory();
+                    var box = document.getElementById('cvAvatarBox') || document.querySelector('.cv-avatar-box');
+                    if (box && box.classList.contains('shape-hidden')) {
+                        setAvatarShape('rounded');
+                    } else {
+                        recordHistory();
+                    }
                 }
             } else {
                 window.alert(result.message);
@@ -1099,15 +1139,7 @@
         // Avatar Shape
         document.querySelectorAll('#avatarShapeGroup .btn-chip').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                document.querySelectorAll('#avatarShapeGroup .btn-chip').forEach(function (b) { b.classList.remove('active'); });
-                this.classList.add('active');
-                var shape = this.getAttribute('data-shape');
-                var box = document.getElementById('cvAvatarBox') || document.querySelector('.cv-avatar-box');
-                if (box) {
-                    box.classList.remove('shape-rounded', 'shape-circle', 'shape-square', 'shape-hidden');
-                    box.classList.add('shape-' + shape);
-                    recordHistory();
-                }
+                setAvatarShape(this.getAttribute('data-shape') || 'rounded');
             });
         });
 
