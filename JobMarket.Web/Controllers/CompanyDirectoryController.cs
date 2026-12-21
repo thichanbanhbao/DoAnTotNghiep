@@ -96,7 +96,47 @@ namespace JobMarket.Web.Controllers
             int me = JobMarket.Web.Services.ChatAccess.GetUserId(User);
             ViewBag.CanReview = User.IsInRole("Candidate") && await CompanyReviewController.CanReviewAsync(_db, me, id);
             ViewBag.MyReview = me > 0 ? await _db.CompanyReviews.AsNoTracking().FirstOrDefaultAsync(r => r.CompanyID == id && r.UserID == me) : null;
+            ViewBag.FollowerCount = await _db.CompanyFollowers.AsNoTracking().CountAsync(f => f.CompanyID == id);
+            ViewBag.IsFollowing = me > 0 && User.IsInRole("Candidate") && await _db.CompanyFollowers.AsNoTracking().AnyAsync(f => f.CompanyID == id && f.UserID == me);
+            ViewBag.CanChat = me > 0 && User.IsInRole("Candidate") && await JobMarket.Web.Services.ChatAccess.CanChatAsync(_db, me, company.UserID);
             return View(company);
+        }
+
+        [HttpPost]
+        [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Candidate")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleFollow(int companyId)
+        {
+            int me = JobMarket.Web.Services.ChatAccess.GetUserId(User);
+            if (me <= 0) return Json(new { success = false, message = "Vui lòng đăng nhập tài khoản ứng viên." });
+
+            var company = await _db.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.CompanyID == companyId && !c.User.IsLocked);
+            if (company == null) return Json(new { success = false, message = "Không tìm thấy doanh nghiệp." });
+
+            var existing = await _db.CompanyFollowers.FirstOrDefaultAsync(f => f.CompanyID == companyId && f.UserID == me);
+            bool isFollowing;
+            if (existing != null)
+            {
+                _db.CompanyFollowers.Remove(existing);
+                isFollowing = false;
+            }
+            else
+            {
+                _db.CompanyFollowers.Add(new JobMarket.Models.Entities.CompanyFollower
+                {
+                    UserID = me,
+                    CompanyID = companyId,
+                    CreatedAt = DateTime.Now
+                });
+                isFollowing = true;
+            }
+            await _db.SaveChangesAsync();
+
+            int count = await _db.CompanyFollowers.AsNoTracking().CountAsync(f => f.CompanyID == companyId);
+            string msg = isFollowing
+                ? $"Đã theo dõi {company.CompanyName}. Bạn sẽ nhận được thông báo ngay khi công ty đăng việc làm mới!"
+                : $"Đã bỏ theo dõi {company.CompanyName}.";
+            return Json(new { success = true, following = isFollowing, count, message = msg });
         }
     }
 }

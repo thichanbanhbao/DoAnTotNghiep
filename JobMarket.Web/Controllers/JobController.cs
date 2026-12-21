@@ -358,17 +358,41 @@ namespace JobMarket.Web.Controllers
 
                 if (newJob != null)
                 {
-                    // === ĐẶC QUYỀN PREMIUM CHO ỨNG VIÊN ===
-                    // Bắn thông báo việc làm mới tới các ứng viên có tài khoản Prime (ưu tiên biết sớm hơn)
+                    // === THÔNG BÁO NGƯỜI THEO DÕI CÔNG TY & ỨNG VIÊN PRO ===
                     try
                     {
+                        var notifiedIds = new HashSet<int>();
+                        var companyInfo = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.CompanyID == newJob.CompanyID);
+                        var companyTitle = companyInfo?.CompanyName ?? "Doanh nghiệp bạn theo dõi";
+                        var salaryInfo = !string.IsNullOrEmpty(newJob.SalaryText) ? $" (Mức lương: {newJob.SalaryText})" : "";
+
+                        // 1. Bắn thông báo cho tất cả ứng viên đang Theo dõi công ty này
+                        var followerIds = await _context.CompanyFollowers.AsNoTracking()
+                            .Where(f => f.CompanyID == newJob.CompanyID && !f.User.IsLocked)
+                            .Select(f => f.UserID)
+                            .ToListAsync();
+                        foreach (var fid in followerIds)
+                        {
+                            if (notifiedIds.Add(fid))
+                            {
+                                await _notificationService.CreateNotificationAsync(
+                                    fid,
+                                    $"🔔 {companyTitle} vừa đăng tuyển việc làm mới!",
+                                    $"Vị trí mới: \"{newJob.Title}\"{salaryInfo} vừa được mở tuyển tại doanh nghiệp bạn đang theo dõi.",
+                                    $"/Job/Detail/{newJob.JobID}"
+                                );
+                            }
+                        }
+
+                        // 2. Bắn thông báo đặc quyền cho các ứng viên có tài khoản Pro cùng nhóm ngành
                         var premiumCandidates = await _context.Users
-                            .Where(u => u.Role == "Candidate" && u.IsPremium && u.PremiumExpirationDate > DateTime.Now)
+                            .Where(u => u.Role == "Candidate" && !u.IsLocked && u.IsPremium && u.PremiumExpirationDate > DateTime.Now)
                             .ToListAsync();
 
                         foreach (var cand in premiumCandidates)
                         {
                             var candUserId = cand.UserID;
+                            if (notifiedIds.Contains(candUserId)) continue;
                             // Kiểm tra xem ứng viên này có quan tâm ngành nghề của job này không (đã từng ứng tuyển hoặc lưu job cùng Category)
                             bool isInterested = false;
                             if (newJob.CategoryID.HasValue)
@@ -381,11 +405,11 @@ namespace JobMarket.Web.Controllers
                             var hasAnyHistory = await _context.Applications.AnyAsync(a => a.UserID == candUserId);
                             if (isInterested || !hasAnyHistory)
                             {
-                                var salaryInfo = !string.IsNullOrEmpty(newJob.SalaryText) ? $" (Mức lương: {newJob.SalaryText})" : "";
+                                notifiedIds.Add(candUserId);
                                 await _notificationService.CreateNotificationAsync(
                                     candUserId,
-                                    "👑 [Đặc quyền Prime] Việc làm mới lương cao dành riêng cho bạn!",
-                                    $"Công việc mới: \"{newJob.Title}\"{salaryInfo} vừa được đăng tuyển. Là thành viên Prime, bạn được ưu tiên tiếp cận sớm nhất!",
+                                    "👑 [Đặc quyền Pro] Việc làm mới lương cao dành riêng cho bạn!",
+                                    $"Công việc mới: \"{newJob.Title}\"{salaryInfo} vừa được đăng tuyển. Là thành viên Pro, bạn được ưu tiên tiếp cận sớm nhất!",
                                     $"/Job/Detail/{newJob.JobID}"
                                 );
                             }
