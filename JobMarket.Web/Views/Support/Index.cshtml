@@ -8,7 +8,7 @@
 
 <div style="background:var(--bg-light,#f8fafc); min-height:calc(100vh - 180px); padding:36px 0 56px;">
     <div class="container" style="max-width:1040px;">
-        <div style="background:linear-gradient(135deg,#0f172a 0%,#064e3b 65%,#047857 100%); color:#fff; border-radius:16px; padding:26px 30px; margin-bottom:24px;">
+        <div style="background:var(--ds-grad-hero); color:#fff; border-radius:16px; padding:26px 30px; margin-bottom:24px;">
             <h1 style="margin:0 0 6px; font-size:24px; font-weight:800; color:#fff;"><i class="fas fa-headset"></i> Trung tâm Hỗ trợ &amp; Giải đáp</h1>
             <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.88);">Gửi yêu cầu hỗ trợ kỹ thuật, khiếu nại thanh toán VNPAY hoặc đề nghị mở khóa tài khoản đến đội ngũ CSKH JobMarket.</p>
         </div>
@@ -32,16 +32,16 @@
                 <form asp-action="Submit" method="post">
                     @Html.AntiForgeryToken()
                     <div style="margin-bottom:14px;">
-                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body,#334155);">Họ và tên *</label>
-                        <input type="text" name="fullName" value="@defaultName" required style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px;" placeholder="Nhập họ và tên của bạn" />
+                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body);">Họ và tên *</label>
+                        <input type="text" name="fullName" value="@defaultName" required style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;" placeholder="Nhập họ và tên của bạn" />
                     </div>
                     <div style="margin-bottom:14px;">
-                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body,#334155);">Email liên hệ *</label>
-                        <input type="email" name="email" value="@defaultEmail" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px;" placeholder="email@example.com" />
+                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body);">Email liên hệ *</label>
+                        <input type="email" name="email" value="@defaultEmail" required style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;" placeholder="email@example.com" />
                     </div>
                     <div style="margin-bottom:14px;">
-                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body,#334155);">Phân loại vấn đề</label>
-                        <select name="category" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; background:var(--bg-white,#fff);">
+                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body);">Phân loại vấn đề</label>
+                        <select name="category" style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:9px; background:var(--bg-white); color:var(--text-dark);">
                             <option value="Hỗ trợ chung">Hỗ trợ chung</option>
                             <option value="Thanh toán & Gói Premium">Thanh toán &amp; Gói Premium</option>
                             <option value="Mở khóa tài khoản">Yêu cầu mở khóa tài khoản</option>
@@ -49,12 +49,12 @@
                         </select>
                     </div>
                     <div style="margin-bottom:14px;">
-                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body,#334155);">Tiêu đề *</label>
-                        <input type="text" name="subject" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px;" placeholder="Tóm tắt ngắn gọn vấn đề bạn gặp phải" />
+                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body);">Tiêu đề *</label>
+                        <input type="text" name="subject" required style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;" placeholder="Tóm tắt ngắn gọn vấn đề bạn gặp phải" />
                     </div>
                     <div style="margin-bottom:18px;">
-                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body,#334155);">Nội dung chi tiết *</label>
-                        <textarea name="message" rows="4" required style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px;" placeholder="Mô tả chi tiết kèm mã giao dịch hoặc ảnh hưởng..."></textarea>
+                        <label style="display:block; font-size:13px; font-weight:600; margin-bottom:6px; color:var(--text-body);">Nội dung chi tiết *</label>
+                        <textarea name="message" rows="4" required style="width:100%; padding:10px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;" placeholder="Mô tả chi tiết kèm mã giao dịch hoặc ảnh hưởng..."></textarea>
                     </div>
                     <button type="submit" class="btn btn-primary-round" style="width:100%; justify-content:center; padding:12px;">
                         <i class="fas fa-paper-plane"></i> Gửi yêu cầu hỗ trợ

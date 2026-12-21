@@ -74,23 +74,23 @@
     @if (TempData["ReviewError"] is string rer) { <div style="background:#fef2f2;color:#b91c1c;padding:9px 12px;border-radius:8px;margin-bottom:10px">@rer</div> }
     @foreach (var rv in (List<JobMarket.Web.Controllers.ReviewItemVM>)ViewBag.Reviews)
     {
-        <div style="padding:10px 0;border-bottom:1px solid #f3f4f6">
-          <div><b>@rv.UserName</b> <span style="color:#f59e0b">@(new string('★', rv.Rating))@(new string('☆', 5 - rv.Rating))</span> <small style="color:#9ca3af">@rv.CreatedAt.ToString("dd/MM/yyyy")</small></div>
-          @if (!string.IsNullOrWhiteSpace(rv.Comment)) { <div style="white-space:pre-wrap;color:#374151;font-size:14px">@rv.Comment</div> }
+        <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+          <div><b style="color:var(--text-dark)">@rv.UserName</b> <span style="color:#f59e0b">@(new string('★', rv.Rating))@(new string('☆', 5 - rv.Rating))</span> <small style="color:var(--text-muted)">@rv.CreatedAt.ToString("dd/MM/yyyy")</small></div>
+          @if (!string.IsNullOrWhiteSpace(rv.Comment)) { <div style="white-space:pre-wrap;color:var(--text-body);font-size:14px">@rv.Comment</div> }
         </div>
     }
-    @if ((int)ViewBag.ReviewCount == 0) { <p style="color:#9ca3af">Chưa có đánh giá nào.</p> }
+    @if ((int)ViewBag.ReviewCount == 0) { <p style="color:var(--text-muted)">Chưa có đánh giá nào.</p> }
 
     @if ((bool)ViewBag.CanReview)
     {
         var my = ViewBag.MyReview as JobMarket.Models.Entities.CompanyReview;
-        <form method="post" asp-controller="CompanyReview" asp-action="Submit" style="margin-top:16px;border-top:1px dashed #e5e7eb;padding-top:14px">
+        <form method="post" asp-controller="CompanyReview" asp-action="Submit" style="margin-top:16px;border-top:1px dashed var(--border);padding-top:14px">
           <input type="hidden" name="companyId" value="@Model.CompanyID" />
-          <h3 style="font-size:15px;margin:0 0 8px">@(my == null ? "Viết đánh giá của bạn" : "Cập nhật đánh giá của bạn") @if (my != null) { <small style="color:#6b7280">(@(my.Status == "Approved" ? "đã duyệt" : my.Status == "Rejected" ? "bị từ chối" : "đang chờ duyệt"))</small> }</h3>
-          <select name="rating" required style="padding:8px;border-radius:8px;border:1px solid var(--border,#d1d5db);background:var(--surface-2,#fff);color:var(--text-dark,#111827);max-width:100%">
+          <h3 style="font-size:15px;margin:0 0 8px;color:var(--text-dark)">@(my == null ? "Viết đánh giá của bạn" : "Cập nhật đánh giá của bạn") @if (my != null) { <small style="color:var(--text-muted)">(@(my.Status == "Approved" ? "đã duyệt" : my.Status == "Rejected" ? "bị từ chối" : "đang chờ duyệt"))</small> }</h3>
+          <select name="rating" required style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-white);color:var(--text-dark);max-width:100%">
             @for (int s = 5; s >= 1; s--) { <option value="@s" selected="@(my?.Rating == s)">@s sao @(new string('★', s))</option> }
           </select>
-          <textarea name="comment" maxlength="1000" rows="3" placeholder="Chia sẻ trải nghiệm ứng tuyển/làm việc (tối đa 1000 ký tự)" style="width:100%;margin-top:8px;padding:10px;border:1px solid #d1d5db;border-radius:8px;font:inherit;box-sizing:border-box">@my?.Comment</textarea>
+          <textarea name="comment" maxlength="1000" rows="3" placeholder="Chia sẻ trải nghiệm ứng tuyển/làm việc (tối đa 1000 ký tự)" style="width:100%;margin-top:8px;padding:10px;border:1px solid var(--border);background:var(--bg-white);color:var(--text-dark);border-radius:8px;font:inherit;box-sizing:border-box">@my?.Comment</textarea>
           <button type="submit" style="margin-top:8px;background:var(--primary, #2563eb);color:#fff;border:0;border-radius:8px;padding:9px 18px;font-weight:600;cursor:pointer">Gửi đánh giá</button>
         </form>
     }
