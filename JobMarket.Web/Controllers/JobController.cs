@@ -479,6 +479,8 @@ namespace JobMarket.Web.Controllers
                 return View("NotFound");
             }
 
+            await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Jobs SET ViewCount = ViewCount + 1 WHERE JobID = {id}");
+
             return View(model);
         }
 

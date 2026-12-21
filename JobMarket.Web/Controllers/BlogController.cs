@@ -33,7 +33,7 @@ namespace JobMarket.Web.Controllers
                         ImageUrl = "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=80",
                         IsPublished = true,
                         CreatedAt = DateTime.Now.AddDays(-2),
-                        ViewCount = 342,
+                        ViewCount = 0,
                         Content = @"<p><strong>Thị trường lao động năm 2026 đang chứng kiến sự thay đổi sâu sắc trong cách các doanh nghiệp đánh giá và sàng lọc nhân tài.</strong> Thay vì chỉ nhìn vào bằng cấp truyền thống, các hệ thống ATS và nhà tuyển dụng ngày càng chú trọng vào năng lực giải quyết vấn đề thực tiễn và khả năng thích ứng công nghệ.</p>
 <h3>1. Ứng viên biết kết hợp chuyên môn với công cụ AI chiếm ưu thế tuyệt đối</h3>
 <p>Theo khảo sát từ hơn 500 doanh nghiệp đối tác trên hệ thống JobMarket, những ứng viên biết tận dụng AI để tối ưu hóa năng suất làm việc (lập trình, phân tích dữ liệu, sáng tạo nội dung, kiểm thử) có tỷ lệ nhận được thư mời phỏng vấn cao hơn <strong>68%</strong> so với nhóm ứng viên truyền thống.</p>
@@ -50,7 +50,7 @@ namespace JobMarket.Web.Controllers
                         ImageUrl = "https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=900&q=80",
                         IsPublished = true,
                         CreatedAt = DateTime.Now.AddDays(-4),
-                        ViewCount = 518,
+                        ViewCount = 0,
                         Content = @"<p>Rất nhiều ứng viên có từ 2–4 năm kinh nghiệm thực tế nhưng lại không vượt qua được vòng sàng lọc hồ sơ đầu tiên. Nguyên nhân lớn nhất đến từ sự <strong>lệch pha giữa từ khóa trong CV và Bản mô tả công việc (JD)</strong>.</p>
 <h3>1. Lỗi dùng từ viết tắt hoặc thiếu từ khóa kỹ năng chuẩn hóa</h3>
 <p>Khi nhà tuyển dụng yêu cầu <em>""ASP.NET Core, Entity Framework Core, SQL Server, Microservices""</em> nhưng trong CV bạn chỉ ghi chung chung là <em>""Làm web bằng C# và cơ sở dữ liệu""</em>, tỷ lệ trùng khớp kỹ năng (Skill Overlap Ratio) sẽ bị giảm mạnh.</p>
@@ -65,7 +65,7 @@ namespace JobMarket.Web.Controllers
                         ImageUrl = "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=900&q=80",
                         IsPublished = true,
                         CreatedAt = DateTime.Now.AddDays(-6),
-                        ViewCount = 410,
+                        ViewCount = 0,
                         Content = @"<p>Sự khác biệt giữa một Junior và một Senior Developer không chỉ nằm ở số năm làm việc, mà nằm ở <strong>độ sâu kiến trúc hệ thống</strong> và <strong>khả năng chịu trách nhiệm toàn trình</strong>.</p>
 <ul>
 <li><strong>Giai đoạn Năm 1 (Fresher / Junior):</strong> Nắm vững chuẩn viết code sạch (Clean Code, SOLID), sử dụng thành thạo Git, hiểu rõ luồng dữ liệu từ Frontend xuống Backend và Database.</li>
@@ -86,7 +86,7 @@ namespace JobMarket.Web.Controllers
                         ImageUrl = "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=900&q=80",
                         IsPublished = true,
                         CreatedAt = DateTime.Now.AddDays(-3),
-                        ViewCount = 625,
+                        ViewCount = 0,
                         Content = @"<p>Vòng phỏng vấn trực tiếp là cơ hội vàng để bạn chứng minh những gì viết trong CV là hoàn toàn xác thực. Dưới đây là 3 nhóm câu hỏi quan trọng nhất và chiến thuật trả lời ghi điểm tuyệt đối:</p>
 <h3>1. ""Hãy giới thiệu ngắn gọn về bản thân bạn trong 2 phút""</h3>
 <p>Đừng đọc lại toàn bộ CV. Hãy tóm tắt theo công thức: <strong>Hiện tại</strong> (Chuyên môn cốt lõi & số năm kinh nghiệm) &rarr; <strong>Quá khứ</strong> (1–2 dự án hoặc thành tích định lượng ấn tượng nhất) &rarr; <strong>Tương lai</strong> (Lý do bạn phù hợp với vị trí đang ứng tuyển).</p>

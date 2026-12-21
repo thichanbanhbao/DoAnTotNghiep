@@ -42,7 +42,7 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template1.png",
                     Colors = new List<string> { "#00b14f", "#1e293b", "#2563eb", "#7c3aed", "#b91c1c" },
                     Languages = new List<string> { "VN", "EN" },
-                    UsesCount = 2038756,
+                    UsesCount = 0,
                     Tags = new List<string> { "ATS Chuẩn", "Đơn giản", "Mọi ngành nghề" }
                 },
                 new CVTemplateViewModel
@@ -52,7 +52,7 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template2.png",
                     Colors = new List<string> { "#1e293b", "#0f766e", "#be123c", "#4338ca", "#0369a1" },
                     Languages = new List<string> { "VN", "EN", "JP" },
-                    UsesCount = 1452309,
+                    UsesCount = 0,
                     Tags = new List<string> { "2 Cột Sidebar", "Ấn tượng", "Marketing / Thiết kế" }
                 },
                 new CVTemplateViewModel
@@ -62,7 +62,7 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template3.png",
                     Colors = new List<string> { "#1a4b6e", "#0f172a", "#15803d", "#7e22ce", "#9a3412" },
                     Languages = new List<string> { "VN", "EN" },
-                    UsesCount = 1120400,
+                    UsesCount = 0,
                     Tags = new List<string> { "Thanh lịch", "Quản lý / Senior", "ATS" }
                 },
                 new CVTemplateViewModel
@@ -72,7 +72,7 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template4.png",
                     Colors = new List<string> { "#0284c7", "#00b14f", "#4f46e5", "#ea580c", "#0f172a" },
                     Languages = new List<string> { "VN", "EN" },
-                    UsesCount = 965000,
+                    UsesCount = 0,
                     Tags = new List<string> { "IT / Công nghệ", "Timeline 2 Cột", "Trẻ trung" }
                 },
                 new CVTemplateViewModel
@@ -82,7 +82,7 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template1.png",
                     Colors = new List<string> { "#0f172a", "#1e3a8a", "#064e3b", "#701a75", "#7c2d12" },
                     Languages = new List<string> { "VN", "EN", "KR" },
-                    UsesCount = 748000,
+                    UsesCount = 0,
                     Tags = new List<string> { "Hạng sang", "Dark Header", "Chuyên gia" }
                 },
                 new CVTemplateViewModel
@@ -92,7 +92,7 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template2.png",
                     Colors = new List<string> { "#dc2626", "#d97706", "#059669", "#2563eb", "#7c3aed" },
                     Languages = new List<string> { "VN", "EN" },
-                    UsesCount = 582000,
+                    UsesCount = 0,
                     Tags = new List<string> { "Mạnh mẽ", "Kinh doanh / Sales", "Nổi bật" }
                 },
                 new CVTemplateViewModel
@@ -102,7 +102,7 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template3.png",
                     Colors = new List<string> { "#059669", "#2563eb", "#475569", "#d97706", "#9333ea" },
                     Languages = new List<string> { "VN", "EN" },
-                    UsesCount = 980500,
+                    UsesCount = 0,
                     Tags = new List<string> { "Tối giản", "Sinh viên / Fresher", "Đơn giản" }
                 },
                 new CVTemplateViewModel
@@ -112,15 +112,35 @@ namespace JobMarket.Web.Controllers
                     ImageUrl = "/images/cv/template4.png",
                     Colors = new List<string> { "#334155", "#1e3a8a", "#0f766e", "#854d0e", "#991b1b" },
                     Languages = new List<string> { "VN", "EN", "JP" },
-                    UsesCount = 416000,
+                    UsesCount = 0,
                     Tags = new List<string> { "Corporate / FDI", "Tài chính / Kỹ thuật", "Thanh lịch" }
                 }
             };
         }
 
-        public IActionResult Templates(string category = "Tất cả", string lang = "ALL", string sort = "popular")
+        public async Task<IActionResult> Templates(string category = "Tất cả", string lang = "ALL", string sort = "popular")
         {
             var templates = GetAllTemplates();
+
+            // Đếm số lượt tạo thực tế từ bảng Resumes trong CSDL (không dùng số ảo)
+            var resumeHtmls = await _context.Resumes.AsNoTracking()
+                .Where(r => r.HtmlContent != null && r.HtmlContent != "")
+                .Select(r => r.HtmlContent!)
+                .ToListAsync();
+            foreach (var html in resumeHtmls)
+            {
+                int matchedId = 1;
+                for (int tplId = 1; tplId <= 8; tplId++)
+                {
+                    if (html.Contains($"data-tpl=\"{tplId}\"", StringComparison.OrdinalIgnoreCase))
+                    {
+                        matchedId = tplId;
+                        break;
+                    }
+                }
+                var tpl = templates.FirstOrDefault(t => t.Id == matchedId);
+                if (tpl != null) tpl.UsesCount++;
+            }
 
             if (!string.IsNullOrWhiteSpace(category) && category != "Tất cả")
             {
