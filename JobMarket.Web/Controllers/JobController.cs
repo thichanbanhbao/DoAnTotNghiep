@@ -60,19 +60,33 @@ namespace JobMarket.Web.Controllers
                 ViewBag.AppliedJobIds = await _applicationService.GetAppliedJobIdsAsync(currentUserId.Value);
             }
 
-            // Đọc lịch sử tìm kiếm gần nhất từ Cookie
-            string? lastSearch = Request.Cookies["jm_last_search"];
+            // Xóa cookie dùng chung cũ (nếu còn tồn tại trên trình duyệt) để không rò rỉ gợi ý giữa các tài khoản
+            if (Request.Cookies.ContainsKey("jm_last_search"))
+            {
+                Response.Cookies.Delete("jm_last_search");
+            }
 
-            // Nếu lần này người dùng có nhập từ khóa tìm kiếm mới, lưu vào cookie trong 30 ngày
+            // Tách biệt hoàn toàn lịch sử tìm kiếm theo từng UserID riêng biệt; khách chưa đăng nhập dùng cookie phiên tạm riêng
+            bool isSignedInUser = currentUserId.HasValue && currentUserId.Value > 0;
+            string searchCookieKey = isSignedInUser
+                ? $"jm_last_search_u_{currentUserId!.Value}"
+                : "jm_last_search_guest";
+
+            string? lastSearch = Request.Cookies[searchCookieKey];
+
             if (!string.IsNullOrWhiteSpace(searchParams.Keyword))
             {
                 lastSearch = searchParams.Keyword.Trim();
-                Response.Cookies.Append("jm_last_search", lastSearch, new Microsoft.AspNetCore.Http.CookieOptions
+                var cookieOpts = new Microsoft.AspNetCore.Http.CookieOptions
                 {
-                    Expires = DateTimeOffset.Now.AddDays(30),
                     HttpOnly = true,
                     SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax
-                });
+                };
+                if (isSignedInUser)
+                {
+                    cookieOpts.Expires = DateTimeOffset.Now.AddDays(30);
+                }
+                Response.Cookies.Append(searchCookieKey, lastSearch, cookieOpts);
             }
 
             var model = await _jobService.SearchJobsAsync(searchParams, currentUserId, lastSearch);

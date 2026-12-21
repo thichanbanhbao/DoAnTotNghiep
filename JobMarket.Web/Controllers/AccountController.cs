@@ -112,6 +112,7 @@ namespace JobMarket.Web.Controllers
             }
 
             var claimsIdentity = BuildClaimsIdentity(user);
+            ClearGuestSearchCookies();
             await HttpContext.SignInAsync(
                 CookieAuthenticationDefaults.AuthenticationScheme,
                 new ClaimsPrincipal(claimsIdentity),
@@ -183,6 +184,7 @@ namespace JobMarket.Web.Controllers
                     ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
                 };
 
+                ClearGuestSearchCookies();
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
                     new ClaimsPrincipal(claimsIdentity),
@@ -231,6 +233,7 @@ namespace JobMarket.Web.Controllers
 
                 // Tự động đăng nhập sau đăng ký
                 var claimsIdentity = BuildClaimsIdentity(user!);
+                ClearGuestSearchCookies();
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
@@ -276,6 +279,7 @@ namespace JobMarket.Web.Controllers
 
                 // Tự động đăng nhập
                 var claimsIdentity = BuildClaimsIdentity(user!);
+                ClearGuestSearchCookies();
 
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
@@ -335,6 +339,7 @@ namespace JobMarket.Web.Controllers
                     ExpiresUtc = DateTimeOffset.UtcNow.AddDays(7)
                 };
 
+                ClearGuestSearchCookies();
                 await HttpContext.SignInAsync(
                     CookieAuthenticationDefaults.AuthenticationScheme,
                     new ClaimsPrincipal(claimsIdentity),
@@ -345,10 +350,17 @@ namespace JobMarket.Web.Controllers
             return View(model);
         }
 
+        private void ClearGuestSearchCookies()
+        {
+            Response.Cookies.Delete("jm_last_search");
+            Response.Cookies.Delete("jm_last_search_guest");
+        }
+
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
             TempData.Clear();
+            ClearGuestSearchCookies();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
         }
