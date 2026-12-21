@@ -182,6 +182,22 @@
                     toast.textContent = d.message;
                     toast.style.display = 'block';
                 }
+            } else if (d) {
+                var toastErr = document.getElementById('followToastMsg');
+                if (toastErr) {
+                    toastErr.innerHTML = '';
+                    var span = document.createElement('span');
+                    span.textContent = d.message || 'Không thể thực hiện.';
+                    toastErr.appendChild(span);
+                    if (d.requirePremium) {
+                        var link = document.createElement('a');
+                        link.href = '/Premium';
+                        link.style.cssText = 'margin-left:10px;font-weight:800;color:var(--primary);text-decoration:underline;';
+                        link.textContent = '👑 Nâng cấp Pro ngay →';
+                        toastErr.appendChild(link);
+                    }
+                    toastErr.style.display = 'block';
+                }
             }
         } catch (e) { }
         btn.disabled = false;

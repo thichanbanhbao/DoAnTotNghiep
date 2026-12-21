@@ -18,6 +18,7 @@ namespace JobMarket.Web.Controllers
         private readonly NotificationService _notificationService;
         private readonly AIService _aiService;
         private readonly JobMarketDbContext _context;
+        private readonly EmailService? _emailService;
 
         public JobController(
             JobService jobService, 
@@ -25,7 +26,8 @@ namespace JobMarket.Web.Controllers
             SavedJobService savedJobService, 
             NotificationService notificationService,
             AIService aiService, 
-            JobMarketDbContext context)
+            JobMarketDbContext context,
+            EmailService? emailService = null)
         {
             _jobService = jobService;
             _applicationService = applicationService;
@@ -33,6 +35,7 @@ namespace JobMarket.Web.Controllers
             _notificationService = notificationService;
             _aiService = aiService;
             _context = context;
+            _emailService = emailService;
         }
 
         // Helper: Lấy UserID từ Claims
@@ -367,20 +370,35 @@ namespace JobMarket.Web.Controllers
                         var salaryInfo = !string.IsNullOrEmpty(newJob.SalaryText) ? $" (Mức lương: {newJob.SalaryText})" : "";
 
                         // 1. Bắn thông báo cho tất cả ứng viên đang Theo dõi công ty này
-                        var followerIds = await _context.CompanyFollowers.AsNoTracking()
+                        //    - Gói thường (tối đa 3 công ty): chỉ nhận thông báo chuông trên web
+                        //    - Gói Pro (không giới hạn): nhận thông báo ưu tiên + gửi Email báo việc mới tức thì!
+                        var followers = await _context.CompanyFollowers.AsNoTracking()
+                            .Include(f => f.User)
                             .Where(f => f.CompanyID == newJob.CompanyID && !f.User.IsLocked)
-                            .Select(f => f.UserID)
                             .ToListAsync();
-                        foreach (var fid in followerIds)
+                        foreach (var f in followers)
                         {
-                            if (notifiedIds.Add(fid))
+                            if (notifiedIds.Add(f.UserID))
                             {
+                                bool followerIsPro = f.User.HasActivePremium;
                                 await _notificationService.CreateNotificationAsync(
-                                    fid,
-                                    $"🔔 {companyTitle} vừa đăng tuyển việc làm mới!",
+                                    f.UserID,
+                                    followerIsPro
+                                        ? $"👑 [Pro · Theo dõi] {companyTitle} vừa đăng việc mới!"
+                                        : $"🔔 {companyTitle} vừa đăng tuyển việc làm mới!",
                                     $"Vị trí mới: \"{newJob.Title}\"{salaryInfo} vừa được mở tuyển tại doanh nghiệp bạn đang theo dõi.",
                                     $"/Job/Detail/{newJob.JobID}"
                                 );
+                                if (followerIsPro && _emailService != null && !string.IsNullOrWhiteSpace(f.User.Email))
+                                {
+                                    var jobUrl = $"{Request.Scheme}://{Request.Host}/Job/Detail/{newJob.JobID}";
+                                    _ = _emailService.SendEmailAsync(
+                                        f.User.Email,
+                                        $"[JobMarket Pro] {companyTitle} vừa đăng tuyển: {newJob.Title}",
+                                        $"<p>Xin chào <strong>{System.Net.WebUtility.HtmlEncode(f.User.FullName)}</strong>,</p>" +
+                                        $"<p>Doanh nghiệp bạn theo dõi <strong>{System.Net.WebUtility.HtmlEncode(companyTitle)}</strong> vừa mở tuyển vị trí mới: <strong>{System.Net.WebUtility.HtmlEncode(newJob.Title)}</strong>{System.Net.WebUtility.HtmlEncode(salaryInfo)}.</p>" +
+                                        $"<p>Là hội viên <strong>JobMarket Pro</strong>, bạn nhận được thông báo Email tức thì để ứng tuyển sớm nhất: <a href=\"{jobUrl}\">Xem chi tiết công việc</a>.</p>");
+                                }
                             }
                         }
 
