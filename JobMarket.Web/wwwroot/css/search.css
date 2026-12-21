@@ -182,7 +182,7 @@
 }
 
 .job-card.jm-u-job-card {
-    display: grid !important;
+    display: grid;
     grid-template-columns: 52px minmax(0, 1fr) auto !important;
     align-items: center !important;
     gap: 14px !important;
@@ -191,6 +191,10 @@
     border: 1px solid var(--border);
     border-radius: 16px;
     box-shadow: var(--shadow-sm);
+}
+
+.job-card.jm-u-job-card[hidden] {
+    display: none !important;
 }
 
 .job-card.jm-u-job-card:hover {

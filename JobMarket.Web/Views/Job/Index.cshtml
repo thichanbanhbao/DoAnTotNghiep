@@ -380,7 +380,12 @@
                     return b;
                 }
                 function render(scroll) {
-                    cards.forEach(function (c, i) { c.style.display = (i >= (page - 1) * per && i < page * per) ? '' : 'none'; });
+                    cards.forEach(function (c, i) {
+                        var vis = (i >= (page - 1) * per && i < page * per);
+                        c.hidden = !vis;
+                        if (vis) c.style.removeProperty('display');
+                        else c.style.setProperty('display', 'none', 'important');
+                    });
                     nav.innerHTML = '';
                     nav.appendChild(btn('<i class="fas fa-chevron-left"></i>', page - 1, { disabled: page === 1 }));
                     for (var p = 1; p <= total; p++) {
