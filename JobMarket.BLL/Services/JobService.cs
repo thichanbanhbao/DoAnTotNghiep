@@ -52,6 +52,32 @@ namespace JobMarket.BLL.Services
         {
             try
             {
+                bool hasActiveFilters =
+                    !string.IsNullOrWhiteSpace(searchParams.Keyword) ||
+                    (searchParams.CategoryId.HasValue && searchParams.CategoryId.Value > 0) ||
+                    (!string.IsNullOrWhiteSpace(searchParams.Location) &&
+                        !string.Equals(searchParams.Location, "Tất cả địa điểm", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(searchParams.Location, "Toàn quốc", StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrWhiteSpace(searchParams.Badge) &&
+                        !string.Equals(searchParams.Badge, "all", StringComparison.OrdinalIgnoreCase)) ||
+                    (searchParams.SelectedBadges?.Any(x => !string.IsNullOrWhiteSpace(x) && !string.Equals(x, "all", StringComparison.OrdinalIgnoreCase)) == true) ||
+                    (searchParams.SelectedJobTypes?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
+                    (searchParams.SelectedSalaries?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
+                    (searchParams.SelectedExperiences?.Any(x => !string.IsNullOrWhiteSpace(x)) == true);
+
+                // Khi người dùng đang chủ động tìm kiếm / bật bộ lọc và ĐÃ CÓ việc làm phù hợp:
+                // dồn toàn bộ việc khớp xuống danh sách chính "Việc làm phù hợp", ẩn hộp "Gợi ý dành riêng"
+                // để không tách lẻ kết quả hay gây rối mắt khi đang xem kết quả tìm kiếm.
+                // Hộp "Gợi ý dành riêng" chỉ hiện ở 2 ngữ cảnh hợp lý:
+                // 1) Mở trang /Job tổng quan (chưa bật bộ lọc) khi người dùng đã có lịch sử cá nhân hóa (ứng tuyển / lưu việc / từ khóa vừa tìm).
+                // 2) Khi lọc kết hợp quá chặt dẫn đến 0 kết quả (gợi ý các việc liên quan để trang không bị trống).
+                if (hasActiveFilters && searchParams.Jobs.Count > 0)
+                {
+                    searchParams.RecommendedJobs = new List<JobItemViewModel>();
+                    searchParams.RecommendationReason = null;
+                    return;
+                }
+
                 var targetCategoryIds = new HashSet<int>();
                 var targetKeywords = new List<string>();
                 var userAppliedJobIds = new HashSet<int>();
@@ -90,14 +116,14 @@ namespace JobMarket.BLL.Services
                     }
                 }
 
-                // 2. Nếu người dùng đang gõ từ khóa trực tiếp trong lượt tìm kiếm này -> ưu tiên gợi ý mở rộng theo từ khóa đang tìm
+                // 2. Xử lý từ khóa: nếu lọc nhiều tiêu chí ra 0 kết quả thì ưu tiên từ khóa đang gõ; nếu đang xem trang /Job tổng quan thì dùng lịch sử từ khóa vừa tìm
                 if (!string.IsNullOrWhiteSpace(searchParams.Keyword))
                 {
                     var activeKw = searchParams.Keyword.Trim();
                     targetCategoryIds.Clear();
                     targetKeywords.Clear();
                     targetKeywords.Add(activeKw);
-                    reason = $"Gợi ý việc làm liên quan đến từ khóa bạn vừa tìm: \"{activeKw}\"";
+                    reason = $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý các việc làm liên quan đến \"{activeKw}\"";
                 }
                 else if (!string.IsNullOrEmpty(lastSearchHistory))
                 {
@@ -108,7 +134,7 @@ namespace JobMarket.BLL.Services
                     }
                 }
 
-                // Nếu người dùng đang chọn lọc 1 ngành nghề cụ thể -> ưu tiên tuyệt đối đúng ngành đang lọc
+                // Nếu người dùng đang chọn 1 ngành nghề cụ thể nhưng lọc phụ quá chặt ra 0 kết quả -> gợi ý các việc khác cùng ngành đó
                 if (searchParams.CategoryId.HasValue && searchParams.CategoryId.Value > 0)
                 {
                     targetCategoryIds.Clear();
@@ -116,23 +142,11 @@ namespace JobMarket.BLL.Services
                     var catObj = searchParams.Categories.FirstOrDefault(c => c.CategoryID == searchParams.CategoryId.Value);
                     if (catObj != null)
                     {
-                        bool hasExtraSubFilters =
-                            !string.IsNullOrWhiteSpace(searchParams.Keyword) ||
-                            (!string.IsNullOrWhiteSpace(searchParams.Location) && searchParams.Location != "Tất cả địa điểm") ||
-                            !string.IsNullOrWhiteSpace(searchParams.Badge) ||
-                            (searchParams.SelectedBadges?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
-                            (searchParams.SelectedJobTypes?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
-                            (searchParams.SelectedSalaries?.Any(x => !string.IsNullOrWhiteSpace(x)) == true) ||
-                            (searchParams.SelectedExperiences?.Any(x => !string.IsNullOrWhiteSpace(x)) == true);
-
-                        reason = (searchParams.Jobs.Count == 0 && hasExtraSubFilters)
-                            ? $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý các việc làm khác thuộc nhóm ngành {catObj.CategoryName}"
-                            : $"Gợi ý thêm các việc làm hấp dẫn thuộc nhóm ngành {catObj.CategoryName}";
+                        reason = $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý các việc làm khác thuộc nhóm ngành {catObj.CategoryName}";
                     }
                 }
 
-                // Chỉ hiển thị khung "Gợi ý dành riêng cho bạn" khi thực sự đã có tín hiệu cá nhân hóa
-                // (lịch sử ứng tuyển, việc đã lưu, ngành đang chọn hoặc từ khóa người dùng đã tìm kiếm).
+                // Chỉ hiển thị khung "Gợi ý dành riêng cho bạn" khi thực sự đã có tín hiệu cá nhân hóa.
                 // Nếu khách mới vào chưa đăng nhập và chưa tìm gì -> ẩn hoàn toàn để không gợi ý chung chung.
                 if (!targetCategoryIds.Any() && !targetKeywords.Any())
                 {
@@ -141,16 +155,8 @@ namespace JobMarket.BLL.Services
                     return;
                 }
 
-                // Lấy tất cả việc làm active để lọc gợi ý:
-                // - Khi đang có bộ lọc con (kết quả dưới ít hơn tổng số việc): loại trừ các việc đã nằm trong kết quả dưới để không trùng lặp
-                // - Khi mới bấm vào trang /Job (chưa lọc gì, kết quả dưới là toàn bộ việc): hiển thị ngay hộp gợi ý cá nhân hóa trên đầu trang (chỉ trừ việc đã nộp đơn)
                 var allActiveJobs = await _jobRepo.GetActiveJobsAsync();
-                var currentResultJobIds = searchParams.Jobs.Select(j => j.Id).ToHashSet();
-                bool isFilteredSubset = currentResultJobIds.Count < allActiveJobs.Count;
-
-                var recommendedQuery = isFilteredSubset
-                    ? allActiveJobs.Where(j => !currentResultJobIds.Contains(j.JobID))
-                    : allActiveJobs.Where(j => !userAppliedJobIds.Contains(j.JobID));
+                var recommendedQuery = allActiveJobs.Where(j => !userAppliedJobIds.Contains(j.JobID));
 
                 if (targetCategoryIds.Any())
                 {
@@ -162,7 +168,10 @@ namespace JobMarket.BLL.Services
                     recommendedQuery = recommendedQuery.Where(j => 
                         j.Title.ToLower().Contains(kw) || 
                         (j.Category != null && j.Category.CategoryName.ToLower().Contains(kw)) ||
-                        (j.Description != null && j.Description.ToLower().Contains(kw)));
+                        (j.Location != null && j.Location.ToLower().Contains(kw)) ||
+                        (j.Company != null && j.Company.CompanyName.ToLower().Contains(kw)) ||
+                        (j.Description != null && j.Description.ToLower().Contains(kw)) ||
+                        (j.Requirements != null && j.Requirements.ToLower().Contains(kw)));
                 }
 
                 // Sắp xếp các việc làm gợi ý: Ưu tiên lương cao nhất (xếp từ cao tới thấp theo mức lương)

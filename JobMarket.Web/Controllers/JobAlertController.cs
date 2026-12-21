@@ -36,6 +36,7 @@ namespace JobMarket.Web.Controllers
                 var kw = a.Keyword.Trim();
                 bool kwMatch =
                     (j.Title != null && j.Title.Contains(kw, StringComparison.OrdinalIgnoreCase)) ||
+                    (j.Category?.CategoryName != null && j.Category.CategoryName.Contains(kw, StringComparison.OrdinalIgnoreCase)) ||
                     (j.Location != null && j.Location.Contains(kw, StringComparison.OrdinalIgnoreCase)) ||
                     (j.Company?.CompanyName != null && j.Company.CompanyName.Contains(kw, StringComparison.OrdinalIgnoreCase)) ||
                     (j.Description != null && j.Description.Contains(kw, StringComparison.OrdinalIgnoreCase)) ||
@@ -97,6 +98,7 @@ namespace JobMarket.Web.Controllers
 
             var activeJobs = await _context.Jobs.AsNoTracking()
                 .Include(j => j.Company)
+                .Include(j => j.Category)
                 .Where(j => j.Status == "Active")
                 .OrderByDescending(j => j.CreatedAt)
                 .ToListAsync();

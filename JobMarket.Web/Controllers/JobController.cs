@@ -466,6 +466,11 @@ namespace JobMarket.Web.Controllers
 
                         // 1.5. Bắn thông báo cho các ứng viên có bộ lọc Job Alert đang bật khớp với tin mới đăng
                         newJob.Company ??= companyInfo!;
+                        if (newJob.Category == null && newJob.CategoryID.HasValue)
+                        {
+                            newJob.Category = await _context.Categories.AsNoTracking()
+                                .FirstOrDefaultAsync(c => c.CategoryID == newJob.CategoryID.Value);
+                        }
                         var activeAlerts = await _context.JobAlerts.AsNoTracking()
                             .Include(a => a.User)
                             .Include(a => a.Category)
