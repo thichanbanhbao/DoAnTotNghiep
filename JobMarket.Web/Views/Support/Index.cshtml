@@ -13,16 +13,26 @@
             <p style="margin:0; font-size:14px; color:rgba(255,255,255,0.88);">Gửi yêu cầu hỗ trợ kỹ thuật, khiếu nại thanh toán VNPAY hoặc đề nghị mở khóa tài khoản đến đội ngũ CSKH JobMarket.</p>
         </div>
 
-        @if (TempData["SuccessMessage"] != null)
+        @{
+            var supSuccess = TempData["SuccessMessage"] as string;
+            var supError = TempData["ErrorMessage"] as string;
+            if (!string.IsNullOrWhiteSpace(supError) &&
+                User.Identity?.IsAuthenticated != true &&
+                supError.StartsWith("Bạn đang đăng nhập với vai trò khác", System.StringComparison.OrdinalIgnoreCase))
+            {
+                supError = null;
+            }
+        }
+        @if (!string.IsNullOrWhiteSpace(supSuccess))
         {
-            <div style="padding:13px 16px; border-radius:10px; background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; font-weight:600; margin-bottom:18px;">
-                <i class="fas fa-check-circle"></i> @TempData["SuccessMessage"]
+            <div style="padding:13px 16px; border-radius:10px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.32); color:#10b981; font-weight:600; margin-bottom:18px;">
+                <i class="fas fa-check-circle"></i> @supSuccess
             </div>
         }
-        @if (TempData["ErrorMessage"] != null)
+        @if (!string.IsNullOrWhiteSpace(supError))
         {
-            <div style="padding:13px 16px; border-radius:10px; background:#fef2f2; border:1px solid #fecaca; color:#991b1b; font-weight:600; margin-bottom:18px;">
-                <i class="fas fa-exclamation-circle"></i> @TempData["ErrorMessage"]
+            <div style="padding:13px 16px; border-radius:10px; background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.32); color:#ef4444; font-weight:600; margin-bottom:18px;">
+                <i class="fas fa-exclamation-circle"></i> @supError
             </div>
         }
 
@@ -66,7 +76,7 @@
                 <h2 style="margin:0 0 16px; font-size:17px; font-weight:700; color:var(--text-dark,#0f172a);">Yêu cầu của bạn</h2>
                 @if (!myTickets.Any())
                 {
-                    <p style="color:#64748b; font-size:13.5px; margin:0;">Bạn chưa gửi yêu cầu hỗ trợ nào.</p>
+                    <p style="color:var(--text-muted); font-size:13.5px; margin:0;">Bạn chưa gửi yêu cầu hỗ trợ nào.</p>
                 }
                 else
                 {
@@ -74,17 +84,22 @@
                         @foreach (var t in myTickets)
                         {
                             string stLbl = t.Status switch { "Resolved" => "Đã xử lý", "InProgress" => "Đang xử lý", _ => "Mới tiếp nhận" };
-                            string stColor = t.Status switch { "Resolved" => "color:#059669;background:#dcfce7", "InProgress" => "color:#2563eb;background:#dbeafe", _ => "color:#b45309;background:#fef3c7" };
-                            <div style="border:1px solid var(--border,#e2e8f0); border-radius:10px; padding:14px;">
+                            string stColor = t.Status switch
+                            {
+                                "Resolved" => "color:#10b981;background:rgba(16,185,129,0.14)",
+                                "InProgress" => "color:var(--primary);background:var(--primary-soft)",
+                                _ => "color:#f59e0b;background:rgba(245,158,11,0.14)"
+                            };
+                            <div style="border:1px solid var(--border); border-radius:10px; padding:14px; background:var(--surface-2);">
                                 <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
-                                    <strong style="font-size:14px; color:var(--text-dark,#0f172a);">#@t.TicketID — @t.Subject</strong>
+                                    <strong style="font-size:14px; color:var(--text-dark);">#@t.TicketID — @t.Subject</strong>
                                     <span style="padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700; @stColor">@stLbl</span>
                                 </div>
-                                <div style="font-size:12px; color:#64748b; margin-bottom:6px;">@t.Category • @t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
-                                <div style="font-size:13px; color:var(--text-body,#334155);">@t.Message</div>
+                                <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">@t.Category • @t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                                <div style="font-size:13px; color:var(--text-body);">@t.Message</div>
                                 @if (!string.IsNullOrWhiteSpace(t.StaffReply))
                                 {
-                                    <div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:#ecfdf5; border-left:3px solid var(--primary, #2563eb); font-size:12.5px; color:#065f46;">
+                                    <div style="margin-top:8px; padding:8px 10px; border-radius:8px; background:var(--primary-soft); border-left:3px solid var(--primary); font-size:12.5px; color:var(--text-dark);">
                                         <strong>Phản hồi CSKH:</strong> @t.StaffReply
                                     </div>
                                 }

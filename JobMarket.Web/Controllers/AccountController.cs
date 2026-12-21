@@ -348,6 +348,7 @@ namespace JobMarket.Web.Controllers
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
+            TempData.Clear();
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return RedirectToAction("Index", "Home");
         }
