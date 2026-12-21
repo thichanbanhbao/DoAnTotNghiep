@@ -32,10 +32,16 @@ namespace JobMarket.Web.Controllers
             return View();
         }
 
-        // POST /CandidateAI/Analyze
-        [HttpPost, ValidateAntiForgeryToken]
+        // GET /CandidateAI/Analyze?resumeId=...&jobId=...
+        // Dùng GET (và PRG cho POST) để người dùng bấm Back / F5 từ trang Sửa CV không bị lỗi "Confirm Form Resubmission"
+        [HttpGet]
         public async Task<IActionResult> Analyze(int resumeId, int jobId)
         {
+            if (resumeId <= 0 || jobId <= 0)
+            {
+                return RedirectToAction(nameof(Index), new { jobId = jobId > 0 ? (int?)jobId : null, resumeId = resumeId > 0 ? (int?)resumeId : null });
+            }
+
             var uid = GetUserId();
             try
             {
@@ -53,6 +59,13 @@ namespace JobMarket.Web.Controllers
                 TempData["Error"] = "Đã có lỗi xảy ra khi phân tích. Vui lòng thử lại sau.";
                 return RedirectToAction(nameof(Index), new { jobId, resumeId });
             }
+        }
+
+        // POST /CandidateAI/Analyze -> Redirect sang GET theo chuẩn PRG (Post-Redirect-Get)
+        [HttpPost, ActionName("Analyze"), ValidateAntiForgeryToken]
+        public IActionResult AnalyzePost(int resumeId, int jobId)
+        {
+            return RedirectToAction(nameof(Analyze), new { resumeId, jobId });
         }
 
         // GET /CandidateAI/Top
