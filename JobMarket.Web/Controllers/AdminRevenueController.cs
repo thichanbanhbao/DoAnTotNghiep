@@ -61,7 +61,7 @@ namespace JobMarket.Web.Controllers
 
             ViewBag.TotalRevenue = completedTransactions.Sum(t => t.Amount);
             ViewBag.TotalTransactions = completedTransactions.Count;
-            ViewBag.PremiumUsers = await _context.Users.CountAsync(u => u.IsPremium);
+            ViewBag.PremiumUsers = await _context.Users.CountAsync(u => u.IsPremium && u.PremiumExpirationDate != null && u.PremiumExpirationDate > DateTime.Now);
 
             // 1. Dữ liệu Doanh thu 6 tháng gần nhất (Line/Bar Chart)
             var monthlyData = new List<object>();
