@@ -1,7 +1,9 @@
+@using JobMarket.Web.Services
 @model IEnumerable<JobMarket.Models.Entities.User>
 @{
     ViewData["Title"] = ViewBag.CurrentRole == "Employer" ? "Nhà tuyển dụng (HR)" : "Danh sách Ứng viên";
     Layout = "_AdminLayout";
+    bool isSuperAdmin = User.IsInRole(AdminRbac.SuperAdmin);
 }
 
 <div class="admin-toolbar">
@@ -28,6 +30,7 @@
                 {
                     <th>Công ty</th>
                 }
+                <th>Gói dịch vụ</th>
                 <th>Ngày đăng ký</th>
                 <th>Trạng thái</th>
                 <th>Hành động</th>
@@ -36,18 +39,15 @@
         <tbody>
             @if (!Model.Any())
             {
-                <tr><td colspan="@(ViewBag.CurrentRole == "Employer" ? 7 : 6)" class="admin-empty-cell">Chưa có dữ liệu</td></tr>
+                <tr><td colspan="@(ViewBag.CurrentRole == "Employer" ? 8 : 7)" class="admin-empty-cell">Chưa có dữ liệu</td></tr>
             }
             @foreach (var user in Model)
             {
+                bool activePro = user.HasActivePremium;
                 <tr>
                     <td>#@user.UserID</td>
                     <td style="min-width:150px;">
                         <div style="font-weight:600; color:var(--text-strong);">@user.FullName</div>
-                        @if (user.IsPremium)
-                        {
-                            <span class="badge-soft amber" style="font-size:10.5px; padding:2px 6px;">PRO</span>
-                        }
                     </td>
                     <td class="cell-wrap" style="min-width:160px;">@user.Email</td>
 
@@ -68,6 +68,18 @@
                         }
                     }
 
+                    <td style="white-space:nowrap;">
+                        @if (activePro)
+                        {
+                            <span class="badge-soft amber"><i class="fas fa-crown"></i> PRO</span>
+                            <div class="admin-hint" style="font-size:11.5px; margin-top:3px;">Đến @user.PremiumExpirationDate?.ToString("dd/MM/yyyy")</div>
+                        }
+                        else
+                        {
+                            <span class="badge-soft slate">Free</span>
+                        }
+                    </td>
+
                     <td style="white-space:nowrap;">@user.CreatedAt.ToString("dd/MM/yyyy")</td>
                     <td style="white-space:nowrap;">
                         @if (user.IsLocked)
@@ -80,8 +92,34 @@
                         }
                     </td>
                     <td class="table-actions" style="white-space:nowrap;">
+                        @if (isSuperAdmin)
+                        {
+                            if (activePro)
+                            {
+                                <form asp-action="RevokePremium" method="post" style="display:inline;" data-confirm="Xác nhận hủy gói JobMarket Pro của tài khoản @user.Email để chuyển về gói Free?">
+                                    <input type="hidden" name="id" value="@user.UserID" />
+                                    <input type="hidden" name="q" value="@ViewBag.Q" />
+                                    <button type="submit" class="btn-outline-round btn-sm-pad btn-amber-outline" title="Thu hồi gói Pro về tài khoản thường">
+                                        <i class="fas fa-times-circle"></i> Hủy Pro
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form asp-action="GrantPremium" method="post" style="display:inline;" data-confirm="Cấp gói JobMarket Pro (30 ngày) cho tài khoản @user.Email?">
+                                    <input type="hidden" name="id" value="@user.UserID" />
+                                    <input type="hidden" name="days" value="30" />
+                                    <input type="hidden" name="q" value="@ViewBag.Q" />
+                                    <button type="submit" class="btn-outline-round btn-sm-pad" title="Kích hoạt gói Pro 30 ngày">
+                                        <i class="fas fa-crown"></i> Cấp Pro
+                                    </button>
+                                </form>
+                            }
+                        }
+
                         <form asp-action="ToggleLock" method="post" style="display:inline;" data-confirm="Xác nhận đổi trạng thái tài khoản này?">
                             <input type="hidden" name="id" value="@user.UserID" />
+                            <input type="hidden" name="q" value="@ViewBag.Q" />
                             @if (user.IsLocked)
                             {
                                 <button type="submit" class="btn-outline-round btn-sm-pad btn-success-outline" title="Mở khóa tài khoản">
