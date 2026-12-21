@@ -50,11 +50,39 @@
         @if (safeSite) { <span> &nbsp;·&nbsp; <a href="@Model.Website" target="_blank" rel="noopener noreferrer nofollow"><i class="fas fa-globe"></i> Website</a></span> }
       </div>
     </div>
-    @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
-    {
-        <a href="/Chat/Start?userId=@Model.UserID" style="background:var(--primary, #2563eb);color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none"><i class="fas fa-comment"></i> Nhắn tin</a>
-    }
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      @{
+          bool isFollowing = ViewBag.IsFollowing as bool? ?? false;
+          int followerCount = ViewBag.FollowerCount as int? ?? 0;
+          bool canChat = ViewBag.CanChat as bool? ?? false;
+      }
+      @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
+      {
+          @Html.AntiForgeryToken()
+          <button type="button" id="btnFollowCompany" data-company="@Model.CompanyID" data-following="@(isFollowing ? "1" : "0")"
+                  style="display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer;transition:all .18s;border:1.5px solid @(isFollowing ? "var(--primary, #2563eb)" : "transparent");background:@(isFollowing ? "var(--primary-soft)" : "var(--primary, #2563eb)");color:@(isFollowing ? "var(--admin-accent-text, var(--primary))" : "#ffffff");">
+              <i class="@(isFollowing ? "fas fa-bell" : "far fa-bell")"></i>
+              <span id="followBtnText">@(isFollowing ? "Đang theo dõi" : "Theo dõi công ty")</span>
+              <span id="followCountBadge" style="padding:1px 8px;border-radius:999px;font-size:12px;background:@(isFollowing ? "var(--bg-white)" : "rgba(255,255,255,0.22)");">@followerCount</span>
+          </button>
+          @if (canChat)
+          {
+              <a href="/Chat/Start?userId=@Model.UserID" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);color:var(--text-dark);border:1px solid var(--border);padding:10px 15px;border-radius:10px;text-decoration:none;font-weight:600;font-size:13.5px;" title="Bạn đã ứng tuyển vào công ty này nên có thể trao đổi với HR">
+                  <i class="far fa-comment-dots"></i> Nhắn tin HR
+              </a>
+          }
+      }
+      else if (User.Identity?.IsAuthenticated != true)
+      {
+          <a href="/Account/Login?ReturnUrl=@Uri.EscapeDataString($"/CompanyDirectory/Detail/{Model.CompanyID}")"
+             style="display:inline-flex;align-items:center;gap:8px;background:var(--primary, #2563eb);color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;">
+              <i class="far fa-bell"></i> Theo dõi công ty (@followerCount)
+          </a>
+      }
+    </div>
   </div>
+
+  <div id="followToastMsg" style="display:none;margin-top:12px;padding:11px 16px;border-radius:10px;background:var(--primary-soft);border:1px solid var(--primary-soft-border);color:var(--admin-accent-text, var(--primary));font-size:13.5px;font-weight:600;"></div>
 
   <div class="cp-box">
     <h2>Giới thiệu công ty</h2>
@@ -115,3 +143,48 @@
     }
   </div>
 </div>
+
+<script>
+(function () {
+    var btn = document.getElementById('btnFollowCompany');
+    if (!btn) return;
+    btn.addEventListener('click', async function () {
+        var cid = btn.getAttribute('data-company');
+        var token = document.querySelector('input[name="__RequestVerificationToken"]')?.value || '';
+        btn.disabled = true;
+        try {
+            var fd = new FormData();
+            fd.append('companyId', cid);
+            if (token) fd.append('__RequestVerificationToken', token);
+            var res = await fetch('/CompanyDirectory/ToggleFollow', {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: fd
+            });
+            var d = await res.json();
+            if (d && d.success) {
+                var on = !!d.following;
+                btn.setAttribute('data-following', on ? '1' : '0');
+                btn.style.background = on ? 'var(--primary-soft)' : 'var(--primary, #2563eb)';
+                btn.style.color = on ? 'var(--admin-accent-text, var(--primary))' : '#ffffff';
+                btn.style.borderColor = on ? 'var(--primary, #2563eb)' : 'transparent';
+                var icon = btn.querySelector('i');
+                if (icon) icon.className = on ? 'fas fa-bell' : 'far fa-bell';
+                var txt = document.getElementById('followBtnText');
+                if (txt) txt.textContent = on ? 'Đang theo dõi' : 'Theo dõi công ty';
+                var badge = document.getElementById('followCountBadge');
+                if (badge) {
+                    badge.textContent = d.count;
+                    badge.style.background = on ? 'var(--bg-white)' : 'rgba(255,255,255,0.22)';
+                }
+                var toast = document.getElementById('followToastMsg');
+                if (toast && d.message) {
+                    toast.textContent = d.message;
+                    toast.style.display = 'block';
+                }
+            }
+        } catch (e) { }
+        btn.disabled = false;
+    });
+})();
+</script>

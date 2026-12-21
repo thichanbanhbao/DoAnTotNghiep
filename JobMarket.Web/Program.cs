@@ -139,6 +139,18 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE Transactions ADD TxnRef nvarchar(100) NULL;
             IF COL_LENGTH('Jobs', 'ViewCount') IS NULL
                 ALTER TABLE Jobs ADD ViewCount int NOT NULL CONSTRAINT DF_Jobs_ViewCount DEFAULT(0);
+            IF OBJECT_ID('CompanyFollowers', 'U') IS NULL
+            BEGIN
+                CREATE TABLE CompanyFollowers (
+                    FollowerID int IDENTITY(1,1) NOT NULL PRIMARY KEY,
+                    UserID int NOT NULL,
+                    CompanyID int NOT NULL,
+                    CreatedAt datetime2 NOT NULL DEFAULT(GETDATE()),
+                    CONSTRAINT UQ_CompanyFollowers_User_Company UNIQUE (UserID, CompanyID),
+                    CONSTRAINT FK_CompanyFollowers_Users FOREIGN KEY (UserID) REFERENCES Users(UserID),
+                    CONSTRAINT FK_CompanyFollowers_Companies FOREIGN KEY (CompanyID) REFERENCES Companies(CompanyID) ON DELETE CASCADE
+                );
+            END
             IF OBJECT_ID('Categories', 'U') IS NOT NULL
             BEGIN
                 INSERT INTO Categories (CategoryName, IconClass)

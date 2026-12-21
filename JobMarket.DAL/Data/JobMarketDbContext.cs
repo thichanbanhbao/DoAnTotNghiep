@@ -39,6 +39,7 @@ namespace JobMarket.DAL.Data
         public DbSet<JobAlert> JobAlerts { get; set; }
         public DbSet<ResumeView> ResumeViews { get; set; }
         public DbSet<CandidateAchievement> CandidateAchievements { get; set; }
+        public DbSet<CompanyFollower> CompanyFollowers { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -53,6 +54,15 @@ namespace JobMarket.DAL.Data
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.Email)
                 .IsUnique();
+
+            modelBuilder.Entity<CompanyFollower>()
+                .HasIndex(f => new { f.UserID, f.CompanyID })
+                .IsUnique();
+            modelBuilder.Entity<CompanyFollower>()
+                .HasOne(f => f.User)
+                .WithMany()
+                .HasForeignKey(f => f.UserID)
+                .OnDelete(DeleteBehavior.Restrict);
 
             // Giải quyết xung đột cascade delete (Multiple cascade paths)
             // Application -> User: Restrict (không tự xóa khi xóa User)
