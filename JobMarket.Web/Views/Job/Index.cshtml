@@ -239,9 +239,18 @@
                                 </button>
                             </form>
                         }
-                        <a href="/CandidateAI" class="jm-u-btn jm-u-btn-soft" style="padding:6px 12px;font-size:12px;">
-                            <i class="fas fa-wand-magic-sparkles"></i> Chấm điểm CV
-                        </a>
+                        else if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <a href="/Account/Login?ReturnUrl=%2FJobAlert" class="jm-u-btn jm-u-btn-soft" style="padding:6px 12px;font-size:12px;" title="Đăng nhập để lưu thông báo việc làm">
+                                <i class="far fa-bell"></i> Lưu Job Alert
+                            </a>
+                        }
+                        @if (!User.IsInRole("Employer"))
+                        {
+                            <a href="/CandidateAI" class="jm-u-btn jm-u-btn-soft" style="padding:6px 12px;font-size:12px;">
+                                <i class="fas fa-wand-magic-sparkles"></i> Chấm điểm CV
+                            </a>
+                        }
                         <select name="sortOrder" form="searchForm" id="jobSortSelect" class="form-input-custom" style="padding:6px 12px;height:34px;width:auto;border-radius:9px;">
                             <option value="newest" selected="@(Model.SortOrder == "newest" ? "selected" : null)">Mới nhất</option>
                             <option value="salary_desc" selected="@(Model.SortOrder == "salary_desc" ? "selected" : null)">Lương cao nhất</option>
