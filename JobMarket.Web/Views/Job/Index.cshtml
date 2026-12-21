@@ -470,21 +470,26 @@
                 });
             }
 
-            function resetAllFilters() {
-                form.reset();
-                document.getElementById('headerKeywordInput').value = '';
+            function clearSecondaryFiltersUI() {
                 if (headerLoc) headerLoc.selectedIndex = 0;
                 syncBadgeUI('');
                 syncCategoryUI('');
                 document.querySelectorAll('.js-ajax-filter').forEach(function (el) {
                     el.checked = (el.type === 'radio' && el.value === '');
                 });
+            }
+
+            function resetAllFilters() {
+                form.reset();
+                document.getElementById('headerKeywordInput').value = '';
+                clearSecondaryFiltersUI();
                 applyFiltersAjax('/Job');
             }
 
-            // Form submit (Search button / Enter key)
+            // Form submit (Search button / Enter key): tìm mới theo từ khóa nên tự reset các bộ lọc phụ cũ đã tích trước đó
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
+                clearSecondaryFiltersUI();
                 applyFiltersAjax();
             });
 
