@@ -54,12 +54,17 @@ namespace JobMarket.BLL.Services
             {
                 var targetCategoryIds = new HashSet<int>();
                 var targetKeywords = new List<string>();
+                var userAppliedJobIds = new HashSet<int>();
                 string reason = "Việc làm gợi ý phù hợp nhất với bạn";
 
                 // 1. Phân tích lịch sử ứng tuyển & lưu việc của User nếu đã đăng nhập
                 if (currentUserId.HasValue && currentUserId.Value > 0)
                 {
                     var userApplications = await _appRepo.GetByUserIdAsync(currentUserId.Value);
+                    foreach (var app in userApplications)
+                    {
+                        userAppliedJobIds.Add(app.JobID);
+                    }
                     if (userApplications.Any())
                     {
                         var recentApp = userApplications.First();
@@ -85,8 +90,16 @@ namespace JobMarket.BLL.Services
                     }
                 }
 
-                // 2. Phân tích từ khóa tìm kiếm gần nhất từ Cookie hoặc Query
-                if (!string.IsNullOrEmpty(lastSearchHistory))
+                // 2. Nếu người dùng đang gõ từ khóa trực tiếp trong lượt tìm kiếm này -> ưu tiên gợi ý mở rộng theo từ khóa đang tìm
+                if (!string.IsNullOrWhiteSpace(searchParams.Keyword))
+                {
+                    var activeKw = searchParams.Keyword.Trim();
+                    targetCategoryIds.Clear();
+                    targetKeywords.Clear();
+                    targetKeywords.Add(activeKw);
+                    reason = $"Gợi ý việc làm liên quan đến từ khóa bạn vừa tìm: \"{activeKw}\"";
+                }
+                else if (!string.IsNullOrEmpty(lastSearchHistory))
                 {
                     targetKeywords.Add(lastSearchHistory.Trim());
                     if (!targetCategoryIds.Any())
@@ -118,12 +131,16 @@ namespace JobMarket.BLL.Services
                     }
                 }
 
-                // Lấy tất cả việc làm active để lọc gợi ý (loại trừ các job đã hiển thị trong danh sách kết quả bên dưới)
+                // Lấy tất cả việc làm active để lọc gợi ý:
+                // - Khi đang có bộ lọc con (kết quả dưới ít hơn tổng số việc): loại trừ các việc đã nằm trong kết quả dưới để không trùng lặp
+                // - Khi mới bấm vào trang /Job (chưa lọc gì, kết quả dưới là toàn bộ việc): hiển thị ngay hộp gợi ý cá nhân hóa trên đầu trang (chỉ trừ việc đã nộp đơn)
                 var allActiveJobs = await _jobRepo.GetActiveJobsAsync();
                 var currentResultJobIds = searchParams.Jobs.Select(j => j.Id).ToHashSet();
+                bool isFilteredSubset = currentResultJobIds.Count < allActiveJobs.Count;
 
-                var recommendedQuery = allActiveJobs
-                    .Where(j => !currentResultJobIds.Contains(j.JobID));
+                var recommendedQuery = isFilteredSubset
+                    ? allActiveJobs.Where(j => !currentResultJobIds.Contains(j.JobID))
+                    : allActiveJobs.Where(j => !userAppliedJobIds.Contains(j.JobID));
 
                 if (targetCategoryIds.Any())
                 {
