@@ -112,7 +112,7 @@
                 </li>
               }
               <li>
-                <a href="/CompanyDirectory" class="jm-u-nav-link @(navCtrl == "CompanyDirectory" || navCtrl == "Blog" || navCtrl == "Tool" ? "active" : "")">
+                <a href="/CompanyDirectory" class="jm-u-nav-link @(navCtrl == "CompanyDirectory" || navCtrl == "Blog" || navCtrl == "Tool" || navCtrl == "Support" ? "active" : "")">
                   Khám phá <i class="fas fa-chevron-down"></i>
                 </a>
                 <ul class="jm-u-drop">
@@ -122,6 +122,8 @@
                   <li><a asp-controller="Tool" asp-action="Salary"><i class="fas fa-calculator"></i> Tính lương Gross – Net</a></li>
                   <li><a asp-controller="Tool" asp-action="Tax"><i class="fas fa-file-invoice-dollar"></i> Tính thuế TNCN</a></li>
                   <li><a asp-controller="Tool" asp-action="Quiz"><i class="fas fa-compass"></i> Trắc nghiệm nghề nghiệp</a></li>
+                  <li class="divider"></li>
+                  <li><a asp-controller="Support" asp-action="Index"><i class="fas fa-headset"></i> Trung tâm hỗ trợ</a></li>
                 </ul>
               </li>
               <li>
