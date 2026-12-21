@@ -3,14 +3,8 @@
     ViewData["Title"] = "JobMarket - Tìm Việc Làm & AI Sàng Lọc CV Song Ngữ";
     var savedJobIds = ViewBag.SavedJobIds as List<int> ?? new List<int>();
     var appliedJobIds = ViewBag.AppliedJobIds as List<int> ?? new List<int>();
-    int statJobs = Model?.Count() ?? 0, statCompanies = 0, statCategories = 0;
-    if (ViewBag.TopIndustries != null)
-    {
-        int sumJobs = 0;
-        foreach (var ti in ViewBag.TopIndustries) { sumJobs += (int)ti.JobCount; statCategories++; }
-        if (sumJobs > statJobs) statJobs = sumJobs;
-    }
-    if (ViewBag.TopCompanies != null) { foreach (var tc in ViewBag.TopCompanies) { statCompanies++; } }
+    int statJobs = ViewBag.TotalActiveJobs is int tj ? tj : (Model?.Count() ?? 0);
+    int statCompanies = ViewBag.TotalCompanies is int tcCount ? tcCount : 0;
     var activeBanners = ViewBag.Banners as IEnumerable<JobMarket.Models.Entities.Banner>;
     var homeError = TempData["ErrorMessage"] as string;
     var homeSuccess = TempData["SuccessMessage"] as string;
@@ -113,11 +107,11 @@
 <div class="container" style="max-width:1200px;">
     <div class="jm-u-stats-row">
         <div class="jm-u-stat-box">
-            <span class="jm-u-stat-num">@(statJobs > 0 ? statJobs.ToString("N0") : "120+")</span>
+            <span class="jm-u-stat-num">@statJobs.ToString("N0")</span>
             <span class="jm-u-stat-lbl">Việc làm đang mở</span>
         </div>
         <div class="jm-u-stat-box">
-            <span class="jm-u-stat-num">@(statCompanies > 0 ? statCompanies.ToString("N0") : "50+")</span>
+            <span class="jm-u-stat-num">@statCompanies.ToString("N0")</span>
             <span class="jm-u-stat-lbl">Doanh nghiệp tuyển dụng</span>
         </div>
         <div class="jm-u-stat-box">
