@@ -54,7 +54,7 @@ namespace JobMarket.BLL.Services
 
             // [quality-docs] Chặn tài khoản bị khóa (admin khóa / tự khóa ở /Profile)
             if (user.IsLocked)
-                return (false, "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.", null);
+                return (false, "Tài khoản của bạn đã bị khóa. Vui lòng gửi yêu cầu mở khóa tại Trung tâm Hỗ trợ (/Support).", null);
 
             return (true, "Đăng nhập thành công", user);
         }

@@ -50,6 +50,24 @@ var authBuilder = builder.Services.AddAuthentication(CookieAuthenticationDefault
         options.LoginPath = "/Account/Login";
         options.LogoutPath = "/Account/Logout";
         options.ExpireTimeSpan = TimeSpan.FromDays(7);
+        options.Events.OnValidatePrincipal = async ctx =>
+        {
+            var uidClaim = ctx.Principal?.FindFirst("UserID")?.Value;
+            if (int.TryParse(uidClaim, out int uid) && uid > 0)
+            {
+                var db = ctx.HttpContext.RequestServices.GetRequiredService<JobMarketDbContext>();
+                var isLocked = await db.Users.AsNoTracking()
+                    .Where(u => u.UserID == uid)
+                    .Select(u => (bool?)u.IsLocked)
+                    .FirstOrDefaultAsync();
+                if (isLocked != false)
+                {
+                    ctx.RejectPrincipal();
+                    await Microsoft.AspNetCore.Authentication.AuthenticationHttpContextExtensions.SignOutAsync(
+                        ctx.HttpContext, CookieAuthenticationDefaults.AuthenticationScheme);
+                }
+            }
+        };
         options.Events.OnRedirectToLogin = ctx =>
         {
             var path = ctx.Request.Path;

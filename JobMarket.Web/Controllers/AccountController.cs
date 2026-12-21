@@ -101,7 +101,7 @@ namespace JobMarket.Web.Controllers
 
             if (user.IsLocked)
             {
-                TempData["ErrorMessage"] = "Tài khoản của bạn đã bị khóa. Vui lòng liên hệ quản trị viên.";
+                TempData["ErrorMessage"] = "Tài khoản của bạn đã bị khóa. Vui lòng gửi yêu cầu mở khóa tại Trung tâm Hỗ trợ (/Support).";
                 return RedirectToAction("Login");
             }
 
