@@ -20,7 +20,7 @@
                     <div class="form-group-custom">
                         <label>Tổng thu nhập trong tháng (Gross hoặc Tiền công) <span class="required">*</span></label>
                         <div class="input-with-suffix">
-                            <input type="text" id="taxInputIncome" class="form-input" placeholder="Ví dụ: 25,000,000" value="25,000,000" oninput="formatInput(this)" />
+                            <input type="text" id="taxInputIncome" class="form-input" placeholder="Nhập thu nhập (VD: 25,000,000)" value="0" onfocus="if(this.value==='0')this.value='';" onblur="if(this.value.trim()==='')this.value='0';" oninput="formatInput(this)" />
                             <span class="suffix">VNĐ</span>
                         </div>
                     </div>
@@ -58,7 +58,7 @@
                     <div class="form-group-custom">
                         <label>Các khoản giảm trừ khác (Đóng góp từ thiện, nhân đạo, quỹ hưu trí tự nguyện...)</label>
                         <div class="input-with-suffix">
-                            <input type="text" id="taxInputOtherDeductions" class="form-input" placeholder="0" value="0" oninput="formatInput(this)" />
+                            <input type="text" id="taxInputOtherDeductions" class="form-input" placeholder="0" value="0" onfocus="if(this.value==='0')this.value='';" onblur="if(this.value.trim()==='')this.value='0';" oninput="formatInput(this)" />
                             <span class="suffix">VNĐ</span>
                         </div>
                     </div>
@@ -81,8 +81,8 @@
             <div class="tool-result-section">
                 <div class="result-header-card tax-result-card">
                     <div class="result-subtitle">SỐ THUẾ TNCN PHẢI NỘP</div>
-                    <div class="result-main-value text-tax" id="taxResultVal">1,025,000 <small>VNĐ</small></div>
-                    <div class="result-desc" id="taxResultSub">Thu nhập còn lại sau thuế & bảo hiểm: 21,350,000 VNĐ</div>
+                    <div class="result-main-value text-tax" id="taxResultVal">0 <small>VNĐ</small></div>
+                    <div class="result-desc" id="taxResultSub">Thu nhập còn lại sau thuế & bảo hiểm: 0 VNĐ</div>
                 </div>
 
                 <!-- 3 Quick Summary Cards -->
@@ -98,14 +98,14 @@
                         <div class="stat-icon icon-tax"><i class="fas fa-coins"></i></div>
                         <div class="stat-info">
                             <span class="stat-label">Thu nhập tính thuế</span>
-                            <span class="stat-val text-danger" id="taxValTaxable">11,375,000 đ</span>
+                            <span class="stat-val text-danger" id="taxValTaxable">0 đ</span>
                         </div>
                     </div>
                     <div class="stat-card">
                         <div class="stat-icon icon-received"><i class="fas fa-percentage"></i></div>
                         <div class="stat-info">
                             <span class="stat-label">Thuế suất thực tế</span>
-                            <span class="stat-val text-success" id="taxValEffectiveRate">4.1%</span>
+                            <span class="stat-val text-success" id="taxValEffectiveRate">0.0%</span>
                         </div>
                     </div>
                 </div>
@@ -117,11 +117,11 @@
                         <tbody>
                             <tr>
                                 <td><strong>1. Tổng thu nhập chịu thuế</strong></td>
-                                <td class="text-right text-bold" id="tblTaxTotalIncome">25,000,000 đ</td>
+                                <td class="text-right text-bold" id="tblTaxTotalIncome">0 đ</td>
                             </tr>
                             <tr class="sub-row">
                                 <td>&bull; Các khoản đóng bảo hiểm bắt buộc</td>
-                                <td class="text-right text-danger" id="tblTaxInsDeduction">- 2,625,000 đ</td>
+                                <td class="text-right text-danger" id="tblTaxInsDeduction">- 0 đ</td>
                             </tr>
                             <tr class="sub-row">
                                 <td>&bull; Giảm trừ bản thân</td>
@@ -137,11 +137,11 @@
                             </tr>
                             <tr class="highlight-row">
                                 <td><strong>2. Thu nhập tính thuế (1 - Các khoản giảm trừ)</strong></td>
-                                <td class="text-right text-bold text-danger" id="tblTaxTaxableIncome">11,375,000 đ</td>
+                                <td class="text-right text-bold text-danger" id="tblTaxTaxableIncome">0 đ</td>
                             </tr>
                             <tr class="total-row tax-total-row">
                                 <td><strong>3. THUẾ THU NHẬP CÁ NHÂN PHẢI NỘP</strong></td>
-                                <td class="text-right text-tax text-large" id="tblTaxAmountResult">1,025,000 đ</td>
+                                <td class="text-right text-tax text-large" id="tblTaxAmountResult">0 đ</td>
                             </tr>
                         </tbody>
                     </table>
@@ -653,7 +653,7 @@
             prev = b.max;
         }
 
-        const remainingIncome = totalIncome - insAmount - totalTax;
+        const remainingIncome = Math.max(0, totalIncome - insAmount - totalTax);
         const effRate = totalIncome > 0 ? (totalTax / totalIncome * 100) : 0;
 
         // Render kết quả
