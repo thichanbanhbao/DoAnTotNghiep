@@ -34,11 +34,12 @@ namespace JobMarket.DAL.Repositories
                 .Include(j => j.Applications)
                 .Where(j => j.Status == "Active");
 
-            // Filter keyword (tiêu đề, địa điểm, công ty, mô tả và kỹ năng/yêu cầu)
+            // Filter keyword (tiêu đề, ngành nghề, địa điểm, công ty, mô tả và kỹ năng/yêu cầu)
             if (!string.IsNullOrEmpty(keyword))
             {
                 var kw = keyword.Trim();
                 query = query.Where(j => j.Title.Contains(kw) 
+                    || (j.Category != null && j.Category.CategoryName.Contains(kw))
                     || (j.Location != null && j.Location.Contains(kw))
                     || (j.Company != null && j.Company.CompanyName.Contains(kw))
                     || (j.Description != null && j.Description.Contains(kw)) 
