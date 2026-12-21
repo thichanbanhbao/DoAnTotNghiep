@@ -131,6 +131,16 @@ namespace JobMarket.BLL.Services
                     }
                 }
 
+                // Chỉ hiển thị khung "Gợi ý dành riêng cho bạn" khi thực sự đã có tín hiệu cá nhân hóa
+                // (lịch sử ứng tuyển, việc đã lưu, ngành đang chọn hoặc từ khóa người dùng đã tìm kiếm).
+                // Nếu khách mới vào chưa đăng nhập và chưa tìm gì -> ẩn hoàn toàn để không gợi ý chung chung.
+                if (!targetCategoryIds.Any() && !targetKeywords.Any())
+                {
+                    searchParams.RecommendedJobs = new List<JobItemViewModel>();
+                    searchParams.RecommendationReason = null;
+                    return;
+                }
+
                 // Lấy tất cả việc làm active để lọc gợi ý:
                 // - Khi đang có bộ lọc con (kết quả dưới ít hơn tổng số việc): loại trừ các việc đã nằm trong kết quả dưới để không trùng lặp
                 // - Khi mới bấm vào trang /Job (chưa lọc gì, kết quả dưới là toàn bộ việc): hiển thị ngay hộp gợi ý cá nhân hóa trên đầu trang (chỉ trừ việc đã nộp đơn)
@@ -153,12 +163,6 @@ namespace JobMarket.BLL.Services
                         j.Title.ToLower().Contains(kw) || 
                         (j.Category != null && j.Category.CategoryName.ToLower().Contains(kw)) ||
                         (j.Description != null && j.Description.ToLower().Contains(kw)));
-                }
-                else
-                {
-                    // Mặc định: Lấy các việc làm Hot / Tuyển gấp được quan tâm nhiều nhất
-                    recommendedQuery = recommendedQuery.Where(j => j.IsHot || j.IsUrgent);
-                    reason = "Việc làm nổi bật & xu hướng tuyển dụng mới nhất";
                 }
 
                 // Sắp xếp các việc làm gợi ý: Ưu tiên lương cao nhất (xếp từ cao tới thấp theo mức lương)
