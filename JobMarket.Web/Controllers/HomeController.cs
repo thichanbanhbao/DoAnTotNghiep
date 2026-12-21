@@ -127,17 +127,23 @@ public class HomeController : Controller
             ViewBag.AppliedJobIds = await _applicationService.GetAppliedJobIdsAsync(userId);
         }
 
+        // Số lượng thực tế toàn hệ thống (đồng bộ 100% với trang /Job và /CompanyDirectory)
+        ViewBag.TotalActiveJobs = await _context.Jobs.AsNoTracking()
+            .CountAsync(j => j.Status == "Active");
+        ViewBag.TotalCompanies = await _context.Companies.AsNoTracking()
+            .CountAsync(c => !c.User.IsLocked);
+
         // Lấy danh sách công ty hàng đầu (Top Companies)
         ViewBag.TopCompanies = await _context.Companies
-            .Where(c => c.IsVerified)
-            .OrderByDescending(c => c.Jobs.Count) // Ưu tiên công ty có nhiều tin tuyển dụng
+            .Where(c => c.IsVerified && !c.User.IsLocked)
+            .OrderByDescending(c => c.Jobs.Count(j => j.Status == "Active"))
             .Take(8)
             .Select(c => new {
                 c.CompanyID,
                 c.CompanyName,
                 c.LogoUrl,
                 c.Industry,
-                JobCount = c.Jobs.Count
+                JobCount = c.Jobs.Count(j => j.Status == "Active")
             })
             .ToListAsync();
 
