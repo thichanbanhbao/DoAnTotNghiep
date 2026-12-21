@@ -229,11 +229,11 @@
                     <div class="sort-group">
                         @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
                         {
-                            <form asp-controller="JobAlert" asp-action="Create" method="post" style="display:inline;">
+                            <form asp-controller="JobAlert" asp-action="Create" method="post" id="saveJobAlertForm" style="display:inline;">
                                 @Html.AntiForgeryToken()
-                                <input type="hidden" name="keyword" value="@Model.Keyword" />
-                                <input type="hidden" name="location" value="@Model.Location" />
-                                <input type="hidden" name="categoryId" value="@Model.CategoryId" />
+                                <input type="hidden" name="keyword" id="alertHiddenKeyword" value="@Model.Keyword" />
+                                <input type="hidden" name="location" id="alertHiddenLocation" value="@Model.Location" />
+                                <input type="hidden" name="categoryId" id="alertHiddenCategory" value="@Model.CategoryId" />
                                 <button type="submit" class="jm-u-btn jm-u-btn-soft" style="padding:6px 12px;font-size:12px;">
                                     <i class="far fa-bell"></i> Lưu Job Alert
                                 </button>
@@ -477,6 +477,19 @@
             form.addEventListener('submit', function (e) {
                 e.preventDefault();
                 applyFiltersAjax();
+            });
+
+            // Đồng bộ tiêu chí đang chọn khi bấm "Lưu Job Alert" (kể cả khi vừa lọc AJAX chưa tải lại trang)
+            document.addEventListener('submit', function (e) {
+                if (e.target && e.target.id === 'saveJobAlertForm') {
+                    var kwIn = document.getElementById('headerKeywordInput');
+                    var hKw = e.target.querySelector('input[name="keyword"]');
+                    var hLoc = e.target.querySelector('input[name="location"]');
+                    var hCat = e.target.querySelector('input[name="categoryId"]');
+                    if (hKw && kwIn) hKw.value = kwIn.value.trim();
+                    if (hLoc && headerLoc) hLoc.value = headerLoc.value;
+                    if (hCat && formCat) hCat.value = formCat.value;
+                }
             });
 
             // Header dropdowns

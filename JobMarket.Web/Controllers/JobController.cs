@@ -450,6 +450,46 @@ namespace JobMarket.Web.Controllers
                             }
                         }
 
+                        // 1.5. Bắn thông báo cho các ứng viên có bộ lọc Job Alert đang bật khớp với tin mới đăng
+                        newJob.Company ??= companyInfo!;
+                        var activeAlerts = await _context.JobAlerts.AsNoTracking()
+                            .Include(a => a.User)
+                            .Include(a => a.Category)
+                            .Where(a => a.IsActive && a.User != null && !a.User.IsLocked)
+                            .ToListAsync();
+                        foreach (var alert in activeAlerts)
+                        {
+                            if (alert.User == null || notifiedIds.Contains(alert.UserID)) continue;
+                            if (!JobAlertController.IsJobMatchingAlert(newJob, alert)) continue;
+
+                            notifiedIds.Add(alert.UserID);
+                            bool alertUserIsPro = alert.User.HasActivePremium;
+                            var criteriaLabel = string.IsNullOrWhiteSpace(alert.Keyword)
+                                ? (alert.Category?.CategoryName ?? alert.Location ?? "Mọi vị trí")
+                                : alert.Keyword;
+
+                            await _notificationService.CreateNotificationAsync(
+                                alert.UserID,
+                                alertUserIsPro
+                                    ? $"👑 [Pro · Job Alert] Việc mới khớp bộ lọc \"{criteriaLabel}\"!"
+                                    : $"🔔 [Job Alert] Có việc làm mới khớp bộ lọc \"{criteriaLabel}\"!",
+                                $"Tin mới từ {companyTitle}: \"{newJob.Title}\"{salaryInfo}.",
+                                $"/Job/Detail/{newJob.JobID}"
+                            );
+
+                            if (alertUserIsPro && _emailService != null && !string.IsNullOrWhiteSpace(alert.User.Email))
+                            {
+                                var jobUrl = $"{Request.Scheme}://{Request.Host}/Job/Detail/{newJob.JobID}";
+                                _ = _emailService.SendEmailAsync(
+                                    alert.User.Email,
+                                    $"[JobMarket Pro · Job Alert] Việc mới khớp \"{criteriaLabel}\": {newJob.Title}",
+                                    $"<p>Xin chào <strong>{System.Net.WebUtility.HtmlEncode(alert.User.FullName)}</strong>,</p>" +
+                                    $"<p>Hệ thống <strong>Job Alert</strong> vừa tìm thấy công việc mới khớp tiêu chí <strong>{System.Net.WebUtility.HtmlEncode(criteriaLabel)}</strong> của bạn:</p>" +
+                                    $"<p><strong>{System.Net.WebUtility.HtmlEncode(newJob.Title)}</strong> tại <strong>{System.Net.WebUtility.HtmlEncode(companyTitle)}</strong>{System.Net.WebUtility.HtmlEncode(salaryInfo)}.</p>" +
+                                    $"<p><a href=\"{jobUrl}\">Xem chi tiết &amp; ứng tuyển ngay</a>.</p>");
+                            }
+                        }
+
                         // 2. Bắn thông báo đặc quyền cho các ứng viên có tài khoản Pro cùng nhóm ngành
                         var premiumCandidates = await _context.Users
                             .Where(u => u.Role == "Candidate" && !u.IsLocked && u.IsPremium && u.PremiumExpirationDate > DateTime.Now)
@@ -569,7 +609,19 @@ namespace JobMarket.Web.Controllers
                 return View("NotFound");
             }
 
-            await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Jobs SET ViewCount = ViewCount + 1 WHERE JobID = {id}");
+            if (_context.Database.IsRelational())
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync($"UPDATE Jobs SET ViewCount = ViewCount + 1 WHERE JobID = {id}");
+            }
+            else
+            {
+                var trackedJob = await _context.Jobs.FindAsync(id);
+                if (trackedJob != null)
+                {
+                    trackedJob.ViewCount += 1;
+                    await _context.SaveChangesAsync();
+                }
+            }
 
             return View(model);
         }
