@@ -68,14 +68,15 @@ namespace JobMarket.DAL.Repositories
             }
 
             // Filter location
-            if (!string.IsNullOrEmpty(location) && location != "Tất cả địa điểm")
+            if (!string.IsNullOrEmpty(location) && location != "Tất cả địa điểm" && location != "Toàn quốc")
             {
                 if (location == "Khác" || location == "Other")
                 {
-                    var mainCities = new[] { "Hà Nội", "Hanoi", "TP. Hồ Chí Minh", "TP.HCM", "HCM", "Đà Nẵng", "Danang", "Cần Thơ", "Cauth", "Bình Dương", "Đồng Nai", "Hải Phòng", "Bắc Ninh", "Bà Rịa", "Vũng Tàu" };
+                    var mainCities = new[] { "Hà Nội", "Hanoi", "TP. Hồ Chí Minh", "Hồ Chí Minh", "TP.HCM", "TP. HCM", "HCM", "Đà Nẵng", "Danang", "Cần Thơ", "Bình Dương", "Đồng Nai", "Hải Phòng", "Bắc Ninh", "Bà Rịa", "Vũng Tàu" };
                     foreach (var city in mainCities)
                     {
-                        query = query.Where(j => j.Location != null && !j.Location.Contains(city));
+                        var c = city;
+                        query = query.Where(j => j.Location != null && !j.Location.Contains(c));
                     }
                 }
                 else
@@ -83,9 +84,9 @@ namespace JobMarket.DAL.Repositories
                     query = query.Where(j => j.Location != null && (
                         j.Location.Contains(location) ||
                         (location == "Hà Nội" && j.Location.Contains("Hanoi")) ||
-                        (location == "TP. Hồ Chí Minh" && (j.Location.Contains("HCM") || j.Location.Contains("TP.HCM") || j.Location.Contains("Sài Gòn"))) ||
+                        (location == "TP. Hồ Chí Minh" && (j.Location.Contains("HCM") || j.Location.Contains("TP.HCM") || j.Location.Contains("TP. HCM") || j.Location.Contains("Sài Gòn"))) ||
                         (location == "Đà Nẵng" && j.Location.Contains("Danang")) ||
-                        (location == "Cần Thơ" && j.Location.Contains("Cauth")) ||
+                        (location == "Cần Thơ" && j.Location.Contains("Can Tho")) ||
                         (location == "Bình Dương" && j.Location.Contains("Binh Duong")) ||
                         (location == "Đồng Nai" && j.Location.Contains("Dong Nai")) ||
                         (location == "Hải Phòng" && j.Location.Contains("Hai Phong")) ||

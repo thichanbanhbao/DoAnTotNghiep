@@ -49,9 +49,21 @@ namespace JobMarket.Web.Controllers
                     q = q.Where(j => j.Title.Contains(kw, StringComparison.OrdinalIgnoreCase)
                         || (j.Description != null && j.Description.Contains(kw, StringComparison.OrdinalIgnoreCase)));
                 }
-                if (!string.IsNullOrWhiteSpace(a.Location) && a.Location != "Tất cả địa điểm")
+                if (!string.IsNullOrWhiteSpace(a.Location) && a.Location != "Tất cả địa điểm" && a.Location != "Toàn quốc")
                 {
-                    q = q.Where(j => j.Location != null && j.Location.Contains(a.Location, StringComparison.OrdinalIgnoreCase));
+                    if (a.Location == "Khác" || a.Location == "Other")
+                    {
+                        var mainCities = new[] { "Hà Nội", "Hanoi", "TP. Hồ Chí Minh", "Hồ Chí Minh", "TP.HCM", "TP. HCM", "HCM", "Đà Nẵng", "Danang", "Cần Thơ", "Bình Dương", "Đồng Nai", "Hải Phòng", "Bắc Ninh", "Bà Rịa", "Vũng Tàu" };
+                        q = q.Where(j => j.Location != null && !mainCities.Any(c => j.Location.Contains(c, StringComparison.OrdinalIgnoreCase)));
+                    }
+                    else if (a.Location == "TP. Hồ Chí Minh")
+                    {
+                        q = q.Where(j => j.Location != null && (j.Location.Contains("Hồ Chí Minh", StringComparison.OrdinalIgnoreCase) || j.Location.Contains("HCM", StringComparison.OrdinalIgnoreCase) || j.Location.Contains("Sài Gòn", StringComparison.OrdinalIgnoreCase)));
+                    }
+                    else
+                    {
+                        q = q.Where(j => j.Location != null && j.Location.Contains(a.Location, StringComparison.OrdinalIgnoreCase));
+                    }
                 }
                 if (a.CategoryID.HasValue && a.CategoryID.Value > 0)
                 {
