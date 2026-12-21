@@ -18,20 +18,37 @@ namespace JobMarket.BLL.Services
             _notifService = notifService;
         }
 
+        private static readonly HashSet<string> ReservedImpersonationNames = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "admin", "superadmin", "super admin", "administrator",
+            "quản trị viên", "quan tri vien", "quantrivien",
+            "moderator", "kiểm duyệt viên", "kiem duyet vien",
+            "system", "hệ thống", "he thong", "jobmarket admin"
+        };
+
         // Đăng ký tài khoản mới
         public async Task<(bool Success, string Message, User? User)> RegisterAsync(string fullName, string email, string password, string role = "Candidate", string? username = null)
         {
+            string cleanFullName = (fullName ?? string.Empty).Trim();
+            string? cleanUsername = string.IsNullOrWhiteSpace(username) ? null : username.Trim();
+
+            if ((role == "Candidate" || role == "Employer") &&
+                (ReservedImpersonationNames.Contains(cleanFullName) ||
+                 (cleanUsername != null && ReservedImpersonationNames.Contains(cleanUsername))))
+            {
+                return (false, "Họ tên hoặc Tên đăng nhập không được sử dụng danh xưng Quản trị viên hệ thống.", null);
+            }
+
             // Kiểm tra email đã tồn tại
             if (await _userRepo.EmailExistsAsync(email))
                 return (false, "Email đã được sử dụng", null);
 
-            string? cleanUsername = string.IsNullOrWhiteSpace(username) ? null : username.Trim();
             if (cleanUsername != null && await _userRepo.UsernameExistsAsync(cleanUsername))
                 return (false, "Tên đăng nhập đã được sử dụng", null);
 
             var user = new User
             {
-                FullName = fullName,
+                FullName = cleanFullName,
                 Email = email,
                 Username = cleanUsername,
                 PasswordHash = BCryptHelper.HashPassword(password),

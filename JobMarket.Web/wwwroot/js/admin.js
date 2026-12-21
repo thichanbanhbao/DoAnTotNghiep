@@ -120,6 +120,22 @@
             });
         });
 
+        // Khóa tỷ lệ độ rộng cột dựa trên toàn bộ dữ liệu trước khi phân trang để Trang 1, Trang 2... không bị nhảy lệch cột
+        if (heads.length > 1 && !table.querySelector('colgroup') && window.innerWidth >= 900) {
+            var totalW = table.getBoundingClientRect().width;
+            if (totalW > 200) {
+                var colgroup = document.createElement('colgroup');
+                Array.prototype.forEach.call(heads, function (th) {
+                    var col = document.createElement('col');
+                    var w = th.getBoundingClientRect().width;
+                    col.style.width = ((w / totalW) * 100).toFixed(2) + '%';
+                    colgroup.appendChild(col);
+                });
+                table.insertBefore(colgroup, table.firstChild);
+                table.classList.add('is-col-locked');
+            }
+        }
+
         function render() {
             var rows = all.filter(function (r) { return !state.q || r.textContent.toLowerCase().indexOf(state.q) >= 0; });
             if (state.col >= 0) {
@@ -132,8 +148,17 @@
             var pages = Math.max(1, Math.ceil(rows.length / PAGE));
             if (state.page > pages) state.page = pages;
             var start = (state.page - 1) * PAGE;
-            all.forEach(function (r) { r.style.display = 'none'; });
-            rows.forEach(function (r, i) { tbody.appendChild(r); r.style.display = (i >= start && i < start + PAGE) ? '' : 'none'; });
+            var lastVisIdx = Math.min(rows.length, start + PAGE) - 1;
+            all.forEach(function (r) {
+                r.style.display = 'none';
+                r.classList.remove('is-last-visible');
+            });
+            rows.forEach(function (r, i) {
+                tbody.appendChild(r);
+                var vis = (i >= start && i < start + PAGE);
+                r.style.display = vis ? '' : 'none';
+                if (vis && i === lastVisIdx) r.classList.add('is-last-visible');
+            });
             bar.querySelector('.table-count').textContent = rows.length + ' / ' + all.length + ' dòng';
             pager.innerHTML = '';
             if (pages > 1) {
