@@ -103,7 +103,35 @@ namespace JobMarket.BLL.Services
                 Status = "Pending"
             };
 
-            await _appRepo.AddAsync(application);
+            var saved = await _appRepo.AddAsync(application);
+
+            try
+            {
+                var full = await _appRepo.GetByIdWithDetailsAsync(saved.ApplicationID);
+                if (full?.Job != null)
+                {
+                    var companyName = full.Job.Company?.CompanyName ?? "Doanh nghiệp";
+                    await _notificationService.CreateNotificationAsync(
+                        userId,
+                        "✅ Ứng tuyển thành công!",
+                        $"Hồ sơ của bạn cho vị trí \"{full.Job.Title}\" tại {companyName} đã được gửi tới Nhà tuyển dụng.",
+                        "/Job/Applied"
+                    );
+
+                    if (full.Job.Company != null && full.Job.Company.UserID > 0)
+                    {
+                        var candName = full.User?.FullName ?? "Ứng viên mới";
+                        await _notificationService.CreateNotificationAsync(
+                            full.Job.Company.UserID,
+                            "📩 Hồ sơ ứng tuyển mới",
+                            $"{candName} vừa nộp hồ sơ ứng tuyển vào vị trí \"{full.Job.Title}\".",
+                            $"/Job/Applicants/{jobId}"
+                        );
+                    }
+                }
+            }
+            catch { }
+
             return (true, "Ứng tuyển thành công!");
         }
 

@@ -512,6 +512,17 @@ namespace JobMarket.Web.Controllers
                 }
             }
 
+            var jobPreview = string.Join(", ", matchedJobs.Take(3).Select(j => j.Title)) + (matchedJobs.Count > 3 ? "..." : "");
+            _context.Notifications.Add(new Notification
+            {
+                UserID = userId,
+                Title = $"🚀 Rải CV Tự động thành công ({matchedJobs.Count} công việc)",
+                Message = $"Hồ sơ \"{resume.ResumeTitle}\" của bạn đã được ứng tuyển thành công tới {matchedJobs.Count} vị trí phù hợp: {jobPreview}",
+                LinkUrl = "/Job/Applied",
+                IsRead = false,
+                CreatedAt = now
+            });
+
             await _context.SaveChangesAsync();
 
             return Json(new
