@@ -1734,8 +1734,8 @@ button {
    PHẦN 13: FOOTER
    ============================================= */
 .footer {
-  background: var(--bg-dark);
-  color: rgba(255, 255, 255, 0.7);
+  background: var(--bg-light);
+  color: var(--text-body);
   padding: 60px 0 0;
 }
 .footer-grid {
@@ -1745,7 +1745,7 @@ button {
   margin-bottom: 40px;
 }
 .footer-title {
-  color: #fff;
+  color: var(--text-dark);
   font-size: 18px;
   font-weight: 700;
   margin-bottom: 18px;
@@ -1754,13 +1754,14 @@ button {
   font-size: 14px;
   line-height: 1.7;
   margin-bottom: 16px;
+  color: var(--text-body);
 }
 .footer-col ul li {
   margin-bottom: 10px;
 }
 .footer-col ul li a {
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-body);
   transition: var(--transition-fast);
 }
 .footer-col ul li a:hover {
@@ -1772,6 +1773,7 @@ button {
   align-items: flex-start;
   gap: 10px;
   font-size: 14px;
+  color: var(--text-body);
 }
 .footer-contact i {
   color: var(--primary);
@@ -1785,31 +1787,32 @@ button {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--primary);
   transition: var(--transition-fast);
 }
 .footer-social a:hover {
   background: var(--primary);
-  color: #fff;
+  color: #ffffff;
 }
 .footer-bottom {
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid var(--border);
   padding: 20px 0;
   display: flex;
   justify-content: space-between;
   align-items: center;
   font-size: 13px;
+  color: var(--text-muted);
 }
 .footer-links {
   display: flex;
   gap: 20px;
 }
 .footer-links a {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-body);
 }
 .footer-links a:hover {
   color: var(--primary);
