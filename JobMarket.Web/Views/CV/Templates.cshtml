@@ -4,6 +4,7 @@
     var categories = ViewBag.Categories as List<string> ?? new List<string>();
     var selectedLang = ViewBag.SelectedLang as string ?? "ALL";
     var selectedSort = ViewBag.SelectedSort as string ?? "popular";
+    var userResumes = ViewBag.UserResumes as List<JobMarket.Models.Entities.Resume> ?? new List<JobMarket.Models.Entities.Resume>();
 }
 
 @section Styles {
@@ -254,7 +255,7 @@
                             <button type="button" class="btn btn-use-cv" onclick="openPreview(@template.Id)">
                                 <i class="fas fa-eye"></i> Xem mẫu
                             </button>
-                            <a href="/CV/Create?templateId=@template.Id&color=@Uri.EscapeDataString(defaultColor)" class="btn btn-direct-cv" style="border:1px solid #cbd5e1;">
+                            <a href="/CV/Create?templateId=@template.Id&color=@Uri.EscapeDataString(defaultColor)" class="btn btn-direct-cv" style="border:1px solid var(--border);">
                                 <i class="fas fa-pen-nib"></i> Tạo ngay
                             </a>
                         </div>
@@ -292,58 +293,91 @@
             <div class="modal-header-bar" style="margin: -30px -30px 24px -30px; padding: 18px 64px 18px 30px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
                 <div>
                     <h2 id="modalTemplateName" style="margin:0;">Mẫu CV Tiêu chuẩn</h2>
-                    <small id="modalTemplateDesc" style="color:var(--text-muted, #64748b);">Thiết kế chuẩn ATS, dễ dàng tùy biến màu sắc và bố cục</small>
+                    <small id="modalTemplateDesc" style="color:var(--text-muted);">Thiết kế chuẩn ATS, dễ dàng tùy biến màu sắc và bố cục</small>
                 </div>
                 <div id="modalColorDots" style="display:flex; gap:8px; align-items:center; margin-right:16px;"></div>
             </div>
 
-            <div class="cv-paper" id="modalCvPaper" style="background:#fff; color:#1e293b;">
+            <div class="cv-paper" id="modalCvPaper">
                 <div id="cvPaperContent"></div>
             </div>
         </div>
 
         <div class="cv-preview-sidebar">
-            <h3 class="sidebar-title"><i class="fas fa-sliders-h"></i> Tùy chọn khởi tạo CV</h3>
+            <h3 class="sidebar-title">Bạn muốn tạo CV từ?</h3>
 
-            <div style="margin-bottom:18px;">
-                <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">NGÀNH NGHỀ MẪU NỘI DUNG</label>
-                <select id="modalIndustrySelect" class="form-select" onchange="renderModalTemplatePreview()" style="font-size:13px; padding:9px 12px; border-radius:8px; border:1px solid #cbd5e1; width:100%;">
-                    <option value="it">💻 Công nghệ thông tin (IT / Phần mềm)</option>
-                    <option value="marketing">📣 Marketing &amp; Truyền thông</option>
-                    <option value="sales">📈 Kinh doanh &amp; Phát triển thị trường</option>
-                    <option value="finance">🏦 Tài chính - Kế toán - Kiểm toán</option>
-                    <option value="hr">🤝 Quản trị Nhân sự (HR / Tuyển dụng)</option>
-                    <option value="fresher">🎓 Sinh viên mới ra trường / Thực tập</option>
-                    <option value="blank">📄 Tạo CV khung trống từ đầu</option>
-                </select>
-            </div>
+            <div class="jm-cv-source-list" id="modalSourceOptions">
+                <!-- 1. Nội dung CV đã tạo trước đó -->
+                <div class="jm-cv-source-card" data-source="existing" onclick="selectModalSource(this)">
+                    <div class="jm-cv-source-head">
+                        <span class="jm-cv-radio-dot"></span>
+                        <div>
+                            <div class="jm-cv-source-title">Nội dung CV đã tạo trước đó</div>
+                        </div>
+                    </div>
+                    <div class="jm-cv-source-body" onclick="event.stopPropagation()">
+                        @if (userResumes.Any())
+                        {
+                            <label class="jm-cv-field-label" for="modalExistingCvSelect">Chọn CV đã lưu của bạn</label>
+                            <select id="modalExistingCvSelect" class="jm-cv-modal-select">
+                                @foreach (var r in userResumes)
+                                {
+                                    var labelTitle = string.IsNullOrWhiteSpace(r.ResumeTitle) ? $"CV #{r.ResumeID}" : r.ResumeTitle;
+                                    <option value="@r.ResumeID">@labelTitle @(r.IsDefault ? "(Mặc định)" : "") — @r.UpdatedAt.ToString("dd/MM/yyyy")</option>
+                                }
+                            </select>
+                            <div class="jm-cv-source-desc" style="margin-top:8px;">Giữ nguyên toàn bộ nội dung CV cũ và chuyển sang mẫu bố cục &amp; màu sắc bạn đang chọn.</div>
+                        }
+                        else if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="jm-cv-existing-note">
+                                Bạn chưa có CV tự thiết kế nào được lưu trên hệ thống. Hãy chọn <strong>Nội dung CV mẫu JobMarket gợi ý</strong> bên dưới để khởi tạo nhanh!
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="jm-cv-existing-note">
+                                Vui lòng <a href="/Account/Login?ReturnUrl=%2FCV%2FTemplates">đăng nhập tài khoản Ứng viên</a> để sử dụng lại nội dung từ CV đã tạo trước đó.
+                            </div>
+                        }
+                    </div>
+                </div>
 
-            <div style="margin-bottom:18px;">
-                <label style="font-size:12px; font-weight:700; color:#475569; display:block; margin-bottom:6px;">BẠN MUỐN BẮT ĐẦU TỪ?</label>
-                <div class="source-options" id="modalSourceOptions">
-                    <div class="source-item active" data-source="sample" onclick="selectModalSource(this)">
-                        <i class="far fa-lightbulb" style="margin-right: 8px;"></i> Dùng nội dung CV mẫu gợi ý
+                <!-- 2. Nội dung CV mẫu gợi ý theo ngôn ngữ & vị trí -->
+                <div class="jm-cv-source-card active" data-source="sample" onclick="selectModalSource(this)">
+                    <div class="jm-cv-source-head">
+                        <span class="jm-cv-radio-dot"></span>
+                        <div>
+                            <div class="jm-cv-source-title">Nội dung CV mẫu JobMarket gợi ý</div>
+                        </div>
                     </div>
-                    <div class="source-item" data-source="blank" onclick="selectModalSource(this)">
-                        <i class="fas fa-plus-circle" style="margin-right: 8px;"></i> Tạo CV mới từ đầu
+                    <div class="jm-cv-source-body" onclick="event.stopPropagation()">
+                        <span class="jm-cv-field-label">Chọn ngôn ngữ</span>
+                        <div class="jm-lang-pills" id="modalLangPills">
+                            <button type="button" class="jm-lang-pill active" data-lang="vi" onclick="changeModalLang('vi', this)">Tiếng Việt</button>
+                            <button type="button" class="jm-lang-pill" data-lang="en" onclick="changeModalLang('en', this)">Tiếng Anh</button>
+                        </div>
+
+                        <label class="jm-cv-field-label" for="modalPositionSelect">Chọn vị trí</label>
+                        <select id="modalPositionSelect" class="jm-cv-modal-select" onchange="renderModalTemplatePreview()"></select>
                     </div>
-                    <div class="source-item" data-source="manage" onclick="selectModalSource(this)">
-                        <i class="far fa-copy" style="margin-right: 8px;"></i> Mở từ danh sách CV đã lưu
+                </div>
+
+                <!-- 3. Tạo CV từ đầu -->
+                <div class="jm-cv-source-card" data-source="blank" onclick="selectModalSource(this)">
+                    <div class="jm-cv-source-head">
+                        <span class="jm-cv-radio-dot"></span>
+                        <div>
+                            <div class="jm-cv-source-title">Tạo CV từ đầu</div>
+                            <div class="jm-cv-source-desc">Bắt đầu từ một khung CV trắng không có nội dung gợi ý</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px; font-size:12.5px; color:#475569; line-height:1.6;">
-                <div style="font-weight:700; color:#0f172a; margin-bottom:4px;"><i class="fas fa-check-circle text-success"></i> Tính năng nổi bật trong Editor:</div>
-                <div>• Đổi màu chủ đề, font chữ, cỡ chữ tự do</div>
-                <div>• Thêm/ẩn/sắp xếp 11+ mục chuyên môn</div>
-                <div>• Đổi qua lại 8 mẫu CV giữ nguyên nội dung</div>
-                <div>• Tải ảnh đại diện hoặc chọn từ Thư viện Media</div>
-            </div>
-
             <div class="modal-footer">
                 <button type="button" class="btn-create-cv" id="btnContinueEditor">
-                    <i class="fas fa-magic"></i> Bắt đầu thiết kế CV này
+                    Tạo CV
                 </button>
             </div>
         </div>
@@ -351,6 +385,7 @@
 </div>
 
 @section Scripts {
+    <script src="~/js/cv-position-presets.js" asp-append-version="true"></script>
     <script src="~/js/cv-templates-gallery.js" asp-append-version="true"></script>
     <script>
         document.addEventListener('keydown', function (e) {

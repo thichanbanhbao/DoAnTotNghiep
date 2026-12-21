@@ -51,7 +51,7 @@ namespace JobMarket.Web.Controllers
                     Name = "Sáng tạo Sidebar",
                     ImageUrl = "/images/cv/template2.png",
                     Colors = new List<string> { "#1e293b", "#0f766e", "#be123c", "#4338ca", "#0369a1" },
-                    Languages = new List<string> { "VN", "EN", "JP" },
+                    Languages = new List<string> { "VN", "EN" },
                     UsesCount = 0,
                     Tags = new List<string> { "2 Cột Sidebar", "Ấn tượng", "Marketing / Thiết kế" }
                 },
@@ -81,7 +81,7 @@ namespace JobMarket.Web.Controllers
                     Name = "Premium Luxury",
                     ImageUrl = "/images/cv/template1.png",
                     Colors = new List<string> { "#0f172a", "#1e3a8a", "#064e3b", "#701a75", "#7c2d12" },
-                    Languages = new List<string> { "VN", "EN", "KR" },
+                    Languages = new List<string> { "VN", "EN" },
                     UsesCount = 0,
                     Tags = new List<string> { "Hạng sang", "Dark Header", "Chuyên gia" }
                 },
@@ -111,7 +111,7 @@ namespace JobMarket.Web.Controllers
                     Name = "Corporate Global",
                     ImageUrl = "/images/cv/template4.png",
                     Colors = new List<string> { "#334155", "#1e3a8a", "#0f766e", "#854d0e", "#991b1b" },
-                    Languages = new List<string> { "VN", "EN", "JP" },
+                    Languages = new List<string> { "VN", "EN" },
                     UsesCount = 0,
                     Tags = new List<string> { "Corporate / FDI", "Tài chính / Kỹ thuật", "Thanh lịch" }
                 }
@@ -175,24 +175,62 @@ namespace JobMarket.Web.Controllers
             ViewBag.SelectedLang = lang;
             ViewBag.SelectedSort = sort;
 
+            if (User.Identity?.IsAuthenticated == true && User.IsInRole("Candidate"))
+            {
+                int uid = GetCurrentUserId();
+                if (uid > 0)
+                {
+                    ViewBag.UserResumes = await _context.Resumes.AsNoTracking()
+                        .Where(r => r.UserID == uid && r.HtmlContent != null && r.HtmlContent != "")
+                        .OrderByDescending(r => r.IsDefault)
+                        .ThenByDescending(r => r.UpdatedAt)
+                        .Select(r => new Resume
+                        {
+                            ResumeID = r.ResumeID,
+                            ResumeTitle = r.ResumeTitle,
+                            IsDefault = r.IsDefault,
+                            UpdatedAt = r.UpdatedAt
+                        })
+                        .ToListAsync();
+                }
+            }
+
             return View(model);
         }
 
         [Authorize(Roles = "Candidate")]
-        public async Task<IActionResult> Create(int? id, int? templateId, string? color, string? industry)
+        public async Task<IActionResult> Create(int? id, int? templateId, string? color, string? industry, string? lang, int? fromResumeId)
         {
             ViewBag.TemplateId = templateId ?? 1;
             ViewBag.ResumeId = id;
             ViewBag.ThemeColor = color ?? "";
             ViewBag.Industry = industry ?? "";
+            ViewBag.InitialLang = string.Equals(lang, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "vi";
+            ViewBag.IsCloned = false;
+
+            int userId = GetCurrentUserId();
 
             if (id.HasValue)
             {
-                int userId = GetCurrentUserId();
                 var resume = await _context.Resumes.FirstOrDefaultAsync(r => r.ResumeID == id.Value && r.UserID == userId);
                 if (resume != null)
                 {
                     return View(resume);
+                }
+            }
+            else if (fromResumeId.HasValue && fromResumeId.Value > 0)
+            {
+                var src = await _context.Resumes.AsNoTracking()
+                    .FirstOrDefaultAsync(r => r.ResumeID == fromResumeId.Value && r.UserID == userId);
+                if (src != null && !string.IsNullOrWhiteSpace(src.HtmlContent))
+                {
+                    ViewBag.IsCloned = true;
+                    return View(new Resume
+                    {
+                        ResumeID = 0,
+                        ResumeTitle = string.IsNullOrWhiteSpace(src.ResumeTitle) ? "CV Bản sao mới" : $"{src.ResumeTitle} (Mẫu mới)",
+                        HtmlContent = src.HtmlContent
+                    });
                 }
             }
 

@@ -82,16 +82,16 @@
     }
     @if (achList != null && achList.Any())
     {
-        <div style="margin-top:14px; padding:14px 16px; background:#fffbeb; border:1px solid #fde68a; border-radius:12px;">
-            <div style="font-weight:700; font-size:13.5px; color:#92400e; margin-bottom:10px;">
-                <i class="fas fa-trophy"></i> Thành tích, Giải thưởng &amp; Minh chứng nổi bật
+        <div style="margin-top:14px; padding:14px 16px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px;">
+            <div style="font-weight:700; font-size:13.5px; color:var(--text-dark); margin-bottom:10px;">
+                <i class="fas fa-trophy" style="color:#f59e0b;"></i> Thành tích, Giải thưởng &amp; Minh chứng nổi bật
             </div>
             <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px;">
                 @foreach (var a in achList)
                 {
-                    <div style="background:#fff; border:1px solid #fde68a; border-radius:10px; padding:10px 12px;">
-                        <div style="font-weight:700; font-size:13px; color:#78350f;"><i class="fas @a.BadgeIcon" style="color:#f59e0b;"></i> @a.Title</div>
-                        <div style="font-size:12px; color:#64748b;">@a.Issuer @(!string.IsNullOrEmpty(a.Year) ? $"({a.Year})" : "")</div>
+                    <div style="background:var(--bg-white); border:1px solid var(--border); border-radius:10px; padding:10px 12px;">
+                        <div style="font-weight:700; font-size:13px; color:var(--text-dark);"><i class="fas @a.BadgeIcon" style="color:#f59e0b;"></i> @a.Title</div>
+                        <div style="font-size:12px; color:var(--text-muted);">@a.Issuer @(!string.IsNullOrEmpty(a.Year) ? $"({a.Year})" : "")</div>
                         @if (!string.IsNullOrEmpty(a.ProofImageUrl))
                         {
                             var imgs = a.ProofImageUrl.Split('|', StringSplitOptions.RemoveEmptyEntries);
@@ -156,8 +156,10 @@
                 var font = saved.getAttribute('data-font') || "'Be Vietnam Pro', sans-serif";
                 var fsize = (saved.getAttribute('data-fontsize') || '14') + 'px';
                 var lh = saved.getAttribute('data-lineheight') || '1.6';
+                var lang = saved.getAttribute('data-lang') || 'vi';
 
                 paper.className = 'cv-a4-page cv-tpl-' + tpl + (layout && layout !== 'auto' ? ' ' + layout : '');
+                paper.setAttribute('data-lang', lang);
                 paper.style.setProperty('--cv-theme', theme);
                 paper.style.setProperty('--cv-font', font);
                 paper.style.setProperty('--cv-font-size', fsize);
