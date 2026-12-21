@@ -1355,10 +1355,17 @@ body {
   border-spacing: 0;
 }
 
+@media (min-width: 900px) {
+  .admin-table.is-col-locked {
+    table-layout: fixed;
+  }
+}
+
 .admin-table th,
 .admin-table td {
   padding: 11px 13px;
   text-align: left;
+  vertical-align: middle;
   border-bottom: 1px solid var(--card-border);
   font-size: 13.5px;
   color: var(--text);
@@ -1383,7 +1390,8 @@ body {
 
 .admin-table th:first-child { border-top-left-radius: 10px; }
 .admin-table th:last-child { border-top-right-radius: 10px; }
-.admin-table tbody tr:last-child td { border-bottom: none; }
+.admin-table tbody tr:last-child td,
+.admin-table tbody tr.is-last-visible td { border-bottom: none; }
 .admin-table tbody tr { transition: background-color 0.14s ease; }
 .admin-table tbody tr:hover td { background-color: var(--row-hover); }
 

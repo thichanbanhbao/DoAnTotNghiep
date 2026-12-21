@@ -26,9 +26,13 @@ namespace JobMarket.Web.Controllers
 
         public async Task<IActionResult> Index(string role = "Candidate", string? q = null)
         {
-            ViewBag.CurrentRole = role;
+            string targetRole = string.Equals(role, "Employer", StringComparison.OrdinalIgnoreCase)
+                ? "Employer"
+                : "Candidate";
+
+            ViewBag.CurrentRole = targetRole;
             ViewBag.Q = q;
-            var usersQuery = _context.Users.Where(u => u.Role == role);
+            var usersQuery = _context.Users.Where(u => u.Role == targetRole);
 
             if (!string.IsNullOrWhiteSpace(q))
             {
@@ -39,7 +43,7 @@ namespace JobMarket.Web.Controllers
                     (u.Phone != null && u.Phone.ToLower().Contains(kw)));
             }
 
-            if (role == "Employer")
+            if (targetRole == "Employer")
             {
                 usersQuery = usersQuery.Include(u => u.Companies);
             }
