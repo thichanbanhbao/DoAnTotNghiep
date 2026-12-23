@@ -14,6 +14,7 @@ namespace JobMarket.Models.ViewModels
         public bool IsUrgent { get; set; }
         public int ApplicantsCount { get; set; }
         public List<string> Tags { get; set; } = new List<string>();
+        public string? RecommendationBadge { get; set; }
     }
 
     public class JobSearchViewModel

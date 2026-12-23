@@ -311,8 +311,8 @@ namespace JobMarket.DAL.Repositories
             await _context.SaveChangesAsync();
         }
 
-        // Lấy việc làm cùng ngành nghề hoặc tương tự
-        public async Task<List<Job>> GetRelatedJobsAsync(int? categoryId, int excludeJobId, int limit = 4)
+        // Lấy danh sách việc làm ứng viên cùng ngành nghề (hoặc mở rộng) để chấm điểm tương đồng Item-to-Item
+        public async Task<List<Job>> GetRelatedJobsAsync(int? categoryId, int excludeJobId, int limit = 20)
         {
             var query = _context.Jobs
                 .Include(j => j.Company)

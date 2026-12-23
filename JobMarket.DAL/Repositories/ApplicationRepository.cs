@@ -34,8 +34,21 @@ namespace JobMarket.DAL.Repositories
             return await _context.Applications
                 .Include(a => a.Job)
                     .ThenInclude(j => j.Company)
+                .Include(a => a.Job)
+                    .ThenInclude(j => j.Category)
                 .Where(a => a.UserID == userId)
                 .OrderByDescending(a => a.AppliedAt)
+                .ToListAsync();
+        }
+
+        // Lấy danh sách CV của ứng viên (ưu tiên CV mặc định, sau đó mới nhất) để phục vụ gợi ý Content-Based
+        public async Task<List<Resume>> GetResumesByUserIdAsync(int userId)
+        {
+            return await _context.Resumes
+                .AsNoTracking()
+                .Where(r => r.UserID == userId)
+                .OrderByDescending(r => r.IsDefault)
+                .ThenByDescending(r => r.UpdatedAt)
                 .ToListAsync();
         }
 
