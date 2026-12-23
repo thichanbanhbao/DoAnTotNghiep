@@ -193,10 +193,10 @@
                                 <h3 style="margin:0;font-size:15px;font-weight:700;color:var(--text-dark);display:flex;align-items:center;gap:8px;">
                                     <i class="fas fa-wand-magic-sparkles" style="color:var(--primary);"></i>
                                     Gợi ý việc làm dành riêng cho bạn
-                                    <span class="jm-u-tag new">Lương tốt</span>
+                                    <span class="jm-u-tag new">Cá nhân hóa</span>
                                 </h3>
                                 <p style="margin:3px 0 0;font-size:12.5px;color:var(--muted);">
-                                    @(Model.RecommendationReason ?? "Cá nhân hóa theo lịch sử tìm kiếm & ngành nghề bạn quan tâm")
+                                    @(Model.RecommendationReason ?? "Giới thiệu tự động theo độ tương đồng hồ sơ năng lực & hành vi của bạn")
                                 </p>
                             </div>
                         </div>
@@ -212,7 +212,13 @@
                                         <div style="flex:1;min-width:0;">
                                             <a asp-action="Detail" asp-route-id="@recJob.Id" style="font-size:13.5px;font-weight:700;color:var(--text-dark);text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="@recJob.Title">@recJob.Title</a>
                                             <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">@recJob.CompanyName</div>
-                                            <div class="jm-u-salary" style="margin-top:3px;">@recJob.Salary</div>
+                                            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;flex-wrap:wrap;">
+                                                <span class="jm-u-salary" style="margin:0;">@recJob.Salary</span>
+                                                @if (!string.IsNullOrEmpty(recJob.RecommendationBadge))
+                                                {
+                                                    <span class="jm-u-tag new" style="font-size:10.5px;padding:1px 7px;">@recJob.RecommendationBadge</span>
+                                                }
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
