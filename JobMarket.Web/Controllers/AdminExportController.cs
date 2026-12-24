@@ -29,7 +29,12 @@ namespace JobMarket.Web.Controllers
             var list = await q.OrderByDescending(t => t.CreatedAt).Take(50000).ToListAsync();
 
             var rows = list.Select(t => new object?[] { t.TransactionID, t.CreatedAt, t.User?.FullName, t.User?.Email, t.Plan?.Name, t.Amount, t.PaymentMethod, t.Status }).ToList();
-            rows.Add(new object?[] { "", "", "", "", "TỔNG (Completed)", list.Where(t => t.Status == "Completed").Sum(t => t.Amount), "", "" });
+            rows.Add(new object?[] { "", "", "", "", "TỔNG THỰC THU (Completed)", list.Where(t => t.Status == "Completed").Sum(t => t.Amount), "", "" });
+            var refundedSum = list.Where(t => t.Status == "Refunded").Sum(t => t.Amount);
+            if (refundedSum > 0)
+            {
+                rows.Add(new object?[] { "", "", "", "", "TỔNG ĐÃ HOÀN TIỀN (Refunded)", refundedSum, "", "" });
+            }
             var rangeText = (from.HasValue || to.HasValue)
                 ? $", {(from.HasValue ? $"từ {from:dd/MM/yyyy}" : "")}{(from.HasValue && to.HasValue ? " " : "")}{(to.HasValue ? $"đến {to:dd/MM/yyyy}" : "")}"
                 : "";

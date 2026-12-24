@@ -5,6 +5,8 @@ using JobMarket.DAL.Data;
 using JobMarket.Web.Services;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Net;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Linq;
 
@@ -16,12 +18,18 @@ namespace JobMarket.Web.Controllers
         private readonly JobMarketDbContext _context;
         private readonly AuditService _audit;
         private readonly NotificationService _notifService;
+        private readonly EmailService? _emailService;
 
-        public AdminUserController(JobMarketDbContext context, AuditService audit, NotificationService notifService)
+        public AdminUserController(
+            JobMarketDbContext context,
+            AuditService audit,
+            NotificationService notifService,
+            EmailService? emailService = null)
         {
             _context = context;
             _audit = audit;
             _notifService = notifService;
+            _emailService = emailService;
         }
 
         public async Task<IActionResult> Index(string role = "Candidate", string? q = null)
@@ -74,7 +82,7 @@ namespace JobMarket.Web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = AdminRbac.SuperAdmin)]
-        public async Task<IActionResult> RevokePremium(int id, string? q = null)
+        public async Task<IActionResult> RevokePremium(int id, bool refund = false, string? q = null)
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null || (user.Role != "Candidate" && user.Role != "Employer"))
@@ -95,17 +103,97 @@ namespace JobMarket.Web.Controllers
                 r.BoostedUntil = null;
             }
 
+            decimal refundedAmount = 0m;
+            int? refundedTxId = null;
+            if (refund)
+            {
+                var latestCompletedTx = await _context.Transactions
+                    .Where(t => t.UserID == id && t.Status == "Completed")
+                    .OrderByDescending(t => t.CreatedAt)
+                    .FirstOrDefaultAsync();
+
+                if (latestCompletedTx != null)
+                {
+                    latestCompletedTx.Status = "Refunded";
+                    refundedAmount = latestCompletedTx.Amount;
+                    refundedTxId = latestCompletedTx.TransactionID;
+                }
+            }
+
             await _context.SaveChangesAsync();
 
-            await _audit.LogAsync("Thu hồi gói Pro", "User", $"UserID={user.UserID}, Email={user.Email}, Hạn cũ={(prevExp.HasValue ? prevExp.Value.ToString("dd/MM/yyyy") : "N/A")}");
+            if (refundedTxId.HasValue)
+            {
+                await _audit.LogAsync(
+                    "Thu hồi gói Pro & Hoàn tiền",
+                    "Transaction",
+                    $"UserID={user.UserID}, Email={user.Email}, GD=#{refundedTxId.Value}, Hoàn tiền={refundedAmount:N0} VNĐ, Hạn cũ={(prevExp.HasValue ? prevExp.Value.ToString("dd/MM/yyyy") : "N/A")}");
+
+                await _notifService.CreateNotificationAsync(
+                    user.UserID,
+                    "Đã hủy gói JobMarket Pro & Hoàn tiền",
+                    $"Quản trị viên đã hủy gói JobMarket Pro và ghi nhận hoàn tiền {refundedAmount:N0} VNĐ cho giao dịch #{refundedTxId.Value}.",
+                    "/Premium"
+                );
+
+                TempData["SuccessMessage"] = $"Đã thu hồi gói Pro và hoàn tiền {refundedAmount:N0} VNĐ (GD #{refundedTxId.Value} đã trừ khỏi tổng doanh thu) cho {user.Email}.";
+            }
+            else
+            {
+                await _audit.LogAsync(
+                    "Thu hồi gói Pro (Không hoàn tiền)",
+                    "User",
+                    $"UserID={user.UserID}, Email={user.Email}, Hạn cũ={(prevExp.HasValue ? prevExp.Value.ToString("dd/MM/yyyy") : "N/A")}");
+
+                await _notifService.CreateNotificationAsync(
+                    user.UserID,
+                    "Gói JobMarket Pro đã bị thu hồi",
+                    "Quản trị viên đã hủy hiệu lực gói JobMarket Pro trên tài khoản của bạn. Bạn có thể đăng ký lại tại trang Gói dịch vụ.",
+                    "/Premium"
+                );
+
+                TempData["SuccessMessage"] = refund
+                    ? $"Đã thu hồi gói Pro của {user.Email} (gói được cấp thủ công nên không có giao dịch thu tiền để hoàn)."
+                    : $"Đã thu hồi gói Pro (không hoàn tiền) của tài khoản {user.Email}.";
+            }
+
+            return RedirectToAction(nameof(Index), new { role = user.Role, q });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ResetUserPassword(int id, string? q = null)
+        {
+            var user = await _context.Users.FindAsync(id);
+            if (user == null || (user.Role != "Candidate" && user.Role != "Employer"))
+            {
+                TempData["ErrorMessage"] = "Không tìm thấy tài khoản người dùng hợp lệ để cấp lại mật khẩu.";
+                return RedirectToAction(nameof(Index), new { q });
+            }
+
+            string tempPassword = $"Jm@{RandomNumberGenerator.GetInt32(100000, 999999)}";
+            user.PasswordHash = BCryptHelper.HashPassword(tempPassword);
+            await _context.SaveChangesAsync();
+
+            await _audit.LogAsync("Cấp lại mật khẩu người dùng", "User", $"UserID={user.UserID}, Email={user.Email}");
             await _notifService.CreateNotificationAsync(
                 user.UserID,
-                "Gói JobMarket Pro đã bị thu hồi",
-                "Quản trị viên đã hủy hiệu lực gói JobMarket Pro trên tài khoản của bạn. Bạn có thể đăng ký lại tại trang Gói dịch vụ.",
-                "/Premium"
+                "Mật khẩu tài khoản đã được đặt lại",
+                "Quản trị viên vừa cấp mật khẩu khôi phục mới cho tài khoản của bạn. Vui lòng đổi lại mật khẩu cá nhân sau khi đăng nhập.",
+                "/Profile"
             );
 
-            TempData["SuccessMessage"] = $"Đã hủy gói Pro của tài khoản {user.Email} (tài khoản đã về Free, có thể thanh toán lại).";
+            if (_emailService != null && !string.IsNullOrWhiteSpace(user.Email))
+            {
+                _ = _emailService.SendEmailAsync(
+                    user.Email,
+                    "[JobMarket] Cấp lại mật khẩu đăng nhập tài khoản",
+                    $"<p>Xin chào <strong>{WebUtility.HtmlEncode(user.FullName)}</strong>,</p>" +
+                    $"<p>Mật khẩu đăng nhập tạm thời mới của bạn là: <strong>{WebUtility.HtmlEncode(tempPassword)}</strong></p>" +
+                    "<p>Vui lòng đăng nhập và đổi sang mật khẩu riêng trong phần Hồ sơ cá nhân.</p>");
+            }
+
+            TempData["SuccessMessage"] = $"Đã cấp mật khẩu mới [{tempPassword}] cho {user.Email} (đồng thời gửi qua email đăng ký).";
             return RedirectToAction(nameof(Index), new { role = user.Role, q });
         }
 
