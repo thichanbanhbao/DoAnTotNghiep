@@ -188,27 +188,49 @@
         var m = /confirm\((['"])(.*?)\1\)/.exec(f.getAttribute('onsubmit') || '');
         if (m) { f.setAttribute('data-confirm', m[2]); f.removeAttribute('onsubmit'); }
     });
-    var overlay = null, pending = null;
+    var overlay = null, pending = null, pendingSubmitter = null;
     function build() {
         overlay = document.createElement('div'); overlay.className = 'confirm-overlay';
         overlay.innerHTML = '<div class="confirm-box" role="dialog" aria-modal="true"><div class="confirm-icon"><i class="fas fa-question-circle"></i></div><h4>Xác nhận thao tác</h4><p class="confirm-msg"></p><div class="confirm-actions"><button type="button" class="btn-outline-round c-cancel">Hủy</button><button type="button" class="btn-primary-round c-ok">Đồng ý</button></div></div>';
         document.body.appendChild(overlay);
         overlay.querySelector('.c-cancel').onclick = close;
         overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
-        overlay.querySelector('.c-ok').onclick = function () { var f = pending; close(); if (f) { f.setAttribute('data-confirmed', '1'); (f.requestSubmit ? f.requestSubmit() : f.submit()); } };
+        overlay.querySelector('.c-ok').onclick = function () {
+            var f = pending, sub = pendingSubmitter;
+            close();
+            if (f) {
+                f.setAttribute('data-confirmed', '1');
+                if (f.requestSubmit) {
+                    if (sub) f.requestSubmit(sub); else f.requestSubmit();
+                } else {
+                    f.submit();
+                }
+            }
+        };
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
     }
-    function close() { if (overlay) overlay.classList.remove('show'); pending = null; }
+    function close() { if (overlay) overlay.classList.remove('show'); pending = null; pendingSubmitter = null; }
     document.addEventListener('submit', function (e) {
         var f = e.target;
         if (!f.getAttribute || !f.getAttribute('data-confirm') || f.getAttribute('data-confirmed') === '1') return;
         e.preventDefault();
         if (!overlay) build();
         pending = f;
+        pendingSubmitter = e.submitter || null;
         overlay.querySelector('.confirm-msg').textContent = f.getAttribute('data-confirm');
         overlay.classList.add('show');
         overlay.querySelector('.c-ok').focus();
     }, true);
+
+    // Tự động lưu ngay khi đổi dropdown trạng thái / chức vụ (không cần bấm nút Lưu thủ công)
+    document.addEventListener('change', function (e) {
+        var sel = e.target;
+        if (!sel || !sel.classList || !sel.classList.contains('js-auto-submit-select')) return;
+        var form = sel.closest('form');
+        if (!form) return;
+        sel.disabled = false;
+        if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    });
 })();
 
 // Collapsible creation drawers & Admin modals

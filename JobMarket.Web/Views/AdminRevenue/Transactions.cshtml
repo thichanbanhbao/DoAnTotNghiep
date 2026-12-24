@@ -81,12 +81,18 @@
                             <i class="fas @(t.Plan?.Price >= 500000 ? "fa-briefcase" : "fa-user-tie")"></i> @t.Plan?.Name
                         </span>
                     </td>
-                    <td class="admin-amount">+@String.Format("{0:N0}", t.Amount) VNĐ</td>
+                    <td class="admin-amount" style="@(t.Status == "Refunded" ? "color:var(--text-muted);text-decoration:line-through;" : "")">
+                        @(t.Status == "Refunded" ? "-" : "+")@String.Format("{0:N0}", t.Amount) VNĐ
+                    </td>
                     <td class="admin-hint" style="white-space:nowrap;">@t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
                     <td>
                         @if (t.Status == "Completed")
                         {
                             <span class="badge-soft">Thành công</span>
+                        }
+                        else if (t.Status == "Refunded")
+                        {
+                            <span class="badge-soft blue"><i class="fas fa-undo"></i> Đã hoàn tiền</span>
                         }
                         else if (t.Status == "Pending")
                         {

@@ -96,13 +96,15 @@
                         {
                             if (activePro)
                             {
-                                <form asp-action="RevokePremium" method="post" style="display:inline;" data-confirm="Xác nhận hủy gói JobMarket Pro của tài khoản @user.Email để chuyển về gói Free?">
-                                    <input type="hidden" name="id" value="@user.UserID" />
-                                    <input type="hidden" name="q" value="@ViewBag.Q" />
-                                    <button type="submit" class="btn-outline-round btn-sm-pad btn-amber-outline" title="Thu hồi gói Pro về tài khoản thường">
-                                        <i class="fas fa-times-circle"></i> Hủy Pro
-                                    </button>
-                                </form>
+                                <button type="button"
+                                        class="btn-outline-round btn-sm-pad btn-amber-outline"
+                                        data-modal-open="revokeProModal"
+                                        data-staff-id="@user.UserID"
+                                        data-staff-name="@user.FullName"
+                                        data-staff-email="@user.Email"
+                                        title="Thu hồi gói Pro (chọn Hoàn tiền hoặc Không hoàn tiền)">
+                                    <i class="fas fa-times-circle"></i> Hủy Pro
+                                </button>
                             }
                             else
                             {
@@ -116,6 +118,14 @@
                                 </form>
                             }
                         }
+
+                        <form asp-action="ResetUserPassword" method="post" style="display:inline;" data-confirm="Tự động cấp mật khẩu khôi phục mới và gửi email cho tài khoản @user.Email?">
+                            <input type="hidden" name="id" value="@user.UserID" />
+                            <input type="hidden" name="q" value="@ViewBag.Q" />
+                            <button type="submit" class="btn-outline-round btn-sm-pad" title="Cấp mật khẩu mới tự động (1-chạm)">
+                                <i class="fas fa-key"></i> Cấp MK
+                            </button>
+                        </form>
 
                         <form asp-action="ToggleLock" method="post" style="display:inline;" data-confirm="Xác nhận đổi trạng thái tài khoản này?">
                             <input type="hidden" name="id" value="@user.UserID" />
@@ -139,3 +149,42 @@
         </tbody>
     </table>
 </div>
+
+@if (isSuperAdmin)
+{
+    <div class="admin-modal-overlay" id="revokeProModal" role="dialog" aria-modal="true" aria-labelledby="revokeProTitle">
+        <div class="admin-modal-box">
+            <div class="admin-modal-head">
+                <div>
+                    <h4 id="revokeProTitle"><i class="fas fa-crown admin-accent-warn"></i> Thu hồi gói JobMarket Pro</h4>
+                    <p data-modal-field="staffLabel">Chọn phương thức thu hồi cho tài khoản</p>
+                </div>
+                <button type="button" class="admin-modal-close" data-modal-close aria-label="Đóng">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div style="padding:4px 0 10px; font-size:13px; color:var(--text-muted); line-height:1.55;">
+                Chọn <strong>Không hoàn tiền</strong> khi thu hồi do vi phạm điều khoản hoặc reset tài khoản demo (giữ nguyên doanh thu đã thu).<br />
+                Chọn <strong>Thu hồi &amp; Hoàn tiền</strong> khi giải quyết khiếu nại chính đáng (hệ thống tự chuyển giao dịch gần nhất sang <em>Đã hoàn tiền</em> và khấu trừ khỏi tổng doanh thu).
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
+                <form asp-action="RevokePremium" method="post" style="margin:0;">
+                    <input type="hidden" name="id" data-modal-field="userId" value="" />
+                    <input type="hidden" name="refund" value="false" />
+                    <input type="hidden" name="q" value="@ViewBag.Q" />
+                    <button type="submit" class="btn-outline-round btn-amber-outline" style="width:100%; justify-content:center; padding:10px 14px;">
+                        <i class="fas fa-ban"></i> Thu hồi gói (Không hoàn tiền — Vi phạm / Reset test)
+                    </button>
+                </form>
+                <form asp-action="RevokePremium" method="post" style="margin:0;">
+                    <input type="hidden" name="id" data-modal-field="userId" value="" />
+                    <input type="hidden" name="refund" value="true" />
+                    <input type="hidden" name="q" value="@ViewBag.Q" />
+                    <button type="submit" class="btn-primary-round" style="width:100%; justify-content:center; padding:10px 14px;">
+                        <i class="fas fa-undo"></i> Thu hồi gói &amp; Hoàn tiền giao dịch gần nhất
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+}

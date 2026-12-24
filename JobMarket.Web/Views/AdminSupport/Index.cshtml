@@ -1,8 +1,12 @@
-@model IEnumerable<JobMarket.Models.Entities.SupportTicket>
+@using JobMarket.Models.Entities
+@using JobMarket.Web.Services
+@model IEnumerable<SupportTicket>
 @{
     ViewData["Title"] = "Chăm sóc Khách hàng & Khiếu nại";
     Layout = "_AdminLayout";
     string cur = ViewBag.CurrentStatus as string ?? "";
+    var matchedUsers = ViewBag.MatchedUsers as Dictionary<int, User> ?? new Dictionary<int, User>();
+    bool isSuperAdmin = User.IsInRole(AdminRbac.SuperAdmin);
 }
 
 <div class="admin-toolbar">
@@ -12,6 +16,7 @@
         <a asp-action="Index" asp-route-status="InProgress" class="@(cur == "InProgress" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Đang xử lý</a>
         <a asp-action="Index" asp-route-status="Resolved" class="@(cur == "Resolved" ? "btn-primary-round" : "btn-outline-round") btn-sm-pad">Đã xử lý</a>
     </div>
+    <div class="admin-hint">Đổi trạng thái sẽ tự lưu ngay • Dùng các nút <strong>Xử lý 1-chạm</strong> để tự thực thi &amp; đóng phiếu</div>
 </div>
 
 <div class="admin-table-container">
@@ -19,10 +24,10 @@
         <thead>
             <tr>
                 <th>Mã</th>
-                <th>Người gửi</th>
+                <th>Người gửi &amp; Tài khoản</th>
                 <th>Phân loại &amp; Nội dung</th>
                 <th>Trạng thái</th>
-                <th>Phản hồi &amp; Xử lý</th>
+                <th>Xử lý nhanh 1-chạm &amp; Phản hồi</th>
             </tr>
         </thead>
         <tbody>
@@ -34,33 +39,96 @@
             {
                 string badge = t.Status switch { "Resolved" => "", "InProgress" => "blue", _ => "amber" };
                 string stText = t.Status switch { "Resolved" => "Đã xử lý", "InProgress" => "Đang xử lý", _ => "Mới tiếp nhận" };
+                matchedUsers.TryGetValue(t.TicketID, out var targetUser);
+                bool canManageTarget = targetUser != null && !AdminRbac.IsAdminPortalRole(targetUser.Role);
+                bool userIsLocked = canManageTarget && targetUser!.IsLocked;
+                bool userHasPro = canManageTarget && targetUser!.HasActivePremium;
                 <tr>
                     <td style="font-weight:700; white-space:nowrap;">#@t.TicketID</td>
                     <td>
                         <div style="font-weight:600; color:var(--text-strong);">@t.FullName</div>
                         <div class="admin-hint cell-wrap">@t.Email</div>
-                        <div class="admin-hint">@t.CreatedAt.ToString("dd/MM HH:mm")</div>
+                        <div style="display:flex; gap:5px; flex-wrap:wrap; margin-top:5px;">
+                            @if (canManageTarget)
+                            {
+                                if (userIsLocked)
+                                {
+                                    <span class="badge-soft red"><i class="fas fa-lock"></i> TK đang bị khóa</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-soft"><i class="fas fa-check"></i> TK hoạt động</span>
+                                }
+                                if (userHasPro)
+                                {
+                                    <span class="badge-soft amber"><i class="fas fa-crown"></i> Đang có Pro</span>
+                                }
+                            }
+                            else
+                            {
+                                <span class="badge-soft slate">Khách vãng lai</span>
+                            }
+                        </div>
+                        <div class="admin-hint" style="margin-top:4px;">@t.CreatedAt.ToString("dd/MM HH:mm")</div>
                     </td>
                     <td style="max-width:340px;">
                         <span class="badge-soft blue" style="margin-bottom:4px;">@t.Category</span>
                         <div style="font-weight:700; color:var(--text-strong); margin-bottom:4px;">@t.Subject</div>
                         <div class="admin-hint cell-wrap">@t.Message</div>
                     </td>
-                    <td><span class="badge-soft @badge">@stText</span></td>
-                    <td style="min-width:260px;">
+                    <td style="white-space:nowrap;">
+                        <span class="badge-soft @badge">@stText</span>
+                    </td>
+                    <td style="min-width:290px;">
+                        @if (canManageTarget)
+                        {
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+                                @if (userIsLocked)
+                                {
+                                    <form asp-action="QuickAction" method="post" style="display:inline;" data-confirm="Mở khóa ngay tài khoản @targetUser!.Email, gửi thông báo và đóng phiếu #@t.TicketID?">
+                                        <input type="hidden" name="ticketId" value="@t.TicketID" />
+                                        <input type="hidden" name="actionType" value="unlock" />
+                                        <input type="hidden" name="currentStatus" value="@cur" />
+                                        <button type="submit" class="btn-outline-round btn-sm-pad btn-success-outline" title="Tự mở khóa tài khoản, phản hồi & đóng phiếu ngay">
+                                            <i class="fas fa-unlock"></i> Mở khóa &amp; Đóng phiếu
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-action="QuickAction" method="post" style="display:inline;" data-confirm="Tự sinh mật khẩu khôi phục mới cho @targetUser!.Email, gửi qua email và đóng phiếu #@t.TicketID?">
+                                    <input type="hidden" name="ticketId" value="@t.TicketID" />
+                                    <input type="hidden" name="actionType" value="reset_password" />
+                                    <input type="hidden" name="currentStatus" value="@cur" />
+                                    <button type="submit" class="btn-outline-round btn-sm-pad" title="Tự sinh mật khẩu mới gửi email & đóng phiếu ngay">
+                                        <i class="fas fa-key"></i> Cấp MK mới &amp; Đóng
+                                    </button>
+                                </form>
+
+                                @if (isSuperAdmin && userHasPro)
+                                {
+                                    <form asp-action="QuickAction" method="post" style="display:inline;" data-confirm="Hủy gói Pro, hoàn tiền giao dịch gần nhất của @targetUser!.Email và đóng phiếu #@t.TicketID?">
+                                        <input type="hidden" name="ticketId" value="@t.TicketID" />
+                                        <input type="hidden" name="actionType" value="refund_pro" />
+                                        <input type="hidden" name="currentStatus" value="@cur" />
+                                        <button type="submit" class="btn-outline-round btn-sm-pad btn-amber-outline" title="Thu hồi gói Pro, hoàn tiền khấu trừ doanh thu & đóng phiếu">
+                                            <i class="fas fa-undo"></i> Hoàn tiền Pro &amp; Đóng
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        }
+
                         <form asp-action="Reply" method="post" style="display:flex; flex-direction:column; gap:7px;">
                             <input type="hidden" name="ticketId" value="@t.TicketID" />
-                            <textarea name="staffReply" rows="2" class="admin-textarea" placeholder="Nhập nội dung phản hồi..." style="padding:7px 10px; font-size:12.5px;">@t.StaffReply</textarea>
-                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                                <select name="status" class="admin-select" style="height:32px; padding:0 8px; width:auto; font-size:12px;">
+                            <input type="hidden" name="currentStatus" value="@cur" />
+                            <textarea name="staffReply" rows="2" class="admin-textarea" placeholder="Nhập phản hồi tùy chỉnh (để trống hệ thống sẽ tự điền mẫu chuẩn khi đóng phiếu)..." style="padding:7px 10px; font-size:12.5px;">@t.StaffReply</textarea>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:space-between;">
+                                <select name="status" class="admin-select js-auto-submit-select" title="Đổi trạng thái sẽ tự lưu ngay lập tức" style="height:32px; padding:0 8px; width:auto; font-size:12px;">
                                     <option value="Open" selected="@(t.Status == "Open")">Mới tiếp nhận</option>
                                     <option value="InProgress" selected="@(t.Status == "InProgress")">Đang xử lý</option>
-                                    <option value="Resolved" selected="@(t.Status == "Resolved")">Đã xử lý</option>
+                                    <option value="Resolved" selected="@(t.Status == "Resolved")">Đã xử lý (Tự lưu)</option>
                                 </select>
-                                <label style="font-size:12px; color:var(--text); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
-                                    <input type="checkbox" name="unlockAccount" value="true" class="admin-checkbox" style="width:15px;height:15px;" /> Mở khóa TK
-                                </label>
-                                <button type="submit" class="btn-primary-round btn-sm-pad">Lưu</button>
+                                <button type="submit" class="btn-primary-round btn-sm-pad">Gửi phản hồi</button>
                             </div>
                         </form>
                     </td>

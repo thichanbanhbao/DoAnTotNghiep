@@ -113,13 +113,12 @@
                             <div style="display:flex; flex-direction:column; gap:7px;">
                                 <form asp-action="ChangeRole" method="post" style="display:flex; gap:6px; align-items:center;">
                                     <input type="hidden" name="userId" value="@u.UserID" />
-                                    <select name="role" class="admin-select" style="height:32px; padding:0 8px; font-size:12px; width:auto;">
+                                    <select name="role" class="admin-select js-auto-submit-select" title="Chọn chức vụ để cập nhật ngay" style="height:32px; padding:0 8px; font-size:12px; width:auto;">
                                         <option value="@AdminRbac.Accountant" selected="@(u.Role == AdminRbac.Accountant)">Kế toán</option>
                                         <option value="@AdminRbac.Content" selected="@(u.Role == AdminRbac.Content)">Content / Biên tập</option>
                                         <option value="@AdminRbac.Moderator" selected="@(u.Role == AdminRbac.Moderator)">Kiểm duyệt viên</option>
                                         <option value="@AdminRbac.Support" selected="@(u.Role == AdminRbac.Support)">CSKH / Hỗ trợ</option>
                                     </select>
-                                    <button type="submit" class="btn btn-outline-round btn-sm-pad" title="Lưu chức vụ">Lưu</button>
                                 </form>
                                 <div style="display:flex; gap:6px; flex-wrap:wrap;">
                                     <form asp-action="ToggleLock" method="post" style="display:inline;" data-confirm="Bạn chắc chắn muốn @(u.IsLocked ? "mở khóa" : "khóa") tài khoản @u.Email?">
