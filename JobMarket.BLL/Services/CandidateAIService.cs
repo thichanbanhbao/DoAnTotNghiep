@@ -64,6 +64,8 @@ namespace JobMarket.BLL.Services
         [JsonPropertyName("cv_tips")] public List<CvTip> CvTips { get; set; } = new();
         [JsonPropertyName("cv_exp_years")] public double CvExpYears { get; set; }
         [JsonPropertyName("jd_exp_years")] public double JdExpYears { get; set; }
+        [JsonPropertyName("cv_edu_level")] public string CvEduLevel { get; set; } = "Chưa rõ";
+        [JsonPropertyName("jd_edu_level")] public string JdEduLevel { get; set; } = "Chưa rõ";
     }
 
     internal class CandidatePyResponse
@@ -178,7 +180,7 @@ namespace JobMarket.BLL.Services
             };
             var jobInfo = ToJobItem(job);
 
-            var key = $"cai:v2:an:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{job.JobID}";
+            var key = $"cai:v3:an:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{job.JobID}";
             if (!_cache.TryGetValue(key, out CandidateMatchItem? match) || match == null)
             {
                 var res = await RunPythonAsync("analyze", resume, new[] { job });
@@ -216,7 +218,7 @@ namespace JobMarket.BLL.Services
             if (jobs.Count == 0) return response;
 
             var sig = jobs.Max(j => j.CreatedAt).Ticks + jobs.Count;
-            var key = $"cai:v2:top:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{sig}";
+            var key = $"cai:v3:top:{resume.ResumeID}:{resume.UpdatedAt.Ticks}:{sig}";
             if (!_cache.TryGetValue(key, out List<TopJobResult>? all) || all == null)
             {
                 var res = await RunPythonAsync("rank", resume, jobs);
@@ -266,6 +268,20 @@ namespace JobMarket.BLL.Services
             return File.Exists(full) ? full : null;
         }
 
+        public static string FormatExperienceRequirementText(string? expCode)
+        {
+            if (string.IsNullOrWhiteSpace(expCode)) return "";
+            return expCode.Trim() switch
+            {
+                "None" => "Không yêu cầu kinh nghiệm",
+                "Junior" => "Kinh nghiệm: Dưới 1 năm",
+                "1-2" => "Kinh nghiệm: 1 - 2 năm",
+                "3-5" => "Kinh nghiệm: 3 - 5 năm",
+                "Senior" => "Kinh nghiệm: Trên 5 năm",
+                _ => $"Kinh nghiệm: {expCode.Trim()}"
+            };
+        }
+
         private async Task<List<CandidateMatchItem>?> RunPythonAsync(string mode, JobMarket.Models.Entities.Resume resume, IEnumerable<JobMarket.Models.Entities.Job> jobs)
         {
             var payload = new
@@ -276,7 +292,7 @@ namespace JobMarket.BLL.Services
                 {
                     id = j.JobID,
                     title = j.Title,
-                    text = string.Join("\n", j.Title, StripHtml(j.Description), StripHtml(j.Requirements))
+                    text = string.Join("\n", j.Title, StripHtml(j.Description), StripHtml(j.Requirements), FormatExperienceRequirementText(j.Experience))
                 }).ToList()
             };
             var json = JsonSerializer.Serialize(payload);

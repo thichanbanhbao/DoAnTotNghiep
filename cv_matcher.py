@@ -263,16 +263,35 @@ def extract_years_of_experience(text, default_years=0.0):
     if any(k in t for k in ["không yêu cầu kinh nghiệm", "chưa có kinh nghiệm", "no experience required"]):
         return 0.0
 
-    # Lớp 1 — cụm từ trực tiếp
+    if any(k in t for k in ["dưới 1 năm", "duoi 1 nam", "under 1 year", "less than 1 year", "< 1 năm", "<1 năm"]):
+        return 0.5
+
+    # Lớp 1A — Khoảng năm kinh nghiệm (VD: "1 - 2 năm kinh nghiệm", "Kinh nghiệm: 5 - 7 năm", "từ 3 đến 5 năm")
+    # Lấy trung vị khoảng (a + b) / 2 để phân biệt ứng viên mới chạm sàn (VD 1 năm / 1-2 năm = 66.7%; 5 năm / 5-7 năm = 83.3%) với ứng viên đạt trọn khung (100%)
+    for rpat in [
+        r'(\d+(?:[.,]\d+)?)\s*(?:-|–|—|đến|to)\s*(\d+(?:[.,]\d+)?)\s*(?:năm|nam|year|years|year\(s\))\s*(?:of\s+)?(?:kinh nghiệm|exp|experience|làm việc)',
+        r'(?:kinh nghiệm|experience|yêu cầu kn|số năm kn)[:\s]*(?:từ\s*|khoảng\s*)?(\d+(?:[.,]\d+)?)\s*(?:-|–|—|đến|to)\s*(\d+(?:[.,]\d+)?)\s*(?:năm|nam|year|years|year\(s\))',
+    ]:
+        rm = re.search(rpat, t)
+        if rm:
+            try:
+                low = float(rm.group(1).replace(',', '.'))
+                high = float(rm.group(2).replace(',', '.'))
+                if 0 < low <= high <= 30:
+                    return round((low + high) / 2.0, 2)
+            except ValueError:
+                pass
+
+    # Lớp 1B — Con số năm trực tiếp (VD: "3 năm kinh nghiệm", "trên 5 năm", "Kinh nghiệm: 2 năm", "3+ years")
     for pat in [
-        r'(\d+(?:\.\d+)?)\s*(?:\+|\s*-\s*\d+)?\s*(?:năm|nam|year|years)\s*(?:kinh nghiệm|exp|experience)',
-        r'(?:kinh nghiệm|experience|tối thiểu|ít nhất|hơn|khoảng|từ)\s*(\d+(?:\.\d+)?)\s*(?:\+|\s*-\s*\d+)?\s*(?:năm|year|years)',
-        r'(\d+(?:\.\d+)?)\s*\+\s*(?:năm|year|years)',
+        r'(\d+(?:[.,]\d+)?)\s*\+?\s*(?:năm|nam|year|years|year\(s\))\s*(?:of\s+)?(?:kinh nghiệm|exp|experience)',
+        r'(?:kinh nghiệm|experience|tối thiểu|ít nhất|trên|hơn|khoảng|từ|at least|over|minimum)[:\s]*(\d+(?:[.,]\d+)?)\s*\+?\s*(?:năm|nam|year|years|year\(s\))',
+        r'(\d+(?:[.,]\d+)?)\s*\+\s*(?:năm|year|years)',
     ]:
         m = re.search(pat, t)
         if m:
             try:
-                y = float(m.group(1))
+                y = float(m.group(1).replace(',', '.'))
                 if 0.5 <= y <= 30:
                     return y
             except ValueError:

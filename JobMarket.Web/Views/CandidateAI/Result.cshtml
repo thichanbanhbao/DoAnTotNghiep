@@ -61,12 +61,35 @@
         </div>
         <div class="cai-card">
             <h3><i class="fas fa-sliders"></i> Chi tiết tiêu chí</h3>
-            @foreach (var (label, val) in new[] { ("Kỹ năng", skill), ("Kinh nghiệm", exp), ("Học vấn", edu), ("Ngữ nghĩa nội dung", sem) })
-            {
-                <div class="cai-bar"><div class="lbl"><span>@label</span><span>@val.ToString("0.#")%</span></div>
-                    <div class="track"><div class="fill" data-w="@val.ToString(System.Globalization.CultureInfo.InvariantCulture)"></div></div></div>
+            @{
+                string skillDetail = m.JdSkills.Count > 0
+                    ? $"Khớp {m.MatchedSkills.Count}/{m.JdSkills.Count} kỹ năng"
+                    : "JD không nêu từ khóa kỹ năng cụ thể";
+                string expDetail = m.JdExpYears > 0
+                    ? $"CV ~{m.CvExpYears:0.#} năm / Yêu cầu ~{m.JdExpYears:0.#} năm"
+                    : $"CV ~{m.CvExpYears:0.#} năm / JD không bắt buộc số năm";
+                string eduDetail = (!string.IsNullOrWhiteSpace(m.JdEduLevel) && m.JdEduLevel != "Chưa rõ")
+                    ? $"CV: {m.CvEduLevel} / Yêu cầu: {m.JdEduLevel}"
+                    : $"CV: {m.CvEduLevel} / JD không bắt buộc bậc bằng cấp";
+                string semDetail = "Độ tương đồng từ vựng TF-IDF Bi-gram Cosine";
             }
-            <p class="cai-note">Điểm tổng do mô hình Random Forest dự đoán từ các đặc trưng trên.</p>
+            @foreach (var (label, sub, val) in new[]
+            {
+                ("Kỹ năng", skillDetail, skill),
+                ("Kinh nghiệm", expDetail, exp),
+                ("Học vấn", eduDetail, edu),
+                ("Ngữ nghĩa nội dung", semDetail, sem)
+            })
+            {
+                <div class="cai-bar">
+                    <div class="lbl">
+                        <span>@label <small style="font-weight:500;color:var(--text-muted);font-size:11.5px;">(@sub)</small></span>
+                        <span>@val.ToString("0.#")%</span>
+                    </div>
+                    <div class="track"><div class="fill" data-w="@val.ToString(System.Globalization.CultureInfo.InvariantCulture)"></div></div>
+                </div>
+            }
+            <p class="cai-note">Điểm tổng do mô hình Random Forest dự đoán từ vector 6 đặc trưng số trên; khi CV đạt hoặc vượt ngưỡng yêu cầu của JD thì thanh tiêu chí hiển thị tối đa 100%.</p>
         </div>
     </div>
 
