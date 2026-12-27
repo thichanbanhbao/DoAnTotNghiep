@@ -274,12 +274,15 @@
             var staffName = openModalBtn.getAttribute('data-staff-name');
             var staffEmail = openModalBtn.getAttribute('data-staff-email');
             if (staffId) {
-                var idField = modal.querySelector('[data-modal-field="userId"]');
-                if (idField) idField.value = staffId;
+                modal.querySelectorAll('[data-modal-field="userId"]').forEach(function (idField) {
+                    idField.value = staffId;
+                });
             }
             if (staffName || staffEmail) {
-                var desc = modal.querySelector('[data-modal-field="staffLabel"]');
-                if (desc) desc.textContent = (staffName ? staffName + ' — ' : '') + (staffEmail || '');
+                var labelText = (staffName ? staffName + ' — ' : '') + (staffEmail || '');
+                modal.querySelectorAll('[data-modal-field="staffLabel"]').forEach(function (desc) {
+                    desc.textContent = labelText;
+                });
             }
             modal.classList.add('show');
             var focusEl = modal.querySelector('input:not([type="hidden"]), button[type="submit"]');
