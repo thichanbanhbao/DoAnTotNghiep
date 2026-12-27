@@ -38,8 +38,19 @@ namespace JobMarket.Web.Controllers
             var uid = GetUserId();
             var isPro = await HasActiveProAsync(uid);
             ViewBag.IsPro = isPro;
-            ViewBag.Cvs = isPro ? await _ai.GetCvsAsync(uid) : new List<CandidateCvItem>();
-            ViewBag.Jobs = isPro ? await _ai.GetActiveJobsAsync(null, 150) : new List<CandidateJobItem>();
+            if (isPro)
+            {
+                var healthList = await _ai.GetCvHealthAsync(uid);
+                ViewBag.Cvs = healthList.Select(x => x.Cv).ToList();
+                ViewBag.CvHealthMap = healthList.ToDictionary(x => x.Cv.ResumeId, x => x.Health);
+                ViewBag.Jobs = await _ai.GetActiveJobsAsync(null, 150);
+            }
+            else
+            {
+                ViewBag.Cvs = new List<CandidateCvItem>();
+                ViewBag.CvHealthMap = new Dictionary<int, CvHealthResult>();
+                ViewBag.Jobs = new List<CandidateJobItem>();
+            }
             ViewBag.SelectedJobId = jobId;
             ViewBag.SelectedResumeId = resumeId;
             return View();

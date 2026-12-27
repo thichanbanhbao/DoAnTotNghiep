@@ -1,21 +1,75 @@
+@using System.Text.Json
+@using JobMarket.BLL.Services
 @{
     ViewData["Title"] = "AI chấm điểm CV – Việc làm";
     bool isPro = ViewBag.IsPro as bool? ?? false;
-    var cvs = ViewBag.Cvs as List<JobMarket.BLL.Services.CandidateCvItem> ?? new List<JobMarket.BLL.Services.CandidateCvItem>();
-    var jobs = ViewBag.Jobs as List<JobMarket.BLL.Services.CandidateJobItem> ?? new List<JobMarket.BLL.Services.CandidateJobItem>();
+    var cvs = ViewBag.Cvs as List<CandidateCvItem> ?? new List<CandidateCvItem>();
+    var healthMap = ViewBag.CvHealthMap as Dictionary<int, CvHealthResult> ?? new Dictionary<int, CvHealthResult>();
+    var jobs = ViewBag.Jobs as List<CandidateJobItem> ?? new List<CandidateJobItem>();
     int? selJob = ViewBag.SelectedJobId as int?;
     int? selCv = ViewBag.SelectedResumeId as int?;
     var err = TempData["Error"] as string;
+
+    var cvMetaJson = JsonSerializer.Serialize(cvs.Select(c =>
+    {
+        healthMap.TryGetValue(c.ResumeId, out var h);
+        return new
+        {
+            id = c.ResumeId,
+            title = c.Title,
+            isDefault = c.IsDefault,
+            updated = c.UpdatedAt.ToString("dd/MM/yyyy"),
+            supported = h?.Supported ?? false,
+            score = h?.Score ?? 0,
+            grade = h?.Grade ?? "",
+            words = h?.WordCount ?? 0,
+            note = h?.Note ?? ""
+        };
+    }));
+
+    var jobMetaJson = JsonSerializer.Serialize(jobs.Select(j => new
+    {
+        id = j.JobId,
+        title = j.Title,
+        company = j.Company,
+        location = j.Location ?? "Toàn quốc",
+        salary = j.Salary ?? "Thỏa thuận",
+        category = string.IsNullOrWhiteSpace(j.Category) ? "Đa ngành" : j.Category,
+        jobType = string.IsNullOrWhiteSpace(j.JobType) ? "Toàn thời gian" : j.JobType
+    }));
 }
 <link rel="stylesheet" href="~/css/candidate-ai.css" asp-append-version="true" />
 
 <div class="cai-hero">
     <div class="cai-container">
-        <h1><i class="fas fa-robot"></i> Trợ lý AI cho ứng viên</h1>
-        <p>Chọn một CV và một tin tuyển dụng — AI chấm điểm phù hợp, chỉ ra kỹ năng còn thiếu, lộ trình học và cách sửa CV.</p>
-        <div class="cai-tabs">
-            <a class="active" asp-action="Index">Chấm điểm CV – JD</a>
-            <a asp-action="Top">Top việc làm phù hợp nhất</a>
+        <div class="cai-hero-top">
+            <div>
+                <h1><i class="fas fa-robot"></i> Trợ lý AI So khớp &amp; Chấm điểm CV</h1>
+                <p>Đối chiếu sâu giữa Hồ sơ ứng viên (CV) và Mô tả công việc (JD) bằng mô hình Học máy — đo lường độ phù hợp đa chiều, bóc tách khoảng trống kỹ năng (Skill Gap) và gợi ý lộ trình cải thiện.</p>
+                <div class="cai-hero-badges">
+                    <span class="cai-hero-pill"><i class="fas fa-book-atlas"></i> 320+ Kỹ năng chuẩn hóa VI/EN</span>
+                    <span class="cai-hero-pill"><i class="fas fa-tree"></i> Random Forest (300 cây)</span>
+                    <span class="cai-hero-pill"><i class="fas fa-layer-group"></i> Gradient Boosting (150 cây)</span>
+                    <span class="cai-hero-pill"><i class="fas fa-bolt"></i> AI Server nội bộ tốc độ cao</span>
+                </div>
+            </div>
+        </div>
+        <div class="cai-nav-bar">
+            <div class="cai-tabs">
+                <a class="active" asp-action="Index"><i class="fas fa-bullseye"></i> Chấm điểm CV – JD</a>
+                <a asp-action="Top"><i class="fas fa-ranking-star"></i> Top việc làm phù hợp nhất</a>
+            </div>
+            @if (isPro)
+            {
+                <div style="display:flex;gap:8px;padding-bottom:10px;flex-wrap:wrap;">
+                    <a class="cai-btn cai-btn-ghost" style="padding:7px 14px;font-size:13px;" asp-controller="CV" asp-action="Templates">
+                        <i class="fas fa-plus"></i> Tạo CV mới
+                    </a>
+                    <a class="cai-btn cai-btn-ghost" style="padding:7px 14px;font-size:13px;" asp-controller="CV" asp-action="Manage">
+                        <i class="fas fa-folder-open"></i> Quản lý CV (@cvs.Count)
+                    </a>
+                </div>
+            }
         </div>
     </div>
 </div>
@@ -45,17 +99,41 @@
         <div class="cai-card cai-empty">
             <i class="fas fa-file-circle-plus"></i>
             <h3>Bạn chưa có CV nào được lưu</h3>
-            <p>Hãy tạo CV trực tuyến trước để AI có thể phân tích.</p>
-            <a class="cai-btn" asp-controller="CV" asp-action="Templates">Tạo CV ngay</a>
+            <p>Hãy tạo CV trực tuyến theo vị trí hoặc tải lên CV PDF trước để AI bắt đầu phân tích.</p>
+            <a class="cai-btn" asp-controller="CV" asp-action="Templates"><i class="fas fa-plus"></i> Tạo CV ngay</a>
         </div>
     }
     else
     {
         <form asp-action="Analyze" method="get" id="caiForm" class="cai-card cai-form">
-            <div class="cai-grid2">
-                <div>
-                    <label for="resumeId"><span class="cai-step">1</span> Chọn CV của bạn</label>
-                    <select name="resumeId" id="resumeId" required>
+            <div class="cai-studio-grid">
+                <!-- CỘT 1: CHỌN & XEM TRƯỚC HỒ SƠ CV -->
+                <div class="cai-panel">
+                    <div class="cai-panel-head">
+                        <label for="resumeId" class="cai-panel-title">
+                            <span class="cai-step">1</span> Hồ sơ năng lực của bạn (CV)
+                        </label>
+                        <a asp-controller="CV" asp-action="Templates" class="cai-panel-link">
+                            <i class="fas fa-wand-magic-sparkles"></i> Sinh CV mẫu 16 vị trí
+                        </a>
+                    </div>
+
+                    <div class="cai-control-row">
+                        <div class="cai-search-box">
+                            <i class="fas fa-magnifying-glass"></i>
+                            <input type="text" id="cvFilter" placeholder="Tìm nhanh trong @cvs.Count CV đã lưu của bạn..." autocomplete="off" />
+                        </div>
+                    </div>
+
+                    <div class="cai-quick-tags" id="cvQuickTags">
+                        <button type="button" class="cai-qtag active" data-cv-q="">Tất cả (@cvs.Count)</button>
+                        <button type="button" class="cai-qtag" data-cv-q="mặc định">CV mặc định</button>
+                        <button type="button" class="cai-qtag" data-cv-q=".net">.NET / IT</button>
+                        <button type="button" class="cai-qtag" data-cv-q="kế toán">Kế toán</button>
+                        <button type="button" class="cai-qtag" data-cv-q="marketing">Marketing</button>
+                    </div>
+
+                    <select name="resumeId" id="resumeId" required aria-label="Chọn CV của bạn">
                         @foreach (var c in cvs)
                         {
                             <option value="@c.ResumeId" selected="@(selCv.HasValue ? selCv == c.ResumeId : c.IsDefault)">
@@ -63,27 +141,131 @@
                             </option>
                         }
                     </select>
+
+                    <div class="cai-preview" id="cvPreviewCard">
+                        <div class="cai-preview-gauge" id="cvPvGauge" style="--p:0;--c:#2563eb;">
+                            <span id="cvPvScore">--</span>
+                        </div>
+                        <div class="cai-preview-body">
+                            <div class="cai-preview-title" id="cvPvTitle">Đang tải thông tin CV...</div>
+                            <div class="cai-preview-sub" id="cvPvSub"></div>
+                            <div class="cai-preview-badges" id="cvPvBadges"></div>
+                            <div class="cai-preview-actions">
+                                <a href="/CV/Manage" target="_blank" id="cvPvViewLink" class="cai-mini-link">
+                                    <i class="fas fa-eye"></i> Xem bản in CV
+                                </a>
+                                <a href="/CV/Manage" id="cvPvEditLink" class="cai-mini-link">
+                                    <i class="fas fa-pen-to-square"></i> Chỉnh sửa nội dung
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div>
-                    <label for="jobId"><span class="cai-step">2</span> Chọn tin tuyển dụng</label>
-                    <input type="text" id="jobFilter" placeholder="Gõ để lọc theo tên vị trí / công ty..." autocomplete="off" />
-                    <select name="jobId" id="jobId" required size="1">
+
+                <!-- CỘT 2: CHỌN & XEM TRƯỚC TIN TUYỂN DỤNG (JD) -->
+                <div class="cai-panel">
+                    <div class="cai-panel-head">
+                        <label for="jobId" class="cai-panel-title">
+                            <span class="cai-step">2</span> Tin tuyển dụng mục tiêu (JD)
+                        </label>
+                        <span class="cai-panel-link" id="jobCountLabel" style="cursor:default;text-decoration:none;">
+                            <i class="fas fa-briefcase"></i> Đang mở: @jobs.Count tin
+                        </span>
+                    </div>
+
+                    <div class="cai-control-row">
+                        <div class="cai-search-box">
+                            <i class="fas fa-magnifying-glass"></i>
+                            <input type="text" id="jobFilter" placeholder="Gõ lọc theo vị trí, kỹ năng, tên công ty hoặc ngành..." autocomplete="off" />
+                        </div>
+                    </div>
+
+                    <div class="cai-quick-tags" id="jobQuickTags">
+                        <button type="button" class="cai-qtag active" data-job-q="">Tất cả</button>
+                        <button type="button" class="cai-qtag" data-job-q=".net">.NET</button>
+                        <button type="button" class="cai-qtag" data-job-q="react">React / Frontend</button>
+                        <button type="button" class="cai-qtag" data-job-q="kế toán">Kế toán</button>
+                        <button type="button" class="cai-qtag" data-job-q="marketing">Marketing</button>
+                        <button type="button" class="cai-qtag" data-job-q="xuất nhập khẩu">Logistics</button>
+                    </div>
+
+                    <select name="jobId" id="jobId" required size="1" aria-label="Chọn tin tuyển dụng">
                         @foreach (var j in jobs)
                         {
                             <option value="@j.JobId" selected="@(selJob == j.JobId)">@j.Title — @j.Company</option>
                         }
                     </select>
+
+                    <div class="cai-preview" id="jobPreviewCard">
+                        <div class="cai-preview-icon">
+                            <i class="fas fa-building-user"></i>
+                        </div>
+                        <div class="cai-preview-body">
+                            <div class="cai-preview-title" id="jobPvTitle">Đang tải thông tin tin tuyển dụng...</div>
+                            <div class="cai-preview-sub" id="jobPvCompany"></div>
+                            <div class="cai-preview-badges" id="jobPvBadges"></div>
+                            <div class="cai-preview-actions">
+                                <a href="/Job" target="_blank" id="jobPvDetailLink" class="cai-mini-link">
+                                    <i class="fas fa-arrow-up-right-from-square"></i> Mở xem toàn bộ mô tả &amp; yêu cầu JD
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <button type="submit" class="cai-btn cai-btn-lg" id="caiSubmit"><i class="fas fa-wand-magic-sparkles"></i> Phân tích mức độ phù hợp</button>
-            <p class="cai-note">Lần đầu có thể mất 10–20 giây do AI nạp mô hình; kết quả được lưu đệm cho những lần sau.</p>
+
+            <div class="cai-action-bar">
+                <div class="cai-pair-summary">
+                    <div class="cai-pair-line">
+                        <i class="fas fa-code-compare" style="color:var(--primary);"></i>
+                        <span>Cặp đối chiếu:</span>
+                        <b id="pairCvName">CV đã chọn</b>
+                        <i class="fas fa-arrows-left-right" style="color:var(--text-muted);font-size:11px;"></i>
+                        <b id="pairJobName">Tin tuyển dụng</b>
+                    </div>
+                    <p class="cai-note">Mô hình Học máy chạy trên tiến trình thường trú RAM (<code>ai_server.py</code>) và tự động lưu đệm kết quả để phản hồi nhanh.</p>
+                </div>
+                <button type="submit" class="cai-btn cai-btn-lg" id="caiSubmit">
+                    <i class="fas fa-wand-magic-sparkles"></i> Phân tích mức độ phù hợp
+                </button>
+            </div>
         </form>
+
+        <!-- DẢI MINH HỌA 4 TRỤC ĐẶC TRƯNG & MÔ HÌNH ENSEMBLE -->
+        <div class="cai-card">
+            <div class="cai-pillars-head">
+                <h3><i class="fas fa-microchip"></i> Quy trình chấm điểm 4 nhóm đặc trưng &amp; Học máy Ensemble</h3>
+                <span class="cai-pbadge accent"><i class="fas fa-shield-halved"></i> Khử chữ mẫu mặc định &amp; câu phủ định</span>
+            </div>
+            <div class="cai-pillars-grid">
+                <div class="cai-pillar">
+                    <div class="cai-pillar-icon"><i class="fas fa-code"></i></div>
+                    <h4>1. Kỹ năng chuyên môn</h4>
+                    <p>Trích xuất tỷ lệ khớp, số kỹ năng đạt &amp; thiếu dựa trên từ điển 320 kỹ năng chuẩn hóa và 1.144 từ đồng nghĩa song ngữ VI/EN.</p>
+                </div>
+                <div class="cai-pillar">
+                    <div class="cai-pillar-icon"><i class="fas fa-briefcase"></i></div>
+                    <h4>2. Kinh nghiệm thực tế</h4>
+                    <p>Nhận diện tổng số năm làm việc thực tế trong hồ sơ và tính tỷ lệ đáp ứng (<code>exp_ratio</code>) so với yêu cầu của nhà tuyển dụng.</p>
+                </div>
+                <div class="cai-pillar">
+                    <div class="cai-pillar-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <h4>3. Trình độ học vấn</h4>
+                    <p>Quy đổi chuẩn hóa bậc đào tạo từ Chứng chỉ, Cao đẳng, Đại học đến Thạc sĩ, Tiến sĩ để đánh giá tương thích bằng cấp.</p>
+                </div>
+                <div class="cai-pillar">
+                    <div class="cai-pillar-icon"><i class="fas fa-diagram-project"></i></div>
+                    <h4>4. Ngữ nghĩa TF-IDF Cosine</h4>
+                    <p>Vector hóa Bi-gram toàn văn bản CV – JD, đưa vào <strong>Random Forest</strong> dự đoán điểm <code>%</code> và <strong>Gradient Boosting</strong> phân mức phù hợp.</p>
+                </div>
+            </div>
+        </div>
     }
 </div>
 
 <div class="cai-loading" id="caiLoading" hidden>
     <div class="cai-spinner"></div>
-    <p>AI đang đọc CV và phân tích tin tuyển dụng...</p>
+    <p>AI đang trích xuất đặc trưng CV và phân tích tin tuyển dụng...</p>
 </div>
 
 @section Scripts {
@@ -91,7 +273,168 @@
     (function () {
         var f = document.getElementById('caiForm');
         if (!f) return;
-        f.addEventListener('submit', function () {
+
+        var cvList = @Html.Raw(cvMetaJson);
+        var jobList = @Html.Raw(jobMetaJson);
+        var cvMap = {}; cvList.forEach(function (c) { cvMap[String(c.id)] = c; });
+        var jobMap = {}; jobList.forEach(function (j) { jobMap[String(j.id)] = j; });
+
+        var cvSel = document.getElementById('resumeId');
+        var jobSel = document.getElementById('jobId');
+        var cvFilter = document.getElementById('cvFilter');
+        var jobFilter = document.getElementById('jobFilter');
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+            });
+        }
+
+        function updateCvPreview() {
+            var id = cvSel.value;
+            var c = cvMap[String(id)];
+            var pairCv = document.getElementById('pairCvName');
+            if (!c) {
+                document.getElementById('cvPvTitle').textContent = 'Không tìm thấy CV khớp bộ lọc';
+                document.getElementById('cvPvSub').textContent = 'Hãy xóa từ khóa lọc CV để chọn lại.';
+                document.getElementById('cvPvBadges').innerHTML = '';
+                document.getElementById('cvPvScore').textContent = '--';
+                document.getElementById('cvPvGauge').style.setProperty('--p', 0);
+                if (pairCv) pairCv.textContent = 'Chưa chọn CV';
+                return;
+            }
+            document.getElementById('cvPvTitle').textContent = c.title;
+            document.getElementById('cvPvSub').textContent = 'Cập nhật ngày ' + c.updated + (c.words > 0 ? ' · Khoảng ' + c.words + ' từ' : '');
+            document.getElementById('cvPvViewLink').href = '/CV/View/' + c.id;
+            document.getElementById('cvPvEditLink').href = '/CV/Create?id=' + c.id;
+            if (pairCv) pairCv.textContent = c.title;
+
+            var gauge = document.getElementById('cvPvGauge');
+            var scoreEl = document.getElementById('cvPvScore');
+            var badges = [];
+            if (c.isDefault) badges.push('<span class="cai-pbadge accent"><i class="fas fa-star"></i> Mặc định</span>');
+
+            if (!c.supported) {
+                scoreEl.innerHTML = '<i class="fas fa-file-pdf"></i>';
+                gauge.style.setProperty('--p', 100);
+                gauge.style.setProperty('--c', '#2563eb');
+                badges.push('<span class="cai-pbadge accent">Tệp PDF đính kèm</span>');
+            } else if (c.score <= 0) {
+                scoreEl.textContent = '0%';
+                gauge.style.setProperty('--p', 4);
+                gauge.style.setProperty('--c', '#ef4444');
+                badges.push('<span class="cai-pbadge bad"><i class="fas fa-circle-exclamation"></i> Khung mẫu trắng (chưa điền)</span>');
+            } else {
+                scoreEl.textContent = c.score + 'đ';
+                var col = c.score >= 70 ? '#10b981' : (c.score >= 45 ? '#f59e0b' : '#ef4444');
+                var cls = c.score >= 70 ? 'good' : (c.score >= 45 ? 'warn' : 'bad');
+                gauge.style.setProperty('--p', c.score);
+                gauge.style.setProperty('--c', col);
+                badges.push('<span class="cai-pbadge ' + cls + '">Sức khỏe CV: ' + esc(c.grade) + ' (' + c.score + '/100)</span>');
+            }
+            document.getElementById('cvPvBadges').innerHTML = badges.join('');
+        }
+
+        function updateJobPreview() {
+            var id = jobSel.value;
+            var j = jobMap[String(id)];
+            var pairJob = document.getElementById('pairJobName');
+            if (!j) {
+                document.getElementById('jobPvTitle').textContent = 'Không có tin tuyển dụng khớp từ khóa lọc';
+                document.getElementById('jobPvCompany').textContent = 'Hãy thử từ khóa khác hoặc bấm nhãn "Tất cả".';
+                document.getElementById('jobPvBadges').innerHTML = '';
+                if (pairJob) pairJob.textContent = 'Chưa chọn tin';
+                return;
+            }
+            document.getElementById('jobPvTitle').textContent = j.title;
+            document.getElementById('jobPvCompany').textContent = j.company;
+            document.getElementById('jobPvDetailLink').href = '/Job/Detail/' + j.id;
+            if (pairJob) pairJob.textContent = j.title;
+
+            var b = [
+                '<span class="cai-pbadge accent"><i class="fas fa-layer-group"></i> ' + esc(j.category) + '</span>',
+                '<span class="cai-pbadge"><i class="fas fa-location-dot"></i> ' + esc(j.location) + '</span>',
+                '<span class="cai-pbadge good"><i class="fas fa-sack-dollar"></i> ' + esc(j.salary) + '</span>'
+            ];
+            document.getElementById('jobPvBadges').innerHTML = b.join('');
+        }
+
+        var allCvOpts = Array.prototype.map.call(cvSel.options, function (o) {
+            return { v: o.value, t: o.text, s: o.selected };
+        });
+        function filterCvOptions(query) {
+            var prevVal = cvSel.value;
+            var q = (query || '').trim().toLowerCase();
+            cvSel.innerHTML = '';
+            var matched = allCvOpts.filter(function (o) { return !q || o.t.toLowerCase().indexOf(q) >= 0; });
+            matched.forEach(function (o) {
+                var op = new Option(o.t, o.v);
+                if (o.v === prevVal) op.selected = true;
+                cvSel.add(op);
+            });
+            updateCvPreview();
+        }
+
+        var allJobOpts = Array.prototype.map.call(jobSel.options, function (o) {
+            var meta = jobMap[String(o.value)];
+            var searchBlob = (o.text + ' ' + (meta ? (meta.category + ' ' + meta.location) : '')).toLowerCase();
+            return { v: o.value, t: o.text, blob: searchBlob };
+        });
+        function filterJobOptions(query) {
+            var prevVal = jobSel.value;
+            var q = (query || '').trim().toLowerCase();
+            jobSel.innerHTML = '';
+            var matched = allJobOpts.filter(function (o) { return !q || o.blob.indexOf(q) >= 0; });
+            matched.forEach(function (o) {
+                var op = new Option(o.t, o.v);
+                if (o.v === prevVal) op.selected = true;
+                jobSel.add(op);
+            });
+            var cntLbl = document.getElementById('jobCountLabel');
+            if (cntLbl) cntLbl.innerHTML = '<i class="fas fa-briefcase"></i> Hiển thị: ' + matched.length + '/' + allJobOpts.length + ' tin';
+            updateJobPreview();
+        }
+
+        cvSel.addEventListener('change', updateCvPreview);
+        jobSel.addEventListener('change', updateJobPreview);
+
+        if (cvFilter) {
+            cvFilter.addEventListener('input', function () {
+                document.querySelectorAll('#cvQuickTags .cai-qtag').forEach(function (b) { b.classList.remove('active'); });
+                filterCvOptions(cvFilter.value);
+            });
+        }
+        document.querySelectorAll('#cvQuickTags .cai-qtag').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('#cvQuickTags .cai-qtag').forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                var q = btn.getAttribute('data-cv-q') || '';
+                if (cvFilter) cvFilter.value = q;
+                filterCvOptions(q);
+            });
+        });
+
+        if (jobFilter) {
+            jobFilter.addEventListener('input', function () {
+                document.querySelectorAll('#jobQuickTags .cai-qtag').forEach(function (b) { b.classList.remove('active'); });
+                filterJobOptions(jobFilter.value);
+            });
+        }
+        document.querySelectorAll('#jobQuickTags .cai-qtag').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('#jobQuickTags .cai-qtag').forEach(function (b) { b.classList.remove('active'); });
+                btn.classList.add('active');
+                var q = btn.getAttribute('data-job-q') || '';
+                if (jobFilter) jobFilter.value = q;
+                filterJobOptions(q);
+            });
+        });
+
+        f.addEventListener('submit', function (e) {
+            if (!cvSel.value || !jobSel.value) {
+                e.preventDefault();
+                return;
+            }
             document.getElementById('caiLoading').hidden = false;
             document.getElementById('caiSubmit').disabled = true;
         });
@@ -99,15 +442,9 @@
             document.getElementById('caiLoading').hidden = true;
             document.getElementById('caiSubmit').disabled = false;
         });
-        var filter = document.getElementById('jobFilter'), sel = document.getElementById('jobId');
-        var all = Array.prototype.map.call(sel.options, function (o) { return { v: o.value, t: o.text, s: o.selected }; });
-        filter.addEventListener('input', function () {
-            var q = filter.value.trim().toLowerCase();
-            sel.innerHTML = '';
-            all.filter(function (o) { return !q || o.t.toLowerCase().indexOf(q) >= 0; }).forEach(function (o) {
-                var op = new Option(o.t, o.v); sel.add(op);
-            });
-        });
+
+        updateCvPreview();
+        updateJobPreview();
     })();
 </script>
 }

@@ -26,6 +26,8 @@ namespace JobMarket.BLL.Services
         public string Company { get; set; } = "";
         public string? Location { get; set; }
         public string? Salary { get; set; }
+        public string? Category { get; set; }
+        public string? JobType { get; set; }
     }
 
     public class RoadmapItem
@@ -136,21 +138,16 @@ namespace JobMarket.BLL.Services
         public async Task<List<CandidateJobItem>> GetActiveJobsAsync(string? keyword = null, int take = 100)
         {
             var q = _db.Jobs.AsNoTracking()
+                .Include(j => j.Company)
+                .Include(j => j.Category)
                 .Where(j => j.Status == "Active" && (j.ExpirationDate == null || j.ExpirationDate >= DateTime.Now));
             if (!string.IsNullOrWhiteSpace(keyword))
             {
                 var k = keyword.Trim();
                 q = q.Where(j => j.Title.Contains(k) || j.Company.CompanyName.Contains(k));
             }
-            return await q.OrderByDescending(j => j.CreatedAt).Take(take)
-                .Select(j => new CandidateJobItem
-                {
-                    JobId = j.JobID,
-                    Title = j.Title,
-                    Company = j.Company.CompanyName,
-                    Location = j.Location,
-                    Salary = j.SalaryText
-                }).ToListAsync();
+            var rawList = await q.OrderByDescending(j => j.CreatedAt).Take(take).ToListAsync();
+            return rawList.Select(j => ToJobItem(j)).ToList();
         }
 
         // ===== CV Health Score (tức thì, thuần C#) =====
@@ -246,7 +243,9 @@ namespace JobMarket.BLL.Services
             Title = j.Title,
             Company = j.Company?.CompanyName ?? "",
             Location = j.Location,
-            Salary = j.SalaryText
+            Salary = JobService.FormatSalary(j.SalaryText, j.SalaryMin, j.SalaryMax),
+            Category = j.Category?.CategoryName ?? "",
+            JobType = string.IsNullOrWhiteSpace(j.JobType) ? "Toàn thời gian" : j.JobType
         };
 
         private static string StripHtml(string? html)
