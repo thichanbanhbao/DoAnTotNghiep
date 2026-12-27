@@ -45,9 +45,10 @@
                     Kinh nghiệm CV ≈ <b>@m.CvExpYears.ToString("0.#")</b> năm, yêu cầu ≈ <b>@m.JdExpYears.ToString("0.#")</b> năm.
                 </p>
                 <div class="cai-actions">
-                    <a class="cai-btn" asp-controller="Job" asp-action="Detail" asp-route-id="@Model.Job.JobId">Xem tin tuyển dụng</a>
-                    <a class="cai-btn cai-btn-ghost" asp-action="Index" asp-route-resumeId="@Model.Cv.ResumeId" asp-route-jobId="@Model.Job.JobId">Chọn tin khác</a>
-                    <a class="cai-btn cai-btn-ghost" asp-controller="CV" asp-action="Create" asp-route-id="@Model.Cv.ResumeId">Sửa CV</a>
+                    <a class="cai-btn" asp-controller="Job" asp-action="Detail" asp-route-id="@Model.Job.JobId"><i class="fas fa-briefcase"></i> Xem tin tuyển dụng</a>
+                    <a class="cai-btn cai-btn-ghost" asp-controller="CV" asp-action="View" asp-route-id="@Model.Cv.ResumeId" target="_blank"><i class="fas fa-eye"></i> Xem CV</a>
+                    <a class="cai-btn cai-btn-ghost" asp-controller="CV" asp-action="Create" asp-route-id="@Model.Cv.ResumeId"><i class="fas fa-pen-to-square"></i> Sửa CV</a>
+                    <a class="cai-btn cai-btn-ghost" asp-action="Index" asp-route-resumeId="@Model.Cv.ResumeId" asp-route-jobId="@Model.Job.JobId"><i class="fas fa-rotate"></i> Chọn tin khác</a>
                 </div>
             </div>
         </div>

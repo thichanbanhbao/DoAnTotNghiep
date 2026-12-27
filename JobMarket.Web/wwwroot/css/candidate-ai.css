@@ -542,8 +542,131 @@ html.dark .cai-pbadge.accent, [data-theme="dark"] .cai-pbadge.accent { color: #7
 .cai-preview-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 7px;
+  margin-top: 2px;
 }
+.cai-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-soft-border, var(--border));
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.14s, transform 0.14s;
+}
+.cai-mini-btn:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.cai-mini-btn.secondary {
+  background: var(--surface-2);
+  color: var(--text-body);
+  border-color: var(--border);
+}
+.cai-mini-btn.secondary:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+html.dark .cai-mini-btn, [data-theme="dark"] .cai-mini-btn { color: #7dd3fc; }
+html.dark .cai-mini-btn.secondary, [data-theme="dark"] .cai-mini-btn.secondary {
+  background: var(--surface-2);
+  color: var(--text-body);
+  border-color: var(--border);
+}
+html.dark .cai-mini-btn.secondary:hover, [data-theme="dark"] .cai-mini-btn.secondary:hover {
+  color: #7dd3fc;
+  border-color: #38bdf8;
+}
+
+/* Breakdown 6 tiêu chí Độ hoàn thiện ATS ngay trong thẻ CV */
+.cai-ats-breakdown {
+  margin-top: 8px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.cai-ats-breakdown[hidden] { display: none; }
+.cai-ats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--border);
+  color: var(--text-body);
+}
+.cai-ats-row:last-child { border-bottom: 0; }
+.cai-ats-row b { color: var(--text-dark); font-weight: 700; white-space: nowrap; }
+.cai-ats-tip {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* Popup Xem nhanh CV A4 ngay trên trang AI */
+.cai-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.62);
+  z-index: 9500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.cai-modal-backdrop[hidden] { display: none; }
+.cai-modal-dialog {
+  width: 100%;
+  max-width: 900px;
+  height: 88vh;
+  background: var(--bg-white);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+html.dark .cai-modal-dialog,
+[data-theme="dark"] .cai-modal-dialog {
+  background: var(--surface);
+  border-color: var(--border);
+}
+.cai-modal-head {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--surface-2);
+}
+.cai-modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 520px;
+}
+.cai-modal-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: var(--bg-light);
+}
+
 .cai-mini-link {
   font-size: 11.5px;
   font-weight: 600;
