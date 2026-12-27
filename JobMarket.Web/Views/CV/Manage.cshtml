@@ -207,7 +207,7 @@
             fetch('/CandidateAI/HealthJson', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
                 if (d && d.requirePremium) {
                     boxes.forEach(function (b) {
-                        b.innerHTML = '<a href="/Premium" style="color:var(--text-muted);text-decoration:none;font-weight:600" title="Nâng cấp JobMarket Pro để chấm Sức khỏe CV &amp; So khớp JD bằng AI"><i class="fas fa-lock" style="color:#d97706"></i> Sức khỏe CV AI · <span style="color:var(--primary)">Mở khóa Pro</span></a>';
+                        b.innerHTML = '<a href="/Premium" style="color:var(--text-muted);text-decoration:none;font-weight:600" title="Nâng cấp JobMarket Pro để chấm Độ hoàn thiện ATS &amp; So khớp JD bằng AI"><i class="fas fa-lock" style="color:#d97706"></i> Độ hoàn thiện ATS · <span style="color:var(--primary)">Mở khóa Pro</span></a>';
                     });
                     return;
                 }
@@ -219,7 +219,7 @@
                     if (!h.supported) { b.innerHTML = '<span title="' + esc(h.note) + '">Điểm CV: chưa chấm được</span>'; return; }
                     var color = h.score >= 80 ? '#3b82f6' : (h.score >= 60 ? '#c2924e' : '#c24957');
                     var tips = h.criteria.filter(function (c) { return c.tip; }).map(function (c) { return '• ' + c.tip; }).join('\n');
-                    b.innerHTML = '<div title="' + esc(tips || 'CV rất tốt!') + '"><b style="color:' + color + '">Sức khỏe CV: ' + h.score + '/100 · ' + esc(h.grade) + '</b>' +
+                    b.innerHTML = '<div title="' + esc(tips || 'CV đạt chuẩn cấu trúc ATS rất tốt!') + '"><b style="color:' + color + '">Độ hoàn thiện ATS: ' + h.score + '/100 · ' + esc(h.grade) + '</b>' +
                         '<div style="height:6px;background:#e5e7eb;border-radius:99px;margin-top:4px"><div style="height:6px;border-radius:99px;width:' + h.score + '%;background:' + color + '"></div></div></div>';
                 });
             }).catch(function () { boxes.forEach(function (b) { b.textContent = ''; }); });
