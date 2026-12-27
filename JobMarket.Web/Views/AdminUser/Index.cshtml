@@ -167,24 +167,17 @@
                 Chọn <strong>Không hoàn tiền</strong> khi thu hồi do vi phạm điều khoản hoặc reset tài khoản demo (giữ nguyên doanh thu đã thu).<br />
                 Chọn <strong>Thu hồi &amp; Hoàn tiền</strong> khi giải quyết khiếu nại chính đáng (hệ thống tự chuyển giao dịch gần nhất sang <em>Đã hoàn tiền</em> và khấu trừ khỏi tổng doanh thu).
             </div>
-            <div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">
-                <form asp-action="RevokePremium" method="post" style="margin:0;">
-                    <input type="hidden" name="id" data-modal-field="userId" value="" />
-                    <input type="hidden" name="refund" value="false" />
-                    <input type="hidden" name="q" value="@ViewBag.Q" />
-                    <button type="submit" class="btn-outline-round btn-amber-outline" style="width:100%; justify-content:center; padding:10px 14px;">
-                        <i class="fas fa-ban"></i> Thu hồi gói (Không hoàn tiền — Vi phạm / Reset test)
-                    </button>
-                </form>
-                <form asp-action="RevokePremium" method="post" style="margin:0;">
-                    <input type="hidden" name="id" data-modal-field="userId" value="" />
-                    <input type="hidden" name="refund" value="true" />
-                    <input type="hidden" name="q" value="@ViewBag.Q" />
-                    <button type="submit" class="btn-primary-round" style="width:100%; justify-content:center; padding:10px 14px;">
-                        <i class="fas fa-undo"></i> Thu hồi gói &amp; Hoàn tiền giao dịch gần nhất
-                    </button>
-                </form>
-            </div>
+            <form asp-action="RevokePremium" method="post" style="display:flex; flex-direction:column; gap:10px; margin:6px 0 0;">
+                <input type="hidden" name="id" data-modal-field="userId" value="" />
+                <input type="hidden" name="role" value="@ViewBag.CurrentRole" />
+                <input type="hidden" name="q" value="@ViewBag.Q" />
+                <button type="submit" name="refund" value="false" class="btn-outline-round btn-amber-outline" style="width:100%; justify-content:center; padding:10px 14px;">
+                    <i class="fas fa-ban"></i> Thu hồi gói (Không hoàn tiền — Vi phạm / Reset test)
+                </button>
+                <button type="submit" name="refund" value="true" class="btn-primary-round" style="width:100%; justify-content:center; padding:10px 14px;">
+                    <i class="fas fa-undo"></i> Thu hồi gói &amp; Hoàn tiền giao dịch gần nhất
+                </button>
+            </form>
         </div>
     </div>
 }

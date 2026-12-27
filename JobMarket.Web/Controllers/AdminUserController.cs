@@ -82,13 +82,13 @@ namespace JobMarket.Web.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = AdminRbac.SuperAdmin)]
-        public async Task<IActionResult> RevokePremium(int id, bool refund = false, string? q = null)
+        public async Task<IActionResult> RevokePremium(int id, bool refund = false, string? q = null, string? role = null)
         {
             var user = await _context.Users.FindAsync(id);
             if (user == null || (user.Role != "Candidate" && user.Role != "Employer"))
             {
                 TempData["ErrorMessage"] = "Không tìm thấy tài khoản hợp lệ để hủy gói Pro.";
-                return RedirectToAction(nameof(Index), new { q });
+                return RedirectToAction(nameof(Index), new { role = role ?? "Candidate", q });
             }
 
             var prevExp = user.PremiumExpirationDate;
