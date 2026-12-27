@@ -137,21 +137,24 @@
 
         @if (ViewBag.IsPro != true)
         {
-            <div style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13px; color:#92400e;">
-                <i class="fas fa-crown"></i> Bạn đang dùng tài khoản thường. Nâng cấp <strong>JobMarket Pro</strong> để sử dụng tính năng Rải CV Tự động!
-                <a href="/Premium" style="margin-left:6px; font-weight:700; color:#b45309; text-decoration:underline;">Nâng cấp ngay</a>
+            <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.32); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:13px; color:var(--text-dark);">
+                <i class="fas fa-crown" style="color:#f59e0b;"></i> Bạn đang dùng tài khoản thường. Nâng cấp <strong>JobMarket Pro</strong> để sử dụng tính năng Rải CV Tự động!
+                <a href="/Premium" style="margin-left:6px; font-weight:700; color:var(--primary); text-decoration:underline;">Nâng cấp ngay</a>
             </div>
         }
 
         <form id="autoApplyForm" onsubmit="submitAutoApply(event)" style="display:grid; gap:12px;">
-            <div>
-                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px;">Chọn CV gửi đi *</label>
-                <select id="aaResumeId" required style="width:100%; padding:9px 12px; border:1px solid #cbd5e1; border-radius:9px;">
+            <div style="min-width:0;">
+                <label style="display:block; font-size:13px; font-weight:600; margin-bottom:4px; color:var(--text-body);">Chọn CV gửi đi *</label>
+                <select id="aaResumeId" required style="width:100%; max-width:100%; text-overflow:ellipsis; padding:9px 12px; border:1px solid var(--border); background:var(--bg-white); color:var(--text-dark); border-radius:9px;">
                     @if (Model != null)
                     {
                         foreach (var cv in Model)
                         {
-                            <option value="@cv.ResumeID" selected="@(cv.IsDefault)">@cv.ResumeTitle @(cv.IsDefault ? "(Mặc định)" : "")</option>
+                            var shortTitle = !string.IsNullOrEmpty(cv.ResumeTitle) && cv.ResumeTitle.Length > 58
+                                ? cv.ResumeTitle.Substring(0, 55) + "..."
+                                : cv.ResumeTitle;
+                            <option value="@cv.ResumeID" selected="@(cv.IsDefault)">@shortTitle @(cv.IsDefault ? "(Mặc định)" : "")</option>
                         }
                     }
                 </select>
@@ -260,15 +263,15 @@
                         badge.style.display = 'flex';
                     }
                 } else if (d.requirePremium) {
-                    box.style.background = '#fffbeb'; box.style.color = '#92400e'; box.style.border = '1px solid #fde68a';
-                    box.innerHTML = d.message + ' <a href="/Premium" style="font-weight:700;color:#b45309;">Nâng cấp Pro</a>';
+                    box.style.background = 'rgba(245,158,11,0.14)'; box.style.color = 'var(--text-dark)'; box.style.border = '1px solid rgba(245,158,11,0.34)';
+                    box.innerHTML = d.message + ' <a href="/Premium" style="font-weight:700;color:var(--primary);text-decoration:underline;">Nâng cấp Pro</a>';
                 } else {
-                    box.style.background = '#fef2f2'; box.style.color = '#991b1b'; box.style.border = '1px solid #fecaca';
+                    box.style.background = 'rgba(239,68,68,0.13)'; box.style.color = 'var(--text-dark)'; box.style.border = '1px solid rgba(239,68,68,0.32)';
                     box.textContent = d.message || 'Không thể gửi rải CV.';
                 }
             } catch {
                 box.style.display = 'block';
-                box.style.background = '#fef2f2'; box.style.color = '#991b1b';
+                box.style.background = 'rgba(239,68,68,0.13)'; box.style.color = 'var(--text-dark)'; box.style.border = '1px solid rgba(239,68,68,0.32)';
                 box.textContent = 'Lỗi kết nối máy chủ.';
             }
             btn.disabled = false;

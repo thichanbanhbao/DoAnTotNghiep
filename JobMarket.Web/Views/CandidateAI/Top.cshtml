@@ -60,15 +60,22 @@
     }
     else
     {
-        <form method="get" class="cai-card cai-form" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
-            <div style="flex:1;min-width:240px">
-                <label for="resumeId">CV dùng để gợi ý</label>
-                <select name="resumeId" id="resumeId" onchange="this.form.submit()" style="margin-bottom:0">
+        <form method="get" id="topCvForm" class="cai-card cai-form" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+            <div style="flex:1;min-width:240px;max-width:560px">
+                <label for="topCvPickerBtn"><i class="fas fa-file-lines" style="color:var(--primary);margin-right:5px;"></i> Hồ sơ CV dùng để quét &amp; xếp hạng việc làm</label>
+                <select name="resumeId" id="resumeId" class="cai-native-hidden" tabindex="-1" aria-hidden="true">
                     @foreach (var c in cvs)
                     {
-                        <option value="@c.ResumeId" selected="@(sel.HasValue ? sel == c.ResumeId : c.IsDefault)">@c.Title@(c.IsDefault ? " (mặc định)" : "")</option>
+                        <option value="@c.ResumeId" data-sub="Cập nhật @c.UpdatedAt.ToString("dd/MM/yyyy")" selected="@(sel.HasValue ? sel == c.ResumeId : c.IsDefault)">@c.Title@(c.IsDefault ? " (mặc định)" : "")</option>
                     }
                 </select>
+                <div class="cai-picker" id="topCvPicker" style="margin-bottom:0">
+                    <button type="button" class="cai-picker-btn" id="topCvPickerBtn" aria-haspopup="listbox" aria-expanded="false">
+                        <span class="cai-picker-btn-text" id="topCvPickerLabel">Chọn CV...</span>
+                        <i class="fas fa-chevron-down cai-picker-chevron"></i>
+                    </button>
+                    <div class="cai-picker-menu" id="topCvPickerMenu" role="listbox"></div>
+                </div>
             </div>
         </form>
         <div class="cai-card" id="topBox">
@@ -84,9 +91,41 @@
 <script>
 (function () {
     var body = document.getElementById('topBox');
-    var rid = document.getElementById('resumeId').value;
+    var selEl = document.getElementById('resumeId');
+    var picker = document.getElementById('topCvPicker');
+    var pickerBtn = document.getElementById('topCvPickerBtn');
+    var pickerLbl = document.getElementById('topCvPickerLabel');
+    var pickerMenu = document.getElementById('topCvPickerMenu');
+    var rid = selEl.value;
+
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
     function color(s) { return s >= 75 ? '#3b82f6' : (s >= 45 ? '#f5a623' : '#e5484d'); }
+
+    if (picker && pickerBtn && pickerMenu) {
+        if (selEl.selectedIndex >= 0) pickerLbl.textContent = selEl.options[selEl.selectedIndex].text;
+        pickerMenu.innerHTML = Array.prototype.map.call(selEl.options, function (o) {
+            var isSel = String(o.value) === String(rid);
+            var sub = o.getAttribute('data-sub') || '';
+            return '<div class="cai-picker-item' + (isSel ? ' selected' : '') + '" data-val="' + esc(o.value) + '" title="' + esc(o.text) + '">' +
+                '<div class="cai-picker-item-title">' + esc(o.text) + '</div>' +
+                (sub ? '<div class="cai-picker-item-sub">' + esc(sub) + '</div>' : '') + '</div>';
+        }).join('');
+        pickerBtn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var op = picker.classList.toggle('open');
+            pickerBtn.setAttribute('aria-expanded', op ? 'true' : 'false');
+        });
+        pickerMenu.addEventListener('click', function (e) {
+            var item = e.target.closest('.cai-picker-item');
+            if (!item) return;
+            selEl.value = item.getAttribute('data-val');
+            picker.classList.remove('open');
+            document.getElementById('topCvForm').submit();
+        });
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.cai-picker')) picker.classList.remove('open');
+        });
+    }
     fetch('@Url.Action("TopJson", "CandidateAI")?take=20&resumeId=' + encodeURIComponent(rid), { credentials: 'same-origin' })
         .then(function (r) { return r.json(); })
         .then(function (d) {
