@@ -34,7 +34,7 @@ namespace JobMarket.BLL.Services
                     {
                         title = job.Title,
                         description = job.Description,
-                        requirements = job.Requirements
+                        requirements = string.Join("\n", job.Requirements, CandidateAIService.FormatExperienceRequirementText(job.Experience))
                     },
                     cvs = cvs.Select(c => new
                     {

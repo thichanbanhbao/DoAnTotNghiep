@@ -195,6 +195,8 @@ def run(data):
             item["cv_tips"] = build_cv_tips(cv_text, m["missing_skills"], job_text)
             item["cv_exp_years"] = 0.0 if is_empty_tpl else cm.extract_years_of_experience(cv_clean, default_years=0.0)
             item["jd_exp_years"] = cm.extract_years_of_experience(job_text, default_years=0.0)
+            item["cv_edu_level"] = "Chưa rõ" if is_empty_tpl else cm.extract_education_level(cv_clean, default_level="Chưa rõ")
+            item["jd_edu_level"] = cm.extract_education_level(job_text, default_level="Chưa rõ")
         results.append(item)
     results.sort(key=lambda x: x["score"], reverse=True)
     return {"results": results, "cv_skills": cv_skills}
