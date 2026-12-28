@@ -41,8 +41,7 @@
                 <h2>@Model.Job.Title</h2>
                 <div>@Model.Job.Company@(string.IsNullOrEmpty(Model.Job.Location) ? "" : " · " + Model.Job.Location)@(string.IsNullOrEmpty(Model.Job.Salary) ? "" : " · " + Model.Job.Salary)</div>
                 <p style="margin-top:10px">
-                    Khớp <b>@m.MatchedSkills.Count</b>/<b>@m.JdSkills.Count</b> kỹ năng yêu cầu.
-                    Kinh nghiệm CV ≈ <b>@m.CvExpYears.ToString("0.#")</b> năm, yêu cầu ≈ <b>@m.JdExpYears.ToString("0.#")</b> năm.
+                    Đáp ứng <b>@m.MatchedSkills.Count</b>/<b>@m.JdSkills.Count</b> kỹ năng chuyên môn yêu cầu của vị trí tuyển dụng.
                 </p>
                 <div class="cai-actions">
                     <a class="cai-btn" asp-controller="Job" asp-action="Detail" asp-route-id="@Model.Job.JobId"><i class="fas fa-briefcase"></i> Xem tin tuyển dụng</a>
@@ -61,35 +60,23 @@
         </div>
         <div class="cai-card">
             <h3><i class="fas fa-sliders"></i> Chi tiết tiêu chí</h3>
-            @{
-                string skillDetail = m.JdSkills.Count > 0
-                    ? $"Khớp {m.MatchedSkills.Count}/{m.JdSkills.Count} kỹ năng"
-                    : "JD không nêu từ khóa kỹ năng cụ thể";
-                string expDetail = m.JdExpYears > 0
-                    ? $"CV ~{m.CvExpYears:0.#} năm / Yêu cầu ~{m.JdExpYears:0.#} năm"
-                    : $"CV ~{m.CvExpYears:0.#} năm / JD không bắt buộc số năm";
-                string eduDetail = (!string.IsNullOrWhiteSpace(m.JdEduLevel) && m.JdEduLevel != "Chưa rõ")
-                    ? $"CV: {m.CvEduLevel} / Yêu cầu: {m.JdEduLevel}"
-                    : $"CV: {m.CvEduLevel} / JD không bắt buộc bậc bằng cấp";
-                string semDetail = "Độ tương đồng từ vựng TF-IDF Bi-gram Cosine";
-            }
-            @foreach (var (label, sub, val) in new[]
+            @foreach (var (label, val) in new[]
             {
-                ("Kỹ năng", skillDetail, skill),
-                ("Kinh nghiệm", expDetail, exp),
-                ("Học vấn", eduDetail, edu),
-                ("Ngữ nghĩa nội dung", semDetail, sem)
+                ("Kỹ năng chuyên môn", skill),
+                ("Kinh nghiệm làm việc", exp),
+                ("Trình độ học vấn", edu),
+                ("Mức độ sát nội dung công việc", sem)
             })
             {
                 <div class="cai-bar">
                     <div class="lbl">
-                        <span>@label <small style="font-weight:500;color:var(--text-muted);font-size:11.5px;">(@sub)</small></span>
+                        <span>@label</span>
                         <span>@val.ToString("0.#")%</span>
                     </div>
                     <div class="track"><div class="fill" data-w="@val.ToString(System.Globalization.CultureInfo.InvariantCulture)"></div></div>
                 </div>
             }
-            <p class="cai-note">Điểm tổng do mô hình Random Forest dự đoán từ vector 6 đặc trưng số trên; khi CV đạt hoặc vượt ngưỡng yêu cầu của JD thì thanh tiêu chí hiển thị tối đa 100%.</p>
+            <p class="cai-note">Mức độ phù hợp tổng thể được tổng hợp đa chiều từ kỹ năng chuyên môn, kinh nghiệm thực tế và nội dung hồ sơ so với yêu cầu công việc.</p>
         </div>
     </div>
 
@@ -164,7 +151,7 @@
             var radarChart = new Chart(radarCanvas, {
                 type: 'radar',
                 data: {
-                    labels: ['Kỹ năng', 'Kinh nghiệm', 'Học vấn', 'Ngữ nghĩa'],
+                    labels: ['Kỹ năng', 'Kinh nghiệm', 'Học vấn', 'Nội dung CV'],
                     datasets: [{
                         label: 'Mức phù hợp (%)',
                         data: @Html.Raw(radarJson),
