@@ -455,7 +455,7 @@
                         var slots = document.querySelectorAll('[data-ai-job]');
                         if (!slots.length) return;
                         if (_cachedAiData) { renderSlots(_cachedAiData); return; }
-                        fetch('/CandidateAI/TopJson?take=60', { credentials: 'same-origin' })
+                        fetch('/CandidateAI/TopJson?take=200', { credentials: 'same-origin' })
                             .then(function (r) { return r.ok ? r.json() : null; })
                             .then(function (d) { _cachedAiData = d; renderSlots(d); })
                             .catch(function () { });

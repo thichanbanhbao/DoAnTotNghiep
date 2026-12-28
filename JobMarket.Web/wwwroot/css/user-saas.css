@@ -712,8 +712,52 @@ html.dark .jm-u-tag.urgent { color: #fcd34d; }
 .jm-u-job-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 9px;
   flex-shrink: 0;
+}
+
+.jm-u-job-actions .jm-u-icon-btn {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.jm-u-job-actions .jm-u-icon-btn:hover {
+  transform: none;
+}
+
+.jm-u-job-actions .jm-u-btn {
+  width: 104px;
+  min-width: 104px;
+  height: 36px;
+  padding: 0 10px;
+  margin: 0;
+  line-height: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.jm-u-btn.is-applied,
+.jm-u-job-actions .jm-u-btn:disabled,
+.jm-u-job-actions .jm-u-btn[disabled] {
+  background: var(--surface-2) !important;
+  border-color: var(--border) !important;
+  color: var(--text-muted, var(--muted)) !important;
+  box-shadow: none !important;
+  transform: none !important;
+  opacity: 1 !important;
+  cursor: default !important;
 }
 
 .jm-u-ring-wrap {

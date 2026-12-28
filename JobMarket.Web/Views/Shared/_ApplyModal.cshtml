@@ -545,12 +545,13 @@
                         if (btn.classList.contains('btn-detail-apply')) {
                             btn.classList.add('applied');
                             btn.innerHTML = '<i class="fas fa-check-circle"></i> Đã ứng tuyển';
+                        } else if (btn.classList.contains('jm-u-btn')) {
+                            btn.classList.remove('jm-u-btn-primary');
+                            btn.classList.add('jm-u-btn-soft', 'is-applied');
+                            btn.innerHTML = '<i class="fas fa-check" style="font-size:11px;"></i> Đã nộp';
                         } else {
-                            btn.textContent = 'Đã ứng tuyển';
-                            btn.style.background = '#ccc';
-                            btn.style.borderColor = '#ccc';
-                            btn.style.color = '#fff';
-                            btn.style.cursor = 'not-allowed';
+                            btn.classList.add('is-applied');
+                            btn.textContent = 'Đã nộp';
                         }
                     });
                 }

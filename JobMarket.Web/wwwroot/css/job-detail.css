@@ -205,9 +205,10 @@
 
 .btn-detail-apply:disabled,
 .btn-detail-apply.applied {
-    background: #e0e0e0;
-    color: #888;
-    cursor: not-allowed;
+    background: var(--surface-2);
+    color: var(--text-muted, var(--muted));
+    border: 1px solid var(--border);
+    cursor: default;
     transform: none;
     box-shadow: none;
 }

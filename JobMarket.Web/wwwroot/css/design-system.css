@@ -199,7 +199,8 @@ h1, h2, h3, h4 { color: var(--ds-ink); letter-spacing: -0.015em; }
 .job-logo img { border-radius: 12px; border: 1px solid var(--ds-line); background: #fff; object-fit: contain; }
 .job-salary { color: var(--ds-primary-600); font-weight: 800; }
 .job-title-card:hover { color: var(--ds-primary-600); }
-.save-job { transition: transform .2s; } .save-job:hover { transform: scale(1.2); color: var(--ds-danger); }
+.save-job { transition: transform .2s, border-color .15s, background-color .15s, color .15s; }
+.save-job:not(.jm-u-icon-btn):hover { transform: scale(1.2); color: var(--ds-danger); }
 .empty-search-state { background: #fff; border: 1px dashed var(--ds-line); border-radius: var(--ds-radius); }
 .btn-reset-filters { background: var(--ds-grad); color: #fff; border-radius: 999px; padding: 10px 22px; display: inline-flex; gap: 8px; font-weight: 600; }
 
@@ -265,7 +266,7 @@ h1, h2, h3, h4 { color: var(--ds-ink); letter-spacing: -0.015em; }
 .detail-tag { border-radius: 999px !important; font-weight: 600; }
 .btn-detail-apply { background: var(--ds-grad) !important; border: none !important; color: #fff !important; border-radius: 999px !important; font-weight: 700; box-shadow: var(--ds-shadow-green); transition: transform .2s, box-shadow .2s; }
 .btn-detail-apply:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(0,177,79,.4); }
-.btn-detail-apply:disabled, .btn-detail-apply.applied { background: #cbd5e1 !important; box-shadow: none; transform: none; }
+.btn-detail-apply:disabled, .btn-detail-apply.applied { background: var(--surface-2) !important; color: var(--text-muted, var(--muted)) !important; border: 1px solid var(--border) !important; box-shadow: none !important; transform: none !important; cursor: default !important; }
 .btn-detail-save { border-radius: 999px !important; }
 .detail-content-card, .detail-sidebar-card { background: #fff; border: 1px solid var(--ds-line); border-radius: var(--ds-radius) !important; box-shadow: var(--ds-shadow-xs); }
 .detail-section-title { font-weight: 800; color: var(--ds-ink); position: relative; padding-left: 14px; }
