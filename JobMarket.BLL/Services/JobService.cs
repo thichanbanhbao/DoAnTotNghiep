@@ -228,33 +228,85 @@ namespace JobMarket.BLL.Services
             if (normA <= 0 || normB <= 0) return (0.0, new List<string>());
             double cosine = dot / (Math.Sqrt(normA) * Math.Sqrt(normB));
 
-            var topTerms = contributions
-                .OrderByDescending(x => x.Weight)
-                .Select(x => FormatMatchedTokenDisplay(x.Term))
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .Take(2)
-                .ToList();
-
-            return (Math.Clamp(cosine, 0.0, 1.0), topTerms);
+            return (Math.Clamp(cosine, 0.0, 1.0), new List<string>());
         }
 
-        private static string FormatMatchedTokenDisplay(string term)
+        // Bộ từ điển kỹ năng & nghiệp vụ chuẩn hóa đa ngành (dùng để hiển thị nhãn "Khớp: ..." chuẩn xác,
+        // tuyệt đối không cắt lẻ từng âm tiết tiếng Việt vô nghĩa như "Sạn, Sao" hay "Tối, Máy").
+        private static readonly (string Label, string[] Patterns)[] _canonicalSkills =
         {
-            return term.ToLowerInvariant() switch
+            ("C#", new[] { "c#" }),
+            (".NET", new[] { ".net", "dotnet" }),
+            ("ASP.NET Core", new[] { "asp.net" }),
+            ("Entity Framework", new[] { "entity framework", "ef core" }),
+            ("SQL Server", new[] { "sql server", "mssql", "t-sql" }),
+            ("SQL", new[] { "mysql", "postgresql", "postgres", "oracle", "truy vấn sql" }),
+            ("ReactJS", new[] { "reactjs", "react.js", "react " }),
+            ("TypeScript", new[] { "typescript" }),
+            ("JavaScript", new[] { "javascript", "es6" }),
+            ("Vue.js", new[] { "vue.js", "vuejs", "nuxt" }),
+            ("Angular", new[] { "angular" }),
+            ("Node.js", new[] { "node.js", "nodejs", "nestjs", "express.js" }),
+            ("Python", new[] { "python", "fastapi", "django", "flask" }),
+            ("Java", new[] { "java ", "spring boot", "hibernate" }),
+            ("PHP / Laravel", new[] { "laravel", "php" }),
+            ("Flutter / Mobile", new[] { "flutter", "react native", "kotlin", "swift" }),
+            ("Docker", new[] { "docker" }),
+            ("Kubernetes", new[] { "kubernetes", "k8s" }),
+            ("Redis", new[] { "redis" }),
+            ("Microservices", new[] { "microservices", "microservice" }),
+            ("REST API", new[] { "rest api", "restful api", "web api" }),
+            ("AWS / Cloud", new[] { "aws", "azure", "google cloud", "gcp" }),
+            ("CI/CD", new[] { "ci/cd", "github actions", "gitlab ci", "jenkins" }),
+            ("Git", new[] { " git ", "git,", "git.", "github", "gitlab" }),
+            ("Power BI", new[] { "power bi", "powerbi", "tableau" }),
+            ("Machine Learning", new[] { "machine learning", "deep learning", "pytorch", "tensorflow" }),
+            ("UI/UX", new[] { "ui/ux", "ui-ux", "ux research", "design system" }),
+            ("Figma", new[] { "figma" }),
+            ("Photoshop / Thiết kế", new[] { "photoshop", "illustrator", "indesign" }),
+            ("Canva", new[] { "canva", "capcut" }),
+            ("SEO", new[] { " seo ", "seo,", "tối ưu seo", "onpage" }),
+            ("Facebook Ads", new[] { "facebook ads", "meta ads" }),
+            ("Google Ads", new[] { "google ads", "adwords", "sem " }),
+            ("TikTok Ads", new[] { "tiktok ads" }),
+            ("Content Marketing", new[] { "content marketing", "copywriting", "sáng tạo nội dung" }),
+            ("Digital Marketing", new[] { "digital marketing", "performance marketing" }),
+            ("Google Analytics", new[] { "google analytics", "ga4" }),
+            ("Kế toán tổng hợp", new[] { "kế toán tổng hợp" }),
+            ("Kế toán thuế", new[] { "kế toán thuế", "quyết toán thuế", "kê khai thuế" }),
+            ("Báo cáo tài chính", new[] { "báo cáo tài chính", "chuẩn mực vas", "ifrs" }),
+            ("Kiểm toán", new[] { "kiểm toán", "kiểm soát nội bộ" }),
+            ("MISA / ERP", new[] { "misa", "fast accounting", "sap " }),
+            ("Hóa đơn điện tử", new[] { "hóa đơn điện tử" }),
+            ("Tín dụng ngân hàng", new[] { "tín dụng", "thẩm định tín dụng", "khách hàng doanh nghiệp" }),
+            ("Kinh doanh B2B", new[] { "b2b", "account executive", "phát triển kinh doanh" }),
+            ("CRM", new[] { " crm", "hubspot", "salesforce", "zendesk" }),
+            ("Tuyển dụng", new[] { "tuyển dụng", "talent acquisition", "hrbp" }),
+            ("C&B / Nhân sự", new[] { "c&b", "lương thưởng", "luật lao động", "bhxh" }),
+            ("Xuất nhập khẩu", new[] { "xuất nhập khẩu", "chứng từ xnk", "bill of lading" }),
+            ("Khai báo hải quan", new[] { "hải quan", "ecus", "vnaccs", "c/o" }),
+            ("Incoterms", new[] { "incoterms" }),
+            ("Chuỗi cung ứng", new[] { "supply chain", "chuỗi cung ứng", "logistics" }),
+            ("AutoCAD / Kỹ thuật", new[] { "autocad", "revit", "solidworks" }),
+            ("PLC / Tự động hóa", new[] { "plc", "scada", "tự động hóa" }),
+            ("QA/QC", new[] { "qa/qc", "iso 9001", "7 qc tools", "kiểm soát chất lượng" }),
+            ("Excel", new[] { "excel" }),
+            ("Tiếng Anh", new[] { "tiếng anh", "ielts", "toeic" })
+        };
+
+        private static List<string> ExtractCanonicalSkills(string? text)
+        {
+            var found = new List<string>();
+            if (string.IsNullOrWhiteSpace(text)) return found;
+            var padded = $" {text.ToLowerInvariant()} ";
+            foreach (var (label, patterns) in _canonicalSkills)
             {
-                "c#" => "C#",
-                ".net" => ".NET",
-                "asp.net" => "ASP.NET",
-                "c++" => "C++",
-                "sql" => "SQL",
-                "ui/ux" => "UI/UX",
-                "ci/cd" => "CI/CD",
-                "seo" => "SEO",
-                "erp" => "ERP",
-                "aws" => "AWS",
-                "api" => "API",
-                _ => char.ToUpper(term[0]) + term.Substring(1)
-            };
+                if (patterns.Any(p => padded.Contains(p, StringComparison.OrdinalIgnoreCase)))
+                {
+                    found.Add(label);
+                }
+            }
+            return found;
         }
 
         private async Task PopulateRecommendedJobsAsync(JobSearchViewModel searchParams, int? currentUserId, string? lastSearchHistory)
@@ -285,21 +337,24 @@ namespace JobMarket.BLL.Services
 
                 var categoryAffinities = new Dictionary<int, double>();
                 var profileTokenBag = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+                var profileCanonicalSkills = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var preferredLocations = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var userAppliedJobIds = new HashSet<int>();
                 double? candidateExpYears = null;
 
                 string? cvSourceTitle = null;
+                int? primaryCvCategoryId = null;
                 string? behaviorCategoryName = null;
-                string reason = "Giới thiệu tự động dựa trên mức độ tương đồng hồ sơ năng lực & hành vi của bạn";
+                string reason = "Gợi ý các công việc phù hợp với hồ sơ và mối quan tâm của bạn";
 
-                // 1. Xây dựng Vector Hồ sơ người dùng (CV mặc định/thực tế + Bio + Lịch sử ứng tuyển + Việc đã lưu)
+                // 1. Xây dựng Hồ sơ người dùng (Ưu tiên CV mặc định/thực tế; chỉ lấy hành vi gần nhất khi chưa có CV để tránh nhiễu)
                 if (currentUserId.HasValue && currentUserId.Value > 0)
                 {
                     var user = await _appRepo.GetUserByIdAsync(currentUserId.Value);
                     if (!string.IsNullOrWhiteSpace(user?.Bio))
                     {
-                        AddWeightedTokens(profileTokenBag, user.Bio, 1.8);
+                        AddWeightedTokens(profileTokenBag, user.Bio, 1.5);
+                        foreach (var sk in ExtractCanonicalSkills(user.Bio)) profileCanonicalSkills.Add(sk);
                         candidateExpYears ??= ExtractYearsOfExperience(user.Bio);
                         foreach (var loc in _knownLocations)
                         {
@@ -308,7 +363,7 @@ namespace JobMarket.BLL.Services
                         }
                     }
 
-                    // 1a. Tín hiệu nội dung từ CV của ứng viên (tự động bỏ qua CV khung mẫu trắng chưa điền)
+                    // 1a. Tín hiệu chính từ CV mặc định của ứng viên (tự động bỏ qua CV khung mẫu trắng chưa điền)
                     var resumes = await _appRepo.GetResumesByUserIdAsync(currentUserId.Value);
                     foreach (var r in resumes)
                     {
@@ -316,8 +371,10 @@ namespace JobMarket.BLL.Services
                         if (!isPlaceholder && !string.IsNullOrWhiteSpace(cleanedCv))
                         {
                             cvSourceTitle = string.IsNullOrWhiteSpace(r.ResumeTitle) ? "CV cá nhân" : r.ResumeTitle.Trim();
-                            AddWeightedTokens(profileTokenBag, r.ResumeTitle, 3.5);
-                            AddWeightedTokens(profileTokenBag, cleanedCv, 2.2);
+                            var combinedCv = $"{r.ResumeTitle} {cleanedCv}";
+                            AddWeightedTokens(profileTokenBag, r.ResumeTitle, 3.8);
+                            AddWeightedTokens(profileTokenBag, cleanedCv, 2.4);
+                            foreach (var sk in ExtractCanonicalSkills(combinedCv)) profileCanonicalSkills.Add(sk);
                             candidateExpYears ??= ExtractYearsOfExperience(cleanedCv);
 
                             foreach (var loc in _knownLocations)
@@ -326,74 +383,77 @@ namespace JobMarket.BLL.Services
                                     preferredLocations.Add(loc);
                             }
 
-                            // Khớp thử tiêu đề CV với danh mục ngành nghề để tăng trọng số Category Affinity
-                            var cvGuessCat = GuessCategoryFromText($"{r.ResumeTitle} {cleanedCv}", searchParams.Categories);
+                            var cvGuessCat = GuessCategoryFromText(combinedCv, searchParams.Categories);
                             if (cvGuessCat != null)
                             {
-                                categoryAffinities[cvGuessCat.CategoryID] = Math.Max(
-                                    categoryAffinities.GetValueOrDefault(cvGuessCat.CategoryID), 1.0);
+                                primaryCvCategoryId = cvGuessCat.CategoryID;
+                                categoryAffinities[cvGuessCat.CategoryID] = 1.0;
                             }
                             break; // Sử dụng CV chính hợp lệ đầu tiên (ưu tiên IsDefault, sau đó mới nhất)
                         }
                     }
 
-                    // 1b. Tín hiệu hành vi từ lịch sử Ứng tuyển
+                    // 1b. Tín hiệu từ lịch sử Ứng tuyển: luôn loại trừ mọi việc đã nộp;
+                    // nếu đã có CV chuyên ngành rõ ràng thì KHÔNG trộn hàng loạt đơn rải CV trái ngành cũ vào hồ sơ gợi ý.
                     var userApplications = await _appRepo.GetByUserIdAsync(currentUserId.Value);
-                    bool isFirstApp = true;
                     foreach (var app in userApplications)
                     {
                         userAppliedJobIds.Add(app.JobID);
-                        if (app.Job != null)
+                    }
+                    if (!primaryCvCategoryId.HasValue)
+                    {
+                        foreach (var app in userApplications.Take(2))
                         {
-                            double appWeight = isFirstApp ? 1.0 : 0.8;
-                            if (app.Job.CategoryID.HasValue)
+                            if (app.Job != null)
                             {
-                                int cid = app.Job.CategoryID.Value;
-                                categoryAffinities[cid] = Math.Max(categoryAffinities.GetValueOrDefault(cid), appWeight);
-                                behaviorCategoryName ??= app.Job.Category?.CategoryName;
-                            }
-                            if (!string.IsNullOrWhiteSpace(app.Job.Location))
-                                preferredLocations.Add(app.Job.Location);
+                                if (app.Job.CategoryID.HasValue)
+                                {
+                                    int cid = app.Job.CategoryID.Value;
+                                    categoryAffinities[cid] = Math.Max(categoryAffinities.GetValueOrDefault(cid), 0.9);
+                                    behaviorCategoryName ??= app.Job.Category?.CategoryName;
+                                }
+                                if (!string.IsNullOrWhiteSpace(app.Job.Location))
+                                    preferredLocations.Add(app.Job.Location);
 
-                            AddWeightedTokens(profileTokenBag, app.Job.Title, isFirstApp ? 2.6 : 1.6);
-                            AddWeightedTokens(profileTokenBag, StripHtmlToCleanText(app.Job.Requirements), 1.2);
-                            isFirstApp = false;
+                                var appText = $"{app.Job.Title} {StripHtmlToCleanText(app.Job.Requirements)}";
+                                AddWeightedTokens(profileTokenBag, app.Job.Title, 2.4);
+                                foreach (var sk in ExtractCanonicalSkills(appText)) profileCanonicalSkills.Add(sk);
+                            }
                         }
                     }
 
-                    // 1c. Tín hiệu hành vi từ danh sách Việc làm đã lưu
-                    var savedJobIds = await _savedJobRepo.GetSavedJobIdsAsync(currentUserId.Value);
-                    foreach (var sId in savedJobIds.Take(5))
+                    // 1c. Tín hiệu từ Việc làm đã lưu (chỉ bổ sung khi chưa có CV chuyên ngành cố định)
+                    if (!primaryCvCategoryId.HasValue)
                     {
-                        var savedJob = await _jobRepo.GetByIdAsync(sId);
-                        if (savedJob != null)
+                        var savedJobIds = await _savedJobRepo.GetSavedJobIdsAsync(currentUserId.Value);
+                        foreach (var sId in savedJobIds.Take(2))
                         {
-                            if (savedJob.CategoryID.HasValue)
+                            var savedJob = await _jobRepo.GetByIdAsync(sId);
+                            if (savedJob != null)
                             {
-                                int cid = savedJob.CategoryID.Value;
-                                categoryAffinities[cid] = Math.Max(categoryAffinities.GetValueOrDefault(cid), 0.85);
-                                behaviorCategoryName ??= savedJob.Category?.CategoryName;
-                            }
-                            if (!string.IsNullOrWhiteSpace(savedJob.Location))
-                                preferredLocations.Add(savedJob.Location);
+                                if (savedJob.CategoryID.HasValue)
+                                {
+                                    int cid = savedJob.CategoryID.Value;
+                                    categoryAffinities[cid] = Math.Max(categoryAffinities.GetValueOrDefault(cid), 0.85);
+                                    behaviorCategoryName ??= savedJob.Category?.CategoryName;
+                                }
+                                if (!string.IsNullOrWhiteSpace(savedJob.Location))
+                                    preferredLocations.Add(savedJob.Location);
 
-                            AddWeightedTokens(profileTokenBag, savedJob.Title, 1.8);
-                            AddWeightedTokens(profileTokenBag, StripHtmlToCleanText(savedJob.Requirements), 1.0);
+                                var savedText = $"{savedJob.Title} {StripHtmlToCleanText(savedJob.Requirements)}";
+                                AddWeightedTokens(profileTokenBag, savedJob.Title, 1.8);
+                                foreach (var sk in ExtractCanonicalSkills(savedText)) profileCanonicalSkills.Add(sk);
+                            }
                         }
                     }
 
-                    // Tạo thông điệp giải thích minh bạch nguồn tín hiệu cá nhân hóa
-                    if (cvSourceTitle != null && behaviorCategoryName != null)
+                    if (cvSourceTitle != null)
                     {
-                        reason = $"Gợi ý Content-Based kết hợp từ hồ sơ \"{cvSourceTitle}\" & lịch sử quan tâm ngành {behaviorCategoryName}";
-                    }
-                    else if (cvSourceTitle != null)
-                    {
-                        reason = $"Gợi ý Content-Based phân tích trực tiếp từ kỹ năng & chuyên môn trong \"{cvSourceTitle}\"";
+                        reason = $"Phù hợp với hồ sơ \"{cvSourceTitle}\" của bạn";
                     }
                     else if (behaviorCategoryName != null)
                     {
-                        reason = $"Gợi ý Content-Based dựa trên chuyên môn các công việc bạn quan tâm ({behaviorCategoryName})";
+                        reason = $"Dựa trên lĩnh vực công việc bạn đang quan tâm: {behaviorCategoryName}";
                     }
                 }
 
@@ -404,15 +464,19 @@ namespace JobMarket.BLL.Services
                     rawSearchSignal = searchParams.Keyword.Trim();
                     categoryAffinities.Clear();
                     profileTokenBag.Clear();
+                    profileCanonicalSkills.Clear();
+                    primaryCvCategoryId = null;
                     AddWeightedTokens(profileTokenBag, rawSearchSignal, 4.0);
+                    foreach (var sk in ExtractCanonicalSkills(rawSearchSignal)) profileCanonicalSkills.Add(sk);
                     var kwCat = GuessCategoryFromText(rawSearchSignal, searchParams.Categories);
                     if (kwCat != null) categoryAffinities[kwCat.CategoryID] = 1.0;
-                    reason = $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý Content-Based các việc tương đồng với \"{rawSearchSignal}\"";
+                    reason = $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý các việc làm liên quan đến \"{rawSearchSignal}\"";
                 }
-                else if (!string.IsNullOrWhiteSpace(lastSearchHistory))
+                else if (!string.IsNullOrWhiteSpace(lastSearchHistory) && !primaryCvCategoryId.HasValue)
                 {
                     rawSearchSignal = lastSearchHistory.Trim();
                     AddWeightedTokens(profileTokenBag, rawSearchSignal, profileTokenBag.Count == 0 ? 4.0 : 2.0);
+                    foreach (var sk in ExtractCanonicalSkills(rawSearchSignal)) profileCanonicalSkills.Add(sk);
                     var histCat = GuessCategoryFromText(rawSearchSignal, searchParams.Categories);
                     if (histCat != null)
                     {
@@ -422,20 +486,21 @@ namespace JobMarket.BLL.Services
                     }
                     if (cvSourceTitle == null && behaviorCategoryName == null)
                     {
-                        reason = $"Gợi ý Content-Based theo độ tương đồng nội dung với chủ đề bạn vừa tìm: \"{rawSearchSignal}\"";
+                        reason = $"Gợi ý các việc làm liên quan đến từ khóa bạn vừa tìm: \"{rawSearchSignal}\"";
                     }
                 }
 
-                // Khi lọc 1 ngành cụ thể kèm nhiều bộ lọc phụ dẫn đến 0 kết quả -> ưu tiên gợi ý các tin tương đồng trong ngành đó
+                // Khi lọc 1 ngành cụ thể kèm nhiều bộ lọc phụ dẫn đến 0 kết quả -> ưu tiên gợi ý các tin trong ngành đó
                 if (searchParams.CategoryId.HasValue && searchParams.CategoryId.Value > 0)
                 {
                     categoryAffinities.Clear();
+                    primaryCvCategoryId = null;
                     categoryAffinities[searchParams.CategoryId.Value] = 1.0;
                     var catObj = searchParams.Categories.FirstOrDefault(c => c.CategoryID == searchParams.CategoryId.Value);
                     if (catObj != null)
                     {
                         AddWeightedTokens(profileTokenBag, catObj.CategoryName, 2.5);
-                        reason = $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý các việc làm tương đồng thuộc nhóm ngành {catObj.CategoryName}";
+                        reason = $"Chưa có tin khớp đồng thời mọi bộ lọc phụ — gợi ý các việc làm khác thuộc ngành {catObj.CategoryName}";
                     }
                 }
 
@@ -447,7 +512,7 @@ namespace JobMarket.BLL.Services
                     return;
                 }
 
-                // 3. Chấm điểm tương đồng đa tiêu chí (4 trục Content-Based) trên toàn bộ tin đang mở (trừ tin đã nộp đơn)
+                // 3. Chấm điểm tương đồng đa tiêu chí trên toàn bộ tin đang mở (trừ tin đã nộp đơn)
                 var allActiveJobs = await _jobRepo.GetActiveJobsAsync();
                 var candidateJobs = allActiveJobs.Where(j => !userAppliedJobIds.Contains(j.JobID)).ToList();
                 var idfTable = BuildIdfTable(allActiveJobs);
@@ -455,36 +520,48 @@ namespace JobMarket.BLL.Services
                 var scoredList = new List<(Job Job, double TotalScore, string Badge)>();
                 foreach (var j in candidateJobs)
                 {
+                    var reqClean = StripHtmlToCleanText(j.Requirements);
+                    var descClean = StripHtmlToCleanText(j.Description);
+                    var jobFullText = $"{j.Title} {j.Category?.CategoryName} {reqClean} {descClean}";
+
                     var jobBag = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
                     AddWeightedTokens(jobBag, j.Title, 3.2);
                     AddWeightedTokens(jobBag, j.Category?.CategoryName, 1.8);
-                    AddWeightedTokens(jobBag, StripHtmlToCleanText(j.Requirements), 2.0);
-                    AddWeightedTokens(jobBag, StripHtmlToCleanText(j.Description), 1.0);
+                    AddWeightedTokens(jobBag, reqClean, 2.0);
+                    AddWeightedTokens(jobBag, descClean, 1.0);
 
-                    // Trục 1: Độ tương đồng nội dung & kỹ năng TF-IDF Cosine (0 - 45 điểm)
-                    var (cosine, topTerms) = ComputeTfIdfCosine(profileTokenBag, jobBag, idfTable);
+                    var (cosine, _) = ComputeTfIdfCosine(profileTokenBag, jobBag, idfTable);
                     double contentScore = cosine * 45.0;
 
-                    // Cộng điểm khớp trực tiếp cụm từ khóa tìm kiếm nếu có
+                    var jobSkills = ExtractCanonicalSkills(jobFullText);
+                    var matchedSkills = jobSkills.Where(s => profileCanonicalSkills.Contains(s)).Take(2).ToList();
+                    if (matchedSkills.Count > 0)
+                    {
+                        contentScore = Math.Min(45.0, contentScore + matchedSkills.Count * 7.0);
+                    }
+
+                    bool exactPhraseHit = false;
                     if (!string.IsNullOrWhiteSpace(rawSearchSignal))
                     {
-                        bool exactPhraseHit =
+                        exactPhraseHit =
                             j.Title.Contains(rawSearchSignal, StringComparison.OrdinalIgnoreCase) ||
                             (j.Category?.CategoryName?.Contains(rawSearchSignal, StringComparison.OrdinalIgnoreCase) == true) ||
-                            (j.Requirements?.Contains(rawSearchSignal, StringComparison.OrdinalIgnoreCase) == true);
+                            reqClean.Contains(rawSearchSignal, StringComparison.OrdinalIgnoreCase);
                         if (exactPhraseHit)
                             contentScore = Math.Min(45.0, Math.Max(contentScore, 24.0) + 8.0);
                     }
 
-                    // Trục 2: Độ tương thích Ngành nghề - Category Affinity (0 - 30 điểm)
                     double catWeight = (j.CategoryID.HasValue && categoryAffinities.TryGetValue(j.CategoryID.Value, out var cw)) ? cw : 0.0;
                     double categoryScore = catWeight * 30.0;
 
-                    // Ngưỡng lọc liên quan: phải có sự tương đồng thực chất về kỹ năng/nội dung hoặc đúng nhóm ngành chuyên môn
-                    if (contentScore < 6.5 && categoryScore < 15.0)
+                    // Chặn tuyệt đối việc trái ngành lọt vào do trùng chữ thông thường:
+                    // Nếu đã xác định ngành của CV, tin gợi ý phải cùng ngành HOẶC khớp ít nhất 1 kỹ năng chuyên môn chuẩn hóa
+                    if (primaryCvCategoryId.HasValue && j.CategoryID != primaryCvCategoryId.Value && matchedSkills.Count == 0)
                         continue;
 
-                    // Trục 3: Độ tương thích Kinh nghiệm & Khu vực địa lý (0 - 15 điểm: Địa điểm 9đ + Kinh nghiệm 6đ)
+                    if (categoryScore < 18.0 && matchedSkills.Count == 0 && !exactPhraseHit)
+                        continue;
+
                     double locScore = 0.0;
                     if (!string.IsNullOrWhiteSpace(j.Location))
                     {
@@ -501,26 +578,25 @@ namespace JobMarket.BLL.Services
                         }
                     }
 
-                    double expScore = 4.0; // Trung tính khi một trong hai phía không ghi rõ số năm
-                    var jobReqYears = ExtractYearsOfExperience($"{j.Title} {StripHtmlToCleanText(j.Requirements)}");
+                    double expScore = 4.0;
+                    var jobReqYears = ExtractYearsOfExperience($"{j.Title} {reqClean}");
                     if (candidateExpYears.HasValue && jobReqYears.HasValue)
                     {
                         double gap = jobReqYears.Value - candidateExpYears.Value;
                         expScore = gap <= 0.5 ? 6.0 : (gap <= 1.5 ? 4.0 : (gap <= 3.0 ? 2.0 : 0.5));
                     }
 
-                    // Trục 4: Độ mới của tin tuyển dụng theo hàm suy giảm thời gian e^(-days/30) (0 - 10 điểm)
                     double ageDays = Math.Max(0.0, (DateTime.Now - j.CreatedAt).TotalDays);
                     double freshnessScore = 10.0 * Math.Exp(-ageDays / 30.0);
 
                     double totalScore = contentScore + categoryScore + locScore + expScore + freshnessScore;
 
-                    // Sinh nhãn giải thích ngắn gọn trên từng thẻ gợi ý
-                    string badge = topTerms.Count > 0
-                        ? $"Khớp: {string.Join(", ", topTerms)}"
+                    // Nhãn hiển thị tự nhiên: CHỈ hiện tên kỹ năng chuẩn hóa thật sự, tuyệt đối không hiện âm tiết rời
+                    string badge = matchedSkills.Count > 0
+                        ? $"Khớp: {string.Join(", ", matchedSkills)}"
                         : (categoryScore >= 22.0
-                            ? "Cùng chuyên môn"
-                            : (locScore >= 9.0 ? "Đúng khu vực" : "Tương đồng nội dung"));
+                            ? (!string.IsNullOrWhiteSpace(j.Category?.CategoryName) ? j.Category.CategoryName.Split('/')[0].Trim() : "Cùng chuyên môn")
+                            : (locScore >= 9.0 ? "Đúng khu vực" : "Phù hợp hồ sơ"));
 
                     scoredList.Add((j, totalScore, badge));
                 }
@@ -913,17 +989,28 @@ namespace JobMarket.BLL.Services
             AddWeightedTokens(targetBag, StripHtmlToCleanText(job.Description), 1.0);
             decimal targetMaxSal = _jobRepo.GetJobMaxSalary(job);
 
+            var targetSkills = new HashSet<string>(
+                ExtractCanonicalSkills($"{job.Title} {StripHtmlToCleanText(job.Requirements)} {StripHtmlToCleanText(job.Description)}"),
+                StringComparer.OrdinalIgnoreCase);
+
             var recommendedItems = relatedPool
                 .Select(rj =>
                 {
+                    var rjReq = StripHtmlToCleanText(rj.Requirements);
+                    var rjDesc = StripHtmlToCleanText(rj.Description);
                     var candBag = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
                     AddWeightedTokens(candBag, rj.Title, 3.2);
                     AddWeightedTokens(candBag, rj.Category?.CategoryName, 1.5);
-                    AddWeightedTokens(candBag, StripHtmlToCleanText(rj.Requirements), 2.0);
-                    AddWeightedTokens(candBag, StripHtmlToCleanText(rj.Description), 1.0);
+                    AddWeightedTokens(candBag, rjReq, 2.0);
+                    AddWeightedTokens(candBag, rjDesc, 1.0);
 
-                    var (cos, topTerms) = ComputeTfIdfCosine(targetBag, candBag, detailIdf);
-                    double simScore = cos * 60.0;
+                    var (cos, _) = ComputeTfIdfCosine(targetBag, candBag, detailIdf);
+                    var sharedSkills = ExtractCanonicalSkills($"{rj.Title} {rjReq} {rjDesc}")
+                        .Where(s => targetSkills.Contains(s))
+                        .Take(2)
+                        .ToList();
+
+                    double simScore = cos * 60.0 + sharedSkills.Count * 6.0;
                     if (job.CategoryID.HasValue && rj.CategoryID == job.CategoryID) simScore += 20.0;
                     if (!string.IsNullOrWhiteSpace(job.Location) && !string.IsNullOrWhiteSpace(rj.Location) &&
                         string.Equals(job.Location.Trim(), rj.Location.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -938,9 +1025,9 @@ namespace JobMarket.BLL.Services
                     }
 
                     var vm = MapToJobItem(rj);
-                    vm.RecommendationBadge = topTerms.Count > 0
-                        ? $"Tương đồng: {string.Join(", ", topTerms)}"
-                        : "Cùng nhóm chuyên môn";
+                    vm.RecommendationBadge = sharedSkills.Count > 0
+                        ? $"Khớp: {string.Join(", ", sharedSkills)}"
+                        : "Cùng nhóm ngành";
                     return (Vm: vm, Score: simScore, rj.CreatedAt);
                 })
                 .OrderByDescending(x => x.Score)
