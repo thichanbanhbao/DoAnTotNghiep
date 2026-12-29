@@ -423,129 +423,18 @@ namespace JobMarket.Web.Controllers
 
                 if (newJob != null)
                 {
-                    // === THÔNG BÁO NGƯỜI THEO DÕI CÔNG TY & ỨNG VIÊN PRO ===
-                    try
+                    // Chỉ bắn thông báo cho ứng viên (Theo dõi công ty, Job Alert, Đặc quyền Pro) khi tin thực sự Active.
+                    // Tin Pending chờ Admin duyệt sẽ được bắn thông báo ngay lúc Admin bấm Duyệt.
+                    if (string.Equals(newJob.Status, "Active", StringComparison.OrdinalIgnoreCase))
                     {
-                        var notifiedIds = new HashSet<int>();
-                        var companyInfo = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.CompanyID == newJob.CompanyID);
-                        var companyTitle = companyInfo?.CompanyName ?? "Doanh nghiệp bạn theo dõi";
-                        var salaryInfo = !string.IsNullOrEmpty(newJob.SalaryText) ? $" (Mức lương: {newJob.SalaryText})" : "";
-
-                        // 1. Bắn thông báo cho tất cả ứng viên đang Theo dõi công ty này
-                        //    - Gói thường (tối đa 3 công ty): chỉ nhận thông báo chuông trên web
-                        //    - Gói Pro (không giới hạn): nhận thông báo ưu tiên + gửi Email báo việc mới tức thì!
-                        var followers = await _context.CompanyFollowers.AsNoTracking()
-                            .Include(f => f.User)
-                            .Where(f => f.CompanyID == newJob.CompanyID && !f.User.IsLocked)
-                            .ToListAsync();
-                        foreach (var f in followers)
-                        {
-                            if (notifiedIds.Add(f.UserID))
-                            {
-                                bool followerIsPro = f.User.HasActivePremium;
-                                await _notificationService.CreateNotificationAsync(
-                                    f.UserID,
-                                    followerIsPro
-                                        ? $"👑 [Pro · Theo dõi] {companyTitle} vừa đăng việc mới!"
-                                        : $"🔔 {companyTitle} vừa đăng tuyển việc làm mới!",
-                                    $"Vị trí mới: \"{newJob.Title}\"{salaryInfo} vừa được mở tuyển tại doanh nghiệp bạn đang theo dõi.",
-                                    $"/Job/Detail/{newJob.JobID}"
-                                );
-                                if (followerIsPro && _emailService != null && !string.IsNullOrWhiteSpace(f.User.Email))
-                                {
-                                    var jobUrl = $"{Request.Scheme}://{Request.Host}/Job/Detail/{newJob.JobID}";
-                                    _ = _emailService.SendEmailAsync(
-                                        f.User.Email,
-                                        $"[JobMarket Pro] {companyTitle} vừa đăng tuyển: {newJob.Title}",
-                                        $"<p>Xin chào <strong>{System.Net.WebUtility.HtmlEncode(f.User.FullName)}</strong>,</p>" +
-                                        $"<p>Doanh nghiệp bạn theo dõi <strong>{System.Net.WebUtility.HtmlEncode(companyTitle)}</strong> vừa mở tuyển vị trí mới: <strong>{System.Net.WebUtility.HtmlEncode(newJob.Title)}</strong>{System.Net.WebUtility.HtmlEncode(salaryInfo)}.</p>" +
-                                        $"<p>Là hội viên <strong>JobMarket Pro</strong>, bạn nhận được thông báo Email tức thì để ứng tuyển sớm nhất: <a href=\"{jobUrl}\">Xem chi tiết công việc</a>.</p>");
-                                }
-                            }
-                        }
-
-                        // 1.5. Bắn thông báo cho các ứng viên có bộ lọc Job Alert đang bật khớp với tin mới đăng
-                        newJob.Company ??= companyInfo!;
-                        if (newJob.Category == null && newJob.CategoryID.HasValue)
-                        {
-                            newJob.Category = await _context.Categories.AsNoTracking()
-                                .FirstOrDefaultAsync(c => c.CategoryID == newJob.CategoryID.Value);
-                        }
-                        var activeAlerts = await _context.JobAlerts.AsNoTracking()
-                            .Include(a => a.User)
-                            .Include(a => a.Category)
-                            .Where(a => a.IsActive && a.User != null && !a.User.IsLocked)
-                            .ToListAsync();
-                        foreach (var alert in activeAlerts)
-                        {
-                            if (alert.User == null || notifiedIds.Contains(alert.UserID)) continue;
-                            if (!JobAlertController.IsJobMatchingAlert(newJob, alert)) continue;
-
-                            notifiedIds.Add(alert.UserID);
-                            bool alertUserIsPro = alert.User.HasActivePremium;
-                            var criteriaLabel = string.IsNullOrWhiteSpace(alert.Keyword)
-                                ? (alert.Category?.CategoryName ?? alert.Location ?? "Mọi vị trí")
-                                : alert.Keyword;
-
-                            await _notificationService.CreateNotificationAsync(
-                                alert.UserID,
-                                alertUserIsPro
-                                    ? $"👑 [Pro · Job Alert] Việc mới khớp bộ lọc \"{criteriaLabel}\"!"
-                                    : $"🔔 [Job Alert] Có việc làm mới khớp bộ lọc \"{criteriaLabel}\"!",
-                                $"Tin mới từ {companyTitle}: \"{newJob.Title}\"{salaryInfo}.",
-                                $"/Job/Detail/{newJob.JobID}"
-                            );
-
-                            if (alertUserIsPro && _emailService != null && !string.IsNullOrWhiteSpace(alert.User.Email))
-                            {
-                                var jobUrl = $"{Request.Scheme}://{Request.Host}/Job/Detail/{newJob.JobID}";
-                                _ = _emailService.SendEmailAsync(
-                                    alert.User.Email,
-                                    $"[JobMarket Pro · Job Alert] Việc mới khớp \"{criteriaLabel}\": {newJob.Title}",
-                                    $"<p>Xin chào <strong>{System.Net.WebUtility.HtmlEncode(alert.User.FullName)}</strong>,</p>" +
-                                    $"<p>Hệ thống <strong>Job Alert</strong> vừa tìm thấy công việc mới khớp tiêu chí <strong>{System.Net.WebUtility.HtmlEncode(criteriaLabel)}</strong> của bạn:</p>" +
-                                    $"<p><strong>{System.Net.WebUtility.HtmlEncode(newJob.Title)}</strong> tại <strong>{System.Net.WebUtility.HtmlEncode(companyTitle)}</strong>{System.Net.WebUtility.HtmlEncode(salaryInfo)}.</p>" +
-                                    $"<p><a href=\"{jobUrl}\">Xem chi tiết &amp; ứng tuyển ngay</a>.</p>");
-                            }
-                        }
-
-                        // 2. Bắn thông báo đặc quyền cho các ứng viên có tài khoản Pro cùng nhóm ngành
-                        var premiumCandidates = await _context.Users
-                            .Where(u => u.Role == "Candidate" && !u.IsLocked && u.IsPremium && u.PremiumExpirationDate > DateTime.Now)
-                            .ToListAsync();
-
-                        foreach (var cand in premiumCandidates)
-                        {
-                            var candUserId = cand.UserID;
-                            if (notifiedIds.Contains(candUserId)) continue;
-                            // Kiểm tra xem ứng viên này có quan tâm ngành nghề của job này không (đã từng ứng tuyển hoặc lưu job cùng Category)
-                            bool isInterested = false;
-                            if (newJob.CategoryID.HasValue)
-                            {
-                                isInterested = await _context.Applications.AnyAsync(a => a.UserID == candUserId && a.Job.CategoryID == newJob.CategoryID)
-                                            || await _context.SavedJobs.AnyAsync(s => s.UserID == candUserId && s.Job.CategoryID == newJob.CategoryID);
-                            }
-
-                            // Nếu quan tâm hoặc danh sách ứng tuyển rỗng (ứng viên mới)
-                            var hasAnyHistory = await _context.Applications.AnyAsync(a => a.UserID == candUserId);
-                            if (isInterested || !hasAnyHistory)
-                            {
-                                notifiedIds.Add(candUserId);
-                                await _notificationService.CreateNotificationAsync(
-                                    candUserId,
-                                    "👑 [Đặc quyền Pro] Việc làm mới lương cao dành riêng cho bạn!",
-                                    $"Công việc mới: \"{newJob.Title}\"{salaryInfo} vừa được đăng tuyển. Là thành viên Pro, bạn được ưu tiên tiếp cận sớm nhất!",
-                                    $"/Job/Detail/{newJob.JobID}"
-                                );
-                            }
-                        }
-                    }
-                    catch
-                    {
-                        // Không ngắt luồng đăng tin nếu có lỗi gửi thông báo nền
+                        var baseUrl = $"{Request.Scheme}://{Request.Host}";
+                        await JobMarket.Web.Services.JobPublishNotifier.NotifyCandidatesAsync(
+                            _context, _notificationService, _emailService, newJob, baseUrl);
                     }
 
-                    TempData["SuccessMessage"] = "Đăng tin tuyển dụng thành công!";
+                    TempData["SuccessMessage"] = string.Equals(newJob.Status, "Active", StringComparison.OrdinalIgnoreCase)
+                        ? "Đăng tin tuyển dụng thành công!"
+                        : "Đăng tin thành công! Tin đang chờ quản trị viên duyệt trước khi hiển thị công khai.";
                     return RedirectToAction("Posted");
                 }
 
