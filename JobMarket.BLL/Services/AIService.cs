@@ -61,7 +61,7 @@ namespace JobMarket.BLL.Services
 
                 using (Process process = Process.Start(start)!)
                 {
-                    using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(18));
+                    using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(35));
                     var outTask = process.StandardOutput.ReadToEndAsync(cts.Token);
                     var errTask = process.StandardError.ReadToEndAsync(cts.Token);
                     await process.WaitForExitAsync(cts.Token);

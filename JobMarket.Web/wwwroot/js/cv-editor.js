@@ -697,24 +697,34 @@
         }
 
         var titleEl = document.getElementById('cvTitleEditable');
-        if (titleEl && preset.title) {
-            titleEl.innerText = preset.title;
+        if (titleEl) {
+            titleEl.innerText = (industryKey === 'blank')
+                ? ((lg === 'en') ? 'Untitled CV' : 'CV Mới (Tạo từ đầu)')
+                : (preset.title || titleEl.innerText);
         }
 
-        var setField = function (id, fallbackSelector, val) {
+        var isBlank = (industryKey === 'blank');
+        var setField = function (id, fallbackSelector, val, ph) {
             var el = document.getElementById(id) || (paper ? paper.querySelector(fallbackSelector) : null);
-            if (el) el.innerHTML = val;
+            if (!el) return;
+            if (isBlank) {
+                el.innerHTML = '';
+                el.setAttribute('data-placeholder', ph || val || 'Nhập nội dung...');
+            } else {
+                el.removeAttribute('data-placeholder');
+                el.innerHTML = val;
+            }
         };
 
-        setField('cvFieldName', '.cv-name', preset.name);
-        setField('cvFieldRole', '.cv-job-title', preset.role);
-        setField('cvFieldDob', '.cv-contact-grid .contact-item:nth-child(1) span', preset.dob);
-        setField('cvFieldPhone', '.cv-contact-grid .contact-item:nth-child(2) span', preset.phone);
-        setField('cvFieldEmail', '.cv-contact-grid .contact-item:nth-child(3) span', preset.email);
-        setField('cvFieldGender', '.cv-contact-grid .contact-item:nth-child(4) span', preset.gender);
-        setField('cvFieldAddress', '.cv-contact-grid .contact-item:nth-child(5) span', preset.address);
-        setField('cvFieldWebsite', '.cv-contact-grid .contact-item:nth-child(6) span', preset.website);
-        setField('cvFieldObjective', '.cv-paper-section[data-section="objective"] .section-content', preset.objective);
+        setField('cvFieldName', '.cv-name', preset.name, (lg === 'en') ? 'YOUR FULL NAME' : 'HỌ VÀ TÊN CỦA BẠN');
+        setField('cvFieldRole', '.cv-job-title', preset.role, (lg === 'en') ? 'Target Job Title' : 'Vị trí công việc ứng tuyển');
+        setField('cvFieldDob', '.cv-contact-grid .contact-item:nth-child(1) span', preset.dob, 'DD/MM/YYYY');
+        setField('cvFieldPhone', '.cv-contact-grid .contact-item:nth-child(2) span', preset.phone, (lg === 'en') ? 'Phone number' : 'Số điện thoại');
+        setField('cvFieldEmail', '.cv-contact-grid .contact-item:nth-child(3) span', preset.email, 'Email');
+        setField('cvFieldGender', '.cv-contact-grid .contact-item:nth-child(4) span', preset.gender, (lg === 'en') ? 'Gender' : 'Giới tính');
+        setField('cvFieldAddress', '.cv-contact-grid .contact-item:nth-child(5) span', preset.address, (lg === 'en') ? 'City / Address' : 'Địa chỉ / Thành phố');
+        setField('cvFieldWebsite', '.cv-contact-grid .contact-item:nth-child(6) span', preset.website, 'Website / LinkedIn / GitHub');
+        setField('cvFieldObjective', '.cv-paper-section[data-section="objective"] .section-content', preset.objective, (lg === 'en') ? 'Write a short career summary & goals...' : 'Nhập mục tiêu nghề nghiệp ngắn hạn và dài hạn...');
 
         if (paper && window.JM_CV_POSITIONS && window.JM_CV_POSITIONS.getLabels) {
             var L = window.JM_CV_POSITIONS.getLabels(lg);
@@ -743,6 +753,10 @@
 
         var delLabel = (lg === 'en') ? 'Delete' : 'Xóa';
 
+        var edAttr = function (ph, val) {
+            return isBlank ? (' data-placeholder="' + ph + '">') : ('>' + val);
+        };
+
         var expContainer = document.getElementById('cvFieldExperience') || (paper ? paper.querySelector('.cv-paper-section[data-section="experience"] .entries-container') : null);
         if (expContainer) {
             expContainer.innerHTML =
@@ -752,10 +766,10 @@
                         '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
                         '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                     '</div>' +
-                    '<div class="exp-date" contenteditable="true">' + preset.expDate + '</div>' +
+                    '<div class="exp-date" contenteditable="true"' + edAttr(lg === 'en' ? 'MM/YYYY - MM/YYYY' : 'Từ - Đến', preset.expDate) + '</div>' +
                     '<div class="exp-content">' +
-                        '<strong contenteditable="true">' + preset.expCompany + '</strong> | <span contenteditable="true" class="exp-role-highlight">' + preset.expRole + '</span>' +
-                        '<div contenteditable="true" class="exp-desc">' + preset.expDesc + '</div>' +
+                        '<strong contenteditable="true"' + edAttr(lg === 'en' ? 'Company Name' : 'Tên công ty', preset.expCompany) + '</strong> | <span contenteditable="true" class="exp-role-highlight"' + edAttr(lg === 'en' ? 'Job Title' : 'Vị trí công việc', preset.expRole) + '</span>' +
+                        '<div contenteditable="true" class="exp-desc"' + edAttr(lg === 'en' ? 'Describe your responsibilities & achievements...' : 'Nhập mô tả công việc và thành tích đạt được...', preset.expDesc) + '</div>' +
                     '</div>' +
                 '</div>';
         }
@@ -769,24 +783,25 @@
                         '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
                         '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                     '</div>' +
-                    '<div class="exp-date" contenteditable="true">' + preset.eduDate + '</div>' +
+                    '<div class="exp-date" contenteditable="true"' + edAttr(lg === 'en' ? 'YYYY - YYYY' : 'Từ - Đến', preset.eduDate) + '</div>' +
                     '<div class="exp-content">' +
-                        '<strong contenteditable="true">' + preset.eduSchool + '</strong> | <span contenteditable="true" class="exp-role-highlight">' + preset.eduMajor + '</span>' +
-                        '<div contenteditable="true" class="exp-desc">' + preset.eduDesc + '</div>' +
+                        '<strong contenteditable="true"' + edAttr(lg === 'en' ? 'School / University' : 'Tên trường học', preset.eduSchool) + '</strong> | <span contenteditable="true" class="exp-role-highlight"' + edAttr(lg === 'en' ? 'Major' : 'Chuyên ngành', preset.eduMajor) + '</span>' +
+                        '<div contenteditable="true" class="exp-desc"' + edAttr(lg === 'en' ? 'GPA, honors or coursework...' : 'GPA, xếp loại hoặc môn học tiêu biểu...', preset.eduDesc) + '</div>' +
                     '</div>' +
                 '</div>';
         }
 
         var skillsContainer = document.getElementById('cvFieldSkills') || (paper ? paper.querySelector('.cv-paper-section[data-section="skills"] .skills-container') : null);
         if (skillsContainer && preset.skills) {
-            skillsContainer.innerHTML = preset.skills.map(function (sk) {
+            var skillList = isBlank ? ['', ''] : preset.skills;
+            skillsContainer.innerHTML = skillList.map(function (sk, idx) {
                 return '<div class="skill-chip-item entry-wrapper" data-level="85">' +
                     '<div class="entry-toolbar">' +
                         '<button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, 10)" title="Tăng %">+</button>' +
                         '<button type="button" class="btn-tool-move" onclick="adjustSkillLevel(this, -10)" title="Giảm %">-</button>' +
                         '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                     '</div>' +
-                    '<span class="skill-name" contenteditable="true">' + sk + '</span>' +
+                    '<span class="skill-name" contenteditable="true"' + edAttr((lg === 'en' ? 'Skill ' : 'Kỹ năng ') + (idx + 1), sk) + '</span>' +
                     '<div class="skill-level-bar"><div class="skill-level-fill" style="width:85%"></div></div>' +
                 '</div>';
             }).join('');
@@ -794,9 +809,9 @@
 
         var certContainer = document.getElementById('cvFieldCertificates') || (paper ? paper.querySelector('.cv-paper-section[data-section="certificates"] .entries-container') : null);
         if (certContainer && preset.certs) {
-            var certItems = String(preset.certs).split('•').map(function (x) { return x.trim(); }).filter(Boolean);
+            var certItems = isBlank ? [''] : String(preset.certs).split('•').map(function (x) { return x.trim(); }).filter(Boolean);
             if (certItems.length === 0) certItems = [preset.certs];
-            var certYear = (industryKey === 'blank') ? 'YYYY' : '2025';
+            var certYear = isBlank ? '' : '2025';
             certContainer.innerHTML = certItems.map(function (ct) {
                 return '<div class="experience-item entry-wrapper">' +
                     '<div class="entry-toolbar">' +
@@ -804,8 +819,8 @@
                         '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
                         '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                     '</div>' +
-                    '<div class="exp-date" contenteditable="true">' + certYear + '</div>' +
-                    '<div class="exp-content"><strong contenteditable="true">' + ct + '</strong></div>' +
+                    '<div class="exp-date" contenteditable="true"' + edAttr('YYYY', certYear) + '</div>' +
+                    '<div class="exp-content"><strong contenteditable="true"' + edAttr(lg === 'en' ? 'Certificate name...' : 'Tên chứng chỉ / khóa học...', ct) + '</strong></div>' +
                 '</div>';
             }).join('');
         }
@@ -814,11 +829,14 @@
             var langSec = paper.querySelector('.cv-paper-section[data-section="languages"]');
             var langContent = langSec ? langSec.querySelector('.section-content') : null;
             if (langContent) {
-                if (industryKey === 'blank') {
-                    langContent.innerHTML = 'Nhập nội dung tại đây';
+                if (isBlank) {
+                    langContent.innerHTML = '';
+                    langContent.setAttribute('data-placeholder', (lg === 'en') ? 'e.g. English (IELTS 7.0)...' : 'Ví dụ: Tiếng Anh (TOEIC 750 / Giao tiếp tốt)...');
                 } else if (lg === 'en') {
+                    langContent.removeAttribute('data-placeholder');
                     langContent.innerHTML = '• <strong>English:</strong> Professional working proficiency in communication and documentation.<br/>• <strong>Vietnamese:</strong> Native proficiency.';
                 } else {
+                    langContent.removeAttribute('data-placeholder');
                     langContent.innerHTML = '• <strong>Tiếng Anh:</strong> Giao tiếp công việc và đọc hiểu tài liệu chuyên ngành tốt.';
                 }
             }
@@ -828,9 +846,9 @@
             var actSec = paper.querySelector('.cv-paper-section[data-section="activity"]');
             if (projSec) {
                 var projContainer = projSec.querySelector('.entries-container');
-                var projPlaceholderTitle = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : ((lg === 'en') ? ('Key Initiative — ' + preset.role) : ('Dự án tiêu biểu — ' + preset.role));
-                var projPlaceholderRole = (industryKey === 'blank') ? 'Vị trí công việc' : preset.expRole;
-                var projPlaceholderDesc = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : (preset.expBullets && preset.expBullets[0] ? preset.expBullets[0] : preset.objective);
+                var projPlaceholderTitle = isBlank ? '' : ((lg === 'en') ? ('Key Initiative — ' + preset.role) : ('Dự án tiêu biểu — ' + preset.role));
+                var projPlaceholderRole = isBlank ? '' : preset.expRole;
+                var projPlaceholderDesc = isBlank ? '' : (preset.expBullets && preset.expBullets[0] ? preset.expBullets[0] : preset.objective);
                 if (projContainer) {
                     projContainer.innerHTML =
                         '<div class="experience-item entry-wrapper">' +
@@ -839,14 +857,14 @@
                                 '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
                                 '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                             '</div>' +
-                            '<div class="exp-date" contenteditable="true">' + preset.expDate + '</div>' +
+                            '<div class="exp-date" contenteditable="true"' + edAttr(lg === 'en' ? 'MM/YYYY - MM/YYYY' : 'Từ - Đến', preset.expDate) + '</div>' +
                             '<div class="exp-content">' +
-                                '<strong contenteditable="true">' + projPlaceholderTitle + '</strong> | <span contenteditable="true" class="exp-role-highlight">' + projPlaceholderRole + '</span>' +
-                                '<div contenteditable="true" class="exp-desc">' + projPlaceholderDesc + '</div>' +
+                                '<strong contenteditable="true"' + edAttr(lg === 'en' ? 'Project Name' : 'Tên dự án', projPlaceholderTitle) + '</strong> | <span contenteditable="true" class="exp-role-highlight"' + edAttr(lg === 'en' ? 'Your Role' : 'Vai trò của bạn', projPlaceholderRole) + '</span>' +
+                                '<div contenteditable="true" class="exp-desc"' + edAttr(lg === 'en' ? 'Project summary & results...' : 'Mô tả ngắn gọn dự án & kết quả...', projPlaceholderDesc) + '</div>' +
                             '</div>' +
                         '</div>';
                 }
-                if (industryKey === 'blank') {
+                if (isBlank) {
                     projSec.classList.add('section-hidden');
                 }
             }
@@ -854,9 +872,9 @@
             if (actSec) {
                 var actContainer = actSec.querySelector('.entries-container');
                 if (actContainer) {
-                    var actTitle = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : ((lg === 'en') ? 'Professional Community & Volunteering' : 'Hoạt động Chuyên môn & Cộng đồng');
-                    var actRole = (industryKey === 'blank') ? 'Vị trí công việc' : ((lg === 'en') ? 'Active Member' : 'Thành viên tích cực');
-                    var actDesc = (industryKey === 'blank') ? 'Nhập nội dung tại đây' : ((lg === 'en') ? 'Participated in industry workshops, mentoring programs, and team-building initiatives.' : 'Tham gia các hội thảo chuyên ngành, chia sẻ kinh nghiệm thực tiễn và hoạt động gắn kết đội ngũ.');
+                    var actTitle = isBlank ? '' : ((lg === 'en') ? 'Professional Community & Volunteering' : 'Hoạt động Chuyên môn & Cộng đồng');
+                    var actRole = isBlank ? '' : ((lg === 'en') ? 'Active Member' : 'Thành viên tích cực');
+                    var actDesc = isBlank ? '' : ((lg === 'en') ? 'Participated in industry workshops, mentoring programs, and team-building initiatives.' : 'Tham gia các hội thảo chuyên ngành, chia sẻ kinh nghiệm thực tiễn và hoạt động gắn kết đội ngũ.');
                     actContainer.innerHTML =
                         '<div class="experience-item entry-wrapper">' +
                             '<div class="entry-toolbar">' +
@@ -864,14 +882,14 @@
                                 '<button type="button" class="btn-tool-move move-down" onclick="moveDown(this)"><i class="fas fa-arrow-down"></i></button>' +
                                 '<button type="button" class="btn-tool-delete" onclick="deleteItem(this)">' + delLabel + '</button>' +
                             '</div>' +
-                            '<div class="exp-date" contenteditable="true">' + preset.eduDate + '</div>' +
+                            '<div class="exp-date" contenteditable="true"' + edAttr(lg === 'en' ? 'YYYY - YYYY' : 'Từ - Đến', preset.eduDate) + '</div>' +
                             '<div class="exp-content">' +
-                                '<strong contenteditable="true">' + actTitle + '</strong> | <span contenteditable="true">' + actRole + '</span><br/>' +
-                                '<span contenteditable="true">' + actDesc + '</span>' +
+                                '<strong contenteditable="true"' + edAttr(lg === 'en' ? 'Organization / Club' : 'Tên tổ chức / CLB', actTitle) + '</strong> | <span contenteditable="true"' + edAttr(lg === 'en' ? 'Role' : 'Vai trò', actRole) + '</span><br/>' +
+                                '<span contenteditable="true"' + edAttr(lg === 'en' ? 'Describe your activities...' : 'Mô tả hoạt động...', actDesc) + '</span>' +
                             '</div>' +
                         '</div>';
                 }
-                if (industryKey === 'blank') {
+                if (isBlank) {
                     actSec.classList.add('section-hidden');
                 }
             }
