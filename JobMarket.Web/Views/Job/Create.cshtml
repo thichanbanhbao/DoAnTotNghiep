@@ -130,13 +130,15 @@
 
                     <div class="form-group-custom">
                         <label asp-for="Experience"></label>
-                        <select asp-for="Experience" class="form-input-custom">
-                            <option value="None">Không yêu cầu kinh nghiệm</option>
-                            <option value="Junior">Dưới 1 năm</option>
-                            <option value="1-2">1 - 2 năm</option>
-                            <option value="3-5">3 - 5 năm</option>
-                            <option value="Senior">Trên 5 năm</option>
-                        </select>
+                        <input asp-for="Experience" id="experienceInput" class="form-input-custom" placeholder="Ví dụ: 1 - 2 năm, Trên 7 năm hoặc Không yêu cầu kinh nghiệm" />
+                        <div style="margin-top: 6px; display: flex; flex-wrap: wrap; gap: 6px;">
+                            <span style="font-size: 12px; color: var(--muted, #666); width: 100%;">Gợi ý chọn nhanh (có thể gõ số năm tùy ý):</span>
+                            <button type="button" class="btn-quick-salary" onclick="setExperience('Không yêu cầu kinh nghiệm')">Không yêu cầu</button>
+                            <button type="button" class="btn-quick-salary" onclick="setExperience('Dưới 1 năm')">Dưới 1 năm</button>
+                            <button type="button" class="btn-quick-salary" onclick="setExperience('1 - 2 năm')">1 - 2 năm</button>
+                            <button type="button" class="btn-quick-salary" onclick="setExperience('3 - 5 năm')">3 - 5 năm</button>
+                            <button type="button" class="btn-quick-salary" onclick="setExperience('Trên 5 năm')">Trên 5 năm</button>
+                        </div>
                         <span asp-validation-for="Experience" class="text-danger"></span>
                     </div>
 
@@ -222,6 +224,10 @@
 
         function setSalary(val) {
             document.getElementById('salaryRangeInput').value = val;
+        }
+
+        function setExperience(val) {
+            document.getElementById('experienceInput').value = val;
         }
 
         document.addEventListener('DOMContentLoaded', function() {

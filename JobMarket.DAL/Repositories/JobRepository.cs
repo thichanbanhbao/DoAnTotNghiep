@@ -175,7 +175,7 @@ namespace JobMarket.DAL.Repositories
                     }
                     if (cleanExperiences.Contains("Trên 5 năm"))
                     {
-                        if (expCol == "senior" || expCol.Contains("trên 5")) return true;
+                        if (expCol == "senior" || expCol.Contains("trên 5") || expCol.Contains("6 năm") || expCol.Contains("7 năm") || expCol.Contains("8 năm") || expCol.Contains("10 năm") || expCol.Contains("trên 6") || expCol.Contains("trên 7")) return true;
                         if (string.IsNullOrEmpty(expCol) && (req.Contains("trên 5 năm") || req.Contains("> 5 năm") || req.Contains("6 năm") || req.Contains("7 năm") || req.Contains("5+ years"))) return true;
                     }
                     return false;

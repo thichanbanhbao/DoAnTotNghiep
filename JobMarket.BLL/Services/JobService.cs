@@ -854,7 +854,15 @@ namespace JobMarket.BLL.Services
                 Benefits = job.Benefits ?? "",
                 ExpiryDate = job.ExpirationDate ?? DateTime.Now.AddDays(30),
                 Industry = job.Category?.CategoryName ?? "IT - Phần mềm",
-                Experience = string.IsNullOrWhiteSpace(job.Experience) ? "None" : job.Experience
+                Experience = (job.Experience ?? "").Trim() switch
+                {
+                    "" or "None" => "Không yêu cầu kinh nghiệm",
+                    "Junior" => "Dưới 1 năm",
+                    "1-2" => "1 - 2 năm",
+                    "3-5" => "3 - 5 năm",
+                    "Senior" => "Trên 5 năm",
+                    _ => job.Experience!.Trim()
+                }
             };
         }
 

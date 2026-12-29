@@ -1202,11 +1202,35 @@
     grid-template-columns: 1fr;
 }
 
-/* --- Contenteditable Focus Highlight --- */
+/* --- Contenteditable Focus Highlight & Blank Placeholder --- */
 [contenteditable="true"]:focus {
     background: rgba(254, 243, 199, 0.5);
     outline: 1.5px dashed #f59e0b;
     border-radius: 3px;
+}
+
+.cv-a4-page [contenteditable="true"][data-placeholder]:empty::before {
+    content: attr(data-placeholder);
+    color: #94a3b8;
+    font-style: italic;
+    pointer-events: none;
+}
+
+.cv-a4-page [contenteditable="true"][data-placeholder]:empty {
+    min-width: 80px;
+    display: inline-block;
+}
+
+.cv-a4-page .section-content[data-placeholder]:empty,
+.cv-a4-page .exp-desc[data-placeholder]:empty {
+    display: block;
+    min-height: 20px;
+}
+
+@@media print {
+    .cv-a4-page [contenteditable="true"][data-placeholder]:empty::before {
+        content: "";
+    }
 }
 
 /* --- Zoom Controls --- */
