@@ -14,12 +14,18 @@ namespace JobMarket.Web.Controllers
         private readonly JobMarketDbContext _context;
         private readonly AuditService _audit;
         private readonly JobMarket.BLL.Services.NotificationService _notificationService;
+        private readonly JobMarket.BLL.Services.EmailService _emailService;
 
-        public AdminJobController(JobMarketDbContext context, AuditService audit, JobMarket.BLL.Services.NotificationService notificationService)
+        public AdminJobController(
+            JobMarketDbContext context,
+            AuditService audit,
+            JobMarket.BLL.Services.NotificationService notificationService,
+            JobMarket.BLL.Services.EmailService emailService)
         {
             _context = context;
             _audit = audit;
             _notificationService = notificationService;
+            _emailService = emailService;
         }
 
         public async Task<IActionResult> Index(string status = "")
@@ -49,25 +55,9 @@ namespace JobMarket.Web.Controllers
 
             if (!wasActive)
             {
-                try
-                {
-                    var company = await _context.Companies.AsNoTracking().FirstOrDefaultAsync(c => c.CompanyID == job.CompanyID);
-                    var companyName = company?.CompanyName ?? "Doanh nghiệp bạn theo dõi";
-                    var followerIds = await _context.CompanyFollowers.AsNoTracking()
-                        .Where(f => f.CompanyID == job.CompanyID && !f.User.IsLocked)
-                        .Select(f => f.UserID)
-                        .ToListAsync();
-                    foreach (var fid in followerIds)
-                    {
-                        await _notificationService.CreateNotificationAsync(
-                            fid,
-                            $"🔔 {companyName} vừa có việc làm mới được duyệt!",
-                            $"Vị trí \"{job.Title}\" vừa được mở tuyển tại doanh nghiệp bạn đang theo dõi.",
-                            $"/Job/Detail/{job.JobID}"
-                        );
-                    }
-                }
-                catch { }
+                var baseUrl = $"{Request.Scheme}://{Request.Host}";
+                await JobPublishNotifier.NotifyCandidatesAsync(
+                    _context, _notificationService, _emailService, job, baseUrl);
             }
 
             await _audit.LogAsync("Duyệt tin", "Job", $"JobID={job.JobID}, Tiêu đề={job.Title}");
