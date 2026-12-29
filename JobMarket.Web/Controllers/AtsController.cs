@@ -112,15 +112,31 @@ namespace JobMarket.Web.Controllers
                 foreach (var r in cached.Results)
                 {
                     var card = model.Cards.FirstOrDefault(c => c.ApplicationId == r.id);
-                    if (card != null)
-                    {
-                        card.AiScore = Math.Round(r.score);
-                        card.Skills = r.matched_skills.Take(6).ToList();
-                    }
+                    if (card != null) ApplyAiInsight(card, r);
                 }
+                // HR thường lọc theo AI: xếp ứng viên điểm cao lên đầu mỗi cột
+                model.Cards = model.Cards.OrderByDescending(c => c.AiScore ?? -1).ThenByDescending(c => c.AppliedAt).ToList();
             }
 
             return View(model);
+        }
+
+        private static double? DetailPct(Dictionary<string, double>? d, string key)
+        {
+            if (d == null || !d.TryGetValue(key, out var v)) return null;
+            return Math.Round(Math.Clamp(v, 0, 1) * 100);
+        }
+
+        private static void ApplyAiInsight(AtsCardViewModel card, MatchingResult r)
+        {
+            card.AiScore = Math.Round(r.score);
+            card.AiTier = r.tier;
+            card.Skills = r.matched_skills.Take(6).ToList();
+            card.MissingSkills = r.missing_skills.Take(5).ToList();
+            card.SkillPct = DetailPct(r.details, "Skill Ratio");
+            card.ExpPct = DetailPct(r.details, "Exp Ratio");
+            card.EduPct = DetailPct(r.details, "Edu Ratio");
+            card.SemPct = DetailPct(r.details, "Semantic Cosine");
         }
 
         [HttpPost]
@@ -169,11 +185,22 @@ namespace JobMarket.Web.Controllers
                 return Json(new
                 {
                     success = true,
-                    results = results.Select(r => new
+                    results = results.Select(r =>
                     {
-                        id = r.id,
-                        score = Math.Round(r.score),
-                        skills = r.matched_skills.Take(6)
+                        var c = new AtsCardViewModel();
+                        ApplyAiInsight(c, r);
+                        return new
+                        {
+                            id = r.id,
+                            score = c.AiScore,
+                            tier = c.AiTier,
+                            skills = c.Skills,
+                            missing = c.MissingSkills,
+                            skillPct = c.SkillPct,
+                            expPct = c.ExpPct,
+                            eduPct = c.EduPct,
+                            semPct = c.SemPct
+                        };
                     })
                 });
             }

@@ -14,6 +14,13 @@ namespace JobMarket.Models.ViewModels
         public double? AiScore { get; set; }
         public bool IsAutoApplied { get; set; }
         public List<string> Skills { get; set; } = new();
+        // Giải thích kết quả AI ngay trên thẻ Kanban để HR không cần mở CV
+        public List<string> MissingSkills { get; set; } = new();
+        public string? AiTier { get; set; }
+        public double? SkillPct { get; set; }
+        public double? ExpPct { get; set; }
+        public double? EduPct { get; set; }
+        public double? SemPct { get; set; }
         public DateTime? NextInterview { get; set; }
     }
 

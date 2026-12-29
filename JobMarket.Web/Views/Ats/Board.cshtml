@@ -47,6 +47,22 @@
         html.dark .ai-mid { color:#fcd34d; } html.dark .ai-lo { color:#fca5a5; }
         .skills { margin-top:6px; display:flex; flex-wrap:wrap; gap:4px; }
         .skills span { font-size:11px; background:var(--primary-soft); color:var(--admin-accent-text, var(--primary)); border:1px solid var(--primary-soft-border); padding:1px 7px; border-radius:999px; }
+        .skills:empty { display:none; }
+        /* Khối giải thích AI ngay trên thẻ: HR đọc nhanh, không cần mở CV */
+        .ai-insight { display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:9px; background:var(--surface-2); border:1px solid var(--border); }
+        .ai-insight[hidden] { display:none; }
+        .ai-tier { font-size:11px; font-weight:700; color:var(--text-dark); display:flex; align-items:center; gap:5px; }
+        .ai-sub { display:grid; grid-template-columns:1fr 1fr; gap:4px 10px; }
+        .ai-sub-row { font-size:10.5px; color:var(--muted); }
+        .ai-sub-row .lbl { display:flex; justify-content:space-between; gap:4px; }
+        .ai-sub-row .lbl b { color:var(--text-dark); font-weight:700; font-variant-numeric:tabular-nums; }
+        .ai-sub-row .trk { height:3px; border-radius:999px; background:var(--border); overflow:hidden; margin-top:2px; }
+        .ai-sub-row .trk i { display:block; height:100%; background:var(--primary); border-radius:999px; }
+        .ai-grp-lbl { font-size:10.5px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.03em; }
+        .ai-chips { display:flex; flex-wrap:wrap; gap:4px; }
+        .ai-chips span { font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--primary-soft-border); background:var(--primary-soft); color:var(--admin-accent-text, var(--primary)); }
+        .ai-chips.miss span { background:rgba(185,28,28,0.10); border-color:rgba(185,28,28,0.24); color:#b91c1c; }
+        html.dark .ai-chips.miss span, [data-theme="dark"] .ai-chips.miss span { color:#fca5a5; }
         .itv { margin-top:6px; font-size:12px; color:#7a6ca8; font-weight:600; }
         html.dark .itv { color:#c4b5fd; }
         .card-actions { margin-top:8px; display:flex; gap:6px; flex-wrap:wrap; }
@@ -144,8 +160,29 @@
                                     <div class="ats-match-fill" style="width:@(c.AiScore ?? 0)%;background:@barColor"></div>
                                 </div>
 
-                                <div class="skills" data-skills>
-                                    @foreach (var s in c.Skills) { <span>@s</span> }
+                                @{
+                                    string tierText = c.AiTier == "High" ? "Rất phù hợp" : c.AiTier == "Medium" ? "Khá phù hợp" : c.AiTier == "Low" ? "Ít phù hợp" : "";
+                                    var subs = new[] { ("Kỹ năng", c.SkillPct), ("Kinh nghiệm", c.ExpPct), ("Học vấn", c.EduPct), ("Nội dung CV", c.SemPct) };
+                                }
+                                <div class="ai-insight" data-ai-insight @(c.AiScore.HasValue ? "" : "hidden")>
+                                    <div class="ai-tier" data-ai-tier>@if (!string.IsNullOrEmpty(tierText)) { <text><i class="fas fa-robot" style="color:var(--primary);"></i> AI đánh giá: @tierText</text> }</div>
+                                    <div class="ai-sub" data-ai-sub>
+                                        @foreach (var (lbl, v) in subs)
+                                        {
+                                            if (v.HasValue)
+                                            {
+                                                <div class="ai-sub-row"><div class="lbl"><span>@lbl</span><b>@v%</b></div><div class="trk"><i style="width:@v%"></i></div></div>
+                                            }
+                                        }
+                                    </div>
+                                    <div data-ai-match-wrap @(c.Skills.Any() ? "" : "hidden")>
+                                        <div class="ai-grp-lbl">Đáp ứng</div>
+                                        <div class="ai-chips" data-skills>@foreach (var s in c.Skills) { <span>@s</span> }</div>
+                                    </div>
+                                    <div data-ai-miss-wrap @(c.MissingSkills.Any() ? "" : "hidden")>
+                                        <div class="ai-grp-lbl">Còn thiếu</div>
+                                        <div class="ai-chips miss" data-missing>@foreach (var s in c.MissingSkills) { <span>@s</span> }</div>
+                                    </div>
                                 </div>
                                 @if (c.NextInterview.HasValue)
                                 {
@@ -301,6 +338,38 @@
                 location.href = '/Ats/Compare?jobId=' + jobId + '&ids=' + ids.join(',');
             });
             var ai = document.getElementById('btnAi');
+            function fillChips(box, items) {
+                box.textContent = '';
+                (items || []).forEach(function (s) { var sp = document.createElement('span'); sp.textContent = s; box.appendChild(sp); });
+            }
+            function renderInsight(card, r) {
+                var wrap = card.querySelector('[data-ai-insight]'); if (!wrap) return;
+                wrap.hidden = false;
+                var tierMap = { High: 'Rất phù hợp', Medium: 'Khá phù hợp', Low: 'Ít phù hợp' };
+                var tierEl = wrap.querySelector('[data-ai-tier]');
+                tierEl.textContent = '';
+                if (tierMap[r.tier]) {
+                    var ic = document.createElement('i'); ic.className = 'fas fa-robot'; ic.style.color = 'var(--primary)';
+                    tierEl.appendChild(ic);
+                    tierEl.appendChild(document.createTextNode(' AI đánh giá: ' + tierMap[r.tier]));
+                }
+                var sub = wrap.querySelector('[data-ai-sub]'); sub.textContent = '';
+                [['Kỹ năng', r.skillPct], ['Kinh nghiệm', r.expPct], ['Học vấn', r.eduPct], ['Nội dung CV', r.semPct]].forEach(function (p) {
+                    if (p[1] === null || p[1] === undefined) return;
+                    var row = document.createElement('div'); row.className = 'ai-sub-row';
+                    var lbl = document.createElement('div'); lbl.className = 'lbl';
+                    var n = document.createElement('span'); n.textContent = p[0];
+                    var b = document.createElement('b'); b.textContent = p[1] + '%';
+                    lbl.appendChild(n); lbl.appendChild(b);
+                    var trk = document.createElement('div'); trk.className = 'trk';
+                    var fi = document.createElement('i'); fi.style.width = p[1] + '%';
+                    trk.appendChild(fi); row.appendChild(lbl); row.appendChild(trk); sub.appendChild(row);
+                });
+                fillChips(wrap.querySelector('[data-skills]'), r.skills);
+                fillChips(wrap.querySelector('[data-missing]'), r.missing);
+                wrap.querySelector('[data-ai-match-wrap]').hidden = !(r.skills && r.skills.length);
+                wrap.querySelector('[data-ai-miss-wrap]').hidden = !(r.missing && r.missing.length);
+            }
             var tabs = document.getElementById('atsMobileTabs');
             if (tabs) tabs.addEventListener('click', function (e) {
                 var btn = e.target.closest('.ats-tab'); if (!btn) return;
@@ -342,8 +411,14 @@
                         }
                         var cvBtn = card.querySelector('[data-cv-slide]');
                         if (cvBtn) cvBtn.setAttribute('data-cv-ai', 'AI ' + r.score + '%');
-                        var box = card.querySelector('[data-skills]'); box.textContent = '';
-                        (r.skills || []).forEach(function (s) { var sp = document.createElement('span'); sp.textContent = s; box.appendChild(sp); });
+                        card.dataset.score = r.score;
+                        renderInsight(card, r);
+                    });
+                    // Xếp ứng viên điểm AI cao lên đầu mỗi cột để HR lọc nhanh
+                    document.querySelectorAll('.ats-list').forEach(function (list) {
+                        Array.prototype.slice.call(list.querySelectorAll('.ats-card'))
+                            .sort(function (a, b) { return (Number(b.dataset.score) || -1) - (Number(a.dataset.score) || -1); })
+                            .forEach(function (c) { list.appendChild(c); });
                     });
                     toast('Đã chấm điểm AI cho ' + d.results.length + ' hồ sơ');
                 }).catch(function () { ai.disabled = false; ai.innerHTML = old; toast('Lỗi kết nối máy chủ', true); });
