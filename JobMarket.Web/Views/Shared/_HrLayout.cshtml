@@ -290,7 +290,13 @@
                 e.preventDefault();
                 var name = trigger.getAttribute('data-cv-name') || '';
                 var ai = trigger.getAttribute('data-cv-ai') || '';
+                var appId = trigger.getAttribute('data-app-id') || '';
                 window.openHrCvSlide(url, name, ai);
+                if (appId) {
+                    document.dispatchEvent(new CustomEvent('jm-hr-cv-viewed', {
+                        detail: { applicationId: appId, trigger: trigger }
+                    }));
+                }
             });
 
             // Notifications & Chat Unread Badges

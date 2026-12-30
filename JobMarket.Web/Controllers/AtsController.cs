@@ -142,6 +142,35 @@ namespace JobMarket.Web.Controllers
         [HttpPost]
         [Authorize(Roles = "Employer")]
         [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarkReviewed(int applicationId)
+        {
+            try
+            {
+                var userId = GetCurrentUserId();
+                var app = await _context.Applications.AsNoTracking()
+                    .FirstOrDefaultAsync(a => a.ApplicationID == applicationId && a.Job.Company.UserID == userId);
+                if (app == null)
+                    return Json(new { success = false, changed = false, message = "Bạn không có quyền với hồ sơ này." });
+
+                // Chỉ tự động nhảy sang "Đã xem" khi hồ sơ đang ở "Chờ duyệt" (Pending).
+                // Tuyệt đối không ghi đè các vòng sau (Phỏng vấn, Trúng tuyển, Từ chối).
+                if (!string.Equals(app.Status, "Pending", StringComparison.OrdinalIgnoreCase))
+                    return Json(new { success = true, changed = false, status = app.Status });
+
+                var ok = await _applicationService.UpdateStatusAsync(applicationId, "Reviewed");
+                if (ok) await _audit.LogAsync("Xem CV ứng viên", "Application", $"Hồ sơ #{applicationId} tự động chuyển Pending → Reviewed");
+                return Json(new { success = ok, changed = ok, status = ok ? "Reviewed" : app.Status });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "ATS MarkReviewed failed");
+                return Json(new { success = false, changed = false });
+            }
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Employer")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> Move(int applicationId, string status)
         {
             try
@@ -286,7 +315,12 @@ namespace JobMarket.Web.Controllers
                         "phong-van.ics", Encoding.UTF8.GetBytes(ics), "text/calendar");
                 }
 
-                return Json(new { success = true, message = "Đã đặt lịch phỏng vấn và gửi thông báo cho ứng viên." });
+                return Json(new
+                {
+                    success = true,
+                    formattedTime = req.ScheduledAt.ToString("HH:mm dd/MM/yyyy", CultureInfo.InvariantCulture),
+                    message = "Đã đặt lịch phỏng vấn và gửi thông báo cho ứng viên."
+                });
             }
             catch (Exception ex)
             {

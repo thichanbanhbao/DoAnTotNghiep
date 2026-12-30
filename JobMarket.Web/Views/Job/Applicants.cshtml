@@ -337,7 +337,7 @@
                                     }
                                     else
                                     {
-                                        <a href="@applicant.ResumeUrl" data-cv-slide="1" data-cv-url="@applicant.ResumeUrl" data-cv-name="@applicant.FullName" class="btn-applicant btn-cv"><i class="fas fa-eye"></i> Xem CV</a>
+                                        <a href="@applicant.ResumeUrl" data-cv-slide="1" data-app-id="@applicant.Id" data-cv-url="@applicant.ResumeUrl" data-cv-name="@applicant.FullName" class="btn-applicant btn-cv"><i class="fas fa-eye"></i> Xem CV</a>
                                     }
 
                                     <a href="/Profile/Portfolio/@applicant.UserId" class="btn-applicant btn-outline" target="_blank" rel="noopener" title="Xem Portfolio & thành tích ứng viên"><i class="fas fa-id-badge"></i> Xem Portfolio</a>
@@ -611,5 +611,27 @@
                 alert('Đã xảy ra lỗi khi kết nối tới máy chủ.');
             });
         }
+
+        // Đồng bộ với Bảng ATS Kanban: bấm "Xem CV" tự động chuyển trạng thái từ "Mới ứng tuyển" -> "Đã xem hồ sơ"
+        document.addEventListener('jm-hr-cv-viewed', function (e) {
+            var appId = e.detail && e.detail.applicationId;
+            if (!appId) return;
+            var badge = document.getElementById('statusBadge-' + appId);
+            if (badge && !badge.classList.contains('status-Pending')) return;
+
+            fetch('/Ats/MarkReviewed', {
+                method: 'POST',
+                body: new URLSearchParams({ applicationId: appId })
+            })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d && d.success && d.changed && badge) {
+                    badge.classList.remove('status-Pending');
+                    badge.classList.add('status-Reviewed');
+                    badge.textContent = 'Đã xem hồ sơ';
+                }
+            })
+            .catch(function () { });
+        });
     </script>
 }
