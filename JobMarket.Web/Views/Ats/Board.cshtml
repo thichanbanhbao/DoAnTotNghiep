@@ -191,7 +191,7 @@
                                 <div class="card-actions" style="padding-top:6px;border-top:1px solid var(--border);">
                                     @if (c.ResumeUrl != null && c.ResumeUrl != "#")
                                     {
-                                        <a class="cv" href="@c.ResumeUrl" data-cv-slide="1" data-cv-url="@c.ResumeUrl" data-cv-name="@c.FullName" data-cv-ai="@(c.AiScore.HasValue ? $"AI {c.AiScore}%" : "")"><i class="fas fa-file-alt"></i> Xem CV</a>
+                                        <a class="cv" href="@c.ResumeUrl" data-cv-slide="1" data-app-id="@c.ApplicationId" data-cv-url="@c.ResumeUrl" data-cv-name="@c.FullName" data-cv-ai="@(c.AiScore.HasValue ? $"AI {c.AiScore}%" : "")"><i class="fas fa-file-alt"></i> Xem CV</a>
                                     }
                                     <a href="/Profile/Portfolio/@c.UserId" target="_blank" rel="noopener"><i class="fas fa-id-badge"></i> Portfolio</a>
                                     <a href="/Chat/Start?userId=@c.UserId"><i class="far fa-comment-dots"></i> Chat</a>
@@ -247,8 +247,22 @@
             }
             function recount() {
                 document.querySelectorAll('.ats-col').forEach(function (col) {
-                    col.querySelector('.cnt').textContent = col.querySelectorAll('.ats-card').length;
+                    var cnt = col.querySelectorAll('.ats-card').length;
+                    col.querySelector('.cnt').textContent = cnt;
+                    var tab = document.querySelector('#atsMobileTabs .ats-tab[data-col="' + col.dataset.col + '"]');
+                    if (tab) {
+                        tab.textContent = tab.textContent.replace(/\(\d+\)$/, '(' + cnt + ')');
+                    }
                 });
+            }
+            function moveCardToStage(card, targetStage) {
+                var dstList = document.querySelector('.ats-list[data-status="' + targetStage + '"]');
+                if (!card || !dstList) return;
+                if (card.parentElement !== dstList) {
+                    dstList.insertBefore(card, dstList.firstChild);
+                    recolor(card, dstList);
+                    recount();
+                }
             }
             function recolor(card, list) {
                 card.style.setProperty('--c', getComputedStyle(list.closest('.ats-col')).getPropertyValue('--c'));
@@ -302,6 +316,31 @@
                 document.getElementById('itvPlaceLabel').textContent = on ? 'Link họp *' : 'Địa điểm *';
                 document.getElementById('itvPlace').placeholder = on ? 'https://meet.google.com/...' : 'Địa chỉ phòng phỏng vấn';
             });
+            // Đóng modal đặt lịch khi bấm ra ngoài hoặc nhấn phím Esc -> trả thẻ về cột cũ nếu chưa xác nhận hẹn
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) window.closeSchedule(true);
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape' && modal.style.display === 'flex') window.closeSchedule(true);
+            });
+
+            // Khi HR bấm "Xem CV": nếu thẻ đang ở cột "Chờ duyệt" (Pending) thì tự động nhảy sang cột "Đã xem" (Reviewed)
+            document.addEventListener('jm-hr-cv-viewed', function (e) {
+                var appId = e.detail && e.detail.applicationId;
+                if (!appId) return;
+                var card = document.querySelector('.ats-card[data-id="' + appId + '"]');
+                if (!card) return;
+                var curList = card.closest('.ats-list');
+                if (!curList || curList.dataset.status !== 'Pending') return;
+
+                post('/Ats/MarkReviewed', new URLSearchParams({ applicationId: appId })).then(function (d) {
+                    if (d && d.success && d.changed) {
+                        moveCardToStage(card, 'Reviewed');
+                        toast('Đã chuyển "' + card.dataset.name + '" sang cột Đã xem');
+                    }
+                }).catch(function () { });
+            });
+
             window.submitSchedule = function () {
                 var when = document.getElementById('itvWhen').value;
                 var place = document.getElementById('itvPlace').value.trim();
@@ -316,11 +355,22 @@
                 }), true).then(function (d) {
                     btn.disabled = false;
                     if (d.success) {
-                        toast(d.message);
-                        var wasPending = pending; pending = null;
+                        pending = null;
                         modal.style.display = 'none';
-                        if (!wasPending) { location.reload(); return; } // đặt lịch từ nút -> tải lại để cột đúng
-                        else location.reload();
+                        var card = document.querySelector('.ats-card[data-id="' + id + '"]');
+                        if (card) {
+                            // Chỉ khi đặt lịch thành công thật sự mới chuyển thẻ sang cột Phỏng vấn
+                            moveCardToStage(card, 'Interviewing');
+                            var itvEl = card.querySelector('.itv');
+                            if (!itvEl) {
+                                itvEl = document.createElement('div');
+                                itvEl.className = 'itv';
+                                var actions = card.querySelector('.card-actions');
+                                card.insertBefore(itvEl, actions);
+                            }
+                            itvEl.innerHTML = '<i class="fas fa-calendar-alt"></i> PV: ' + (d.formattedTime || when.replace('T', ' '));
+                        }
+                        toast(d.message);
                     } else toast(d.message || 'Lỗi', true);
                 }).catch(function () { btn.disabled = false; toast('Lỗi kết nối máy chủ', true); });
             };
